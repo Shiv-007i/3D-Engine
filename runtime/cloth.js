@@ -9,15 +9,15 @@ const PART = 1 / 180, ROUNDS = 5, FRAME = 1 / 60;
 // from bone to bone: how thick the body is there with its trousers and sleeves on
 const BODY = [
   ['LeftUpLeg', 'LeftLeg', 0.135, 0.15], ['RightUpLeg', 'RightLeg', 0.135, 0.15], ['LeftLeg', 'LeftFoot', 0.15, 0.06], ['RightLeg', 'RightFoot', 0.15, 0.06],
-  ['Hips', 'Spine2', 0.15, 0.14], ['LeftArm', 'LeftForeArm', 0.09, 0.09], ['RightArm', 'RightForeArm', 0.09, 0.09], ['LeftForeArm', 'LeftHand', 0.09, 0.05], ['RightForeArm', 'RightHand', 0.09, 0.05],
+  ['Hips', 'Spine2', 0.15, 0.14], ['LeftArm', 'LeftForeArm', 0.09, 0.09], ['RightArm', 'RightForeArm', 0.09, 0.09], ['LeftForeArm', 'LeftHand', 0.09, 0.05], ['RightForeArm', 'RightHand', 0.09, 0.05], ['sheath', 'sheathtip', 0.035, 0.03],
 ];
 // hold: how much of its built shape the cloth remembers, at the top and at the free end. air: how strongly the wind takes it
 const KINDS = {
-  cape: { hold: [0.2, 0.004], air: 5 }, coat: { hold: [0.22, 0.012], air: 4 }, front: { hold: [0.2, 0.012], air: 3 }, apron: { hold: [0.2, 0.012], air: 3 },
-  other: { hold: [0.12, 0.006], air: 3 },
+  cape: { hold: [0.15, 0.0015], air: 9 }, coat: { hold: [0.18, 0.006], air: 7 }, front: { hold: [0.17, 0.007], air: 5 }, apron: { hold: [0.17, 0.007], air: 5 },
+  other: { hold: [0.1, 0.003], air: 5.5 },
 };
 
-export function createCloth(root, { gravity = 9.8, breeze = 0.9, follow = 0.55, kinds = {} } = {}) {
+export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45, kinds = {} } = {}) {
   root.updateWorldMatrix(true, true);
   const V = () => new THREE.Vector3(), bones = [], limb = {};
   root.traverse((o) => { if (o.isBone) { const n = o.name.match(/^spring_([A-Za-z]+?)(\d*)_(\d+)$/); if (n) bones.push({ bone: o, name: n[1], strip: +(n[2] || 0), row: +n[3] }); else limb[o.name.replace(/^mixamorig:?/, '')] = o; } });
@@ -63,7 +63,7 @@ export function createCloth(root, { gravity = 9.8, breeze = 0.9, follow = 0.55, 
   readWalls(); readWalls();
   for (const w of walls) { w.p.copy(w.pn); w.q.copy(w.qn); }
   // cloth that was built closer to the body than that may stay so close
-  for (const p of points) p.room = walls.map((w) => { const t = between(w, p.x); return Math.min(w.r0 + (w.r1 - w.r0) * t, near.distanceTo(p.x) * 0.97); });
+  for (const p of points) p.room = walls.map((w) => { const t = between(w, p.x); const d = near.distanceTo(p.x), leg = /Leg/.test(w.a.name) && p.strip.name !== 'cape'; return Math.min(w.r0 + (w.r1 - w.r0) * t + (leg ? 0.02 : 0), leg ? d + 0.012 : d * 0.97); });
   // arms only push the cape: everything else hangs too far down for them, or starts under them
   for (const p of points) walls.forEach((w, i) => { if (/Arm|Hand/.test(w.a.name) && p.strip.name !== 'cape') p.room[i] = 0; });
 
@@ -157,6 +157,24 @@ export function createCloth(root, { gravity = 9.8, breeze = 0.9, follow = 0.55, 
     });
   }
 
+  // shoulder plates hang from the shoulder: they go where the upper arm points, but do not turn when it twists
+  const chest = limb.Spine2 && { bone: limb.Spine2, back: limb.Spine2.getWorldQuaternion(new THREE.Quaternion()).invert() }, spot = (o, v) => v.setFromMatrixPosition(o.matrixWorld);
+  const plates = ['Left', 'Right'].filter((s) => chest && limb[`plate${s}`] && limb[`${s}ForeArm`]).map((s) => {
+    const bone = limb[`plate${s}`], arm = limb[`${s}Arm`], elbow = limb[`${s}ForeArm`], top = spot(arm, V());
+    return { bone, arm, elbow, built: spot(elbow, V()).sub(top).normalize(), turn: bone.getWorldQuaternion(new THREE.Quaternion()), off: spot(bone, V()).sub(top) };
+  });
+  function hangPlates() {
+    for (const p of plates) {
+      chest.bone.getWorldQuaternion(world).multiply(chest.back);
+      goal.copy(p.built).applyQuaternion(world);
+      spot(p.arm, near);
+      world.premultiply(swing.setFromUnitVectors(goal, spot(p.elbow, down).sub(near).normalize()));
+      p.bone.position.copy(p.off).applyQuaternion(world).add(near).applyMatrix4(inverse.copy(p.bone.parent.matrixWorld).invert());
+      p.bone.quaternion.copy(p.bone.parent.getWorldQuaternion(parent).invert()).multiply(world).multiply(p.turn);
+      p.bone.updateWorldMatrix(false, false);
+    }
+  }
+
   function frame(dt) {
     clock += dt;
     // gusts come and go
@@ -180,6 +198,7 @@ export function createCloth(root, { gravity = 9.8, breeze = 0.9, follow = 0.55, 
     for (const a of anchors) { a.now.copy(a.bone.matrixWorld); a.was.copy(a.now); }
     for (const p of points) p.old.copy(p.x.copy(p.local).applyMatrix4(p.anchor.now));
     for (let i = 0; i < 150; i++) frame(FRAME);
+    hangPlates();
     dress();
   }
 
@@ -191,6 +210,7 @@ export function createCloth(root, { gravity = 9.8, breeze = 0.9, follow = 0.55, 
       if (anchors.some((a) => goal.setFromMatrixPosition(a.now).distanceTo(down.setFromMatrixPosition(a.bone.matrixWorld)) > 1.2)) return settle();
       // after a long pause the cloth only makes up for a twentieth of a second
       if (seconds > 0) frame(Math.min(seconds, 0.05));
+      hangPlates();
       dress();
     },
   };

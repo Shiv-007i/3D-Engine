@@ -200,6 +200,12 @@ async function init() {
     return;
   }
 
+  if (report.kind === 'animations') {
+    const moves = await loader.loadAsync(`/${asset}/${asset}.glb`), body = params.get('body') ?? report.character;
+    moving = [showCharacter({ gltf: await loader.loadAsync(`/${body}/${body}.glb`), moves, scene, sun, camera, controls, params })];
+    loaded = true;
+    return;
+  }
   if (report.kind === 'characters') {
     moving = [showCharacter({ gltf: await loader.loadAsync(`/${asset}/${asset}.glb`), scene, sun, camera, controls, params })];
     loaded = true;

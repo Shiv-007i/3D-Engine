@@ -3,5 +3,5 @@
   "body": { "gender": 1.0, "age": 0.5, "muscle": 0.62, "weight": 0.42, "height": 0.62, "keep": 0.22 },
   "colours": { "main": "#364a78", "deep": "#222f50", "black": "#312f38", "ink": "#201f27", "cream": "#d3bca0", "gold": "#a8793f", "straw": "#b99b78", "skin": "#24222a", "sole": "#a78b6e" },
   "crest": "sakura",
-  "budget": { "triangles": 34000, "megabytes": 3, "bones": 180 }
+  "budget": { "triangles": 35000, "megabytes": 3, "bones": 180 }
 }

@@ -7,24 +7,24 @@
   ],
   "preview": "3d/out/crimson_ronin/crimson_ronin.webp",
   "metrics": {
-    "triangles": 33909,
+    "triangles": 34293,
     "drawCalls": 1,
-    "megabytes": 0.71,
-    "bones": 164,
+    "megabytes": 0.72,
+    "bones": 167,
     "chains": 25,
     "cloth30": {
-      "apart": 9,
-      "inLegsCm": 2.5,
-      "shakeMm": 0.17,
-      "swingCm": 3.4,
-      "ms": 0.73
+      "apart": 4,
+      "inLegsCm": 0.5,
+      "shakeMm": 0.7,
+      "swingCm": 4.8,
+      "ms": 0.8
     },
     "cloth144": {
-      "apart": 20,
-      "inLegsCm": 3.2,
-      "shakeMm": 0.02,
-      "swingCm": 2.8,
-      "ms": 0.17
+      "apart": 4,
+      "inLegsCm": 0.5,
+      "shakeMm": 0.84,
+      "swingCm": 4.8,
+      "ms": 0.18
     }
   },
   "problems": []

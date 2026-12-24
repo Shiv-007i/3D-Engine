@@ -50,9 +50,9 @@ export function open(project, kind, id) {
     }
   }
 
-  function finish({ files, metrics, problems }) {
+  function finish({ files, metrics, problems, ...more }) {
     const near = (f) => slashes(path.relative(project, f));
-    const report = { asset: id, kind, status: problems.length ? 'needs_work' : 'ok', files: files.map(near), preview: near(`${path.join(out, id)}.webp`), metrics, problems };
+    const report = { asset: id, kind, ...more, status: problems.length ? 'needs_work' : 'ok', files: files.map(near), preview: near(`${path.join(out, id)}.webp`), metrics, problems };
     fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify({ ...report, seconds }));
     process.exitCode = problems.length ? 1 : 0;

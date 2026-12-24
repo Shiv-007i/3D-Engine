@@ -46,7 +46,7 @@ export async function movement(file, create, rate = 60) {
     const now = hung.map(at);
     if (now.some((p) => !Number.isFinite(p.x + p.y + p.z))) throw new Error('the cloth flew apart');
     // at rest nothing may tremble: how much the movement itself changes from picture to picture
-    if (before && t > 1.2 && t < 1.9) { const s = now.map((p, i) => p.clone().sub(before[i])); if (step) s.forEach((v, i) => { out.shake = Math.max(out.shake, v.distanceTo(step[i])); }); step = s; } else step = null;
+    if (before && t > 1.2 && t < 1.9) { const s = now.map((p, i) => p.clone().sub(before[i])); if (step) s.forEach((v, i) => { out.shake = Math.max(out.shake, v.distanceTo(step[i]) * (rate / 60) ** 2); }); step = s; } else step = null;
     before = now;
     if (t > 3) places.push(spine());
   }

@@ -1,6 +1,6 @@
 ---
 name: 3d-engine
-description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light) a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), and a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth). Use when a project needs a 3D building, prop, tree, forest or character made, changed or checked. Animation clips are not covered yet.
+description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light), a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth), and an animation pipeline (walking, running, rolling, katana moves; free clips and moves made from a short text). Use when a project needs a 3D building, prop, tree, forest, character or character animation made, changed or checked.
 ---
 
 # 3D engine
@@ -13,6 +13,7 @@ node "{ENGINE}/cli.mjs" new tree my_tree ginkgo_gold  copy an example into this 
 node "{ENGINE}/cli.mjs" tree my_tree                  make it
 node "{ENGINE}/cli.mjs" building my_house             make it
 node "{ENGINE}/cli.mjs" character my_hero             make it
+node "{ENGINE}/cli.mjs" animation my_moves            make it
 node "{ENGINE}/cli.mjs" view my_tree                  walk round it in the browser
 ```
 
@@ -21,6 +22,7 @@ Choose one guide and read only that one:
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`
 - tree, forest: `{ENGINE}/pipelines/trees/GUIDE.md`
 - person: `{ENGINE}/pipelines/characters/GUIDE.md`
+- movement of a person: `{ENGINE}/pipelines/animations/GUIDE.md`
 
 ## Rules that keep it cheap
 

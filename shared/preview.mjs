@@ -19,7 +19,7 @@ export async function serve(root, port) {
 
 // shots: what stands behind the ? of the viewer's address, one for each picture.
 // The page sends its picture itself once the asset is drawn, so a slow computer gives a late picture and never an empty one.
-export async function preview(root, out, shots) {
+export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H] } = {}) {
   const browser = BROWSERS.find((b) => fs.existsSync(b));
   if (!browser) throw new Error('no Chrome or Edge found for the preview');
   const server = await serve(root, 5191), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
@@ -39,11 +39,11 @@ export async function preview(root, out, shots) {
           if (pictures.length === shots.length) resolve();
         });
       } });
-      chrome = spawn(browser, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${path.join(dir, 'profile')}`, `--window-size=${W},${H}`, address(0)], { stdio: 'ignore' });
+      chrome = spawn(browser, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${path.join(dir, 'profile')}`, `--window-size=${window}`, address(0)], { stdio: 'ignore' });
       chrome.on('error', reject);
     });
-    const tiles = await Promise.all(pictures.map(async (png, i) => ({ input: await sharp(png).resize(W, H).toBuffer(), left: (i % 2) * W, top: Math.floor(i / 2) * H })));
-    await sharp({ create: { width: W * 2, height: H * Math.ceil(shots.length / 2), channels: 3, background: '#000' } }).composite(tiles).webp({ quality: 86 }).toFile(out);
+    const tiles = await Promise.all(pictures.map(async (png, i) => ({ input: await sharp(png).resize(w, h).toBuffer(), left: (i % columns) * w, top: Math.floor(i / columns) * h })));
+    await sharp({ create: { width: w * columns, height: h * Math.ceil(shots.length / columns), channels: 3, background: '#000' } }).composite(tiles).webp({ quality: 86 }).toFile(out);
   } finally {
     clearTimeout(clock);
     if (chrome && chrome.exitCode === null) { chrome.kill(); await once(chrome, 'exit'); }

@@ -81,18 +81,19 @@ for s, m in side_of.items():
     piece("wrist" + s, loft([a1.lerp(a2, 0.84), a1.lerp(a2, 0.96)], V((0, 1, 0)), lambda t: (0.02, 0.02), 3, 16, [arm[s]], 0.014), "main", near, closed=True, thick=0.008)
 
     # ---------- shoulder plates, each over the next
-    plate_like = lambda i, j, p, s=s: {M + s + "Arm": 0.7, M + s + "Shoulder": 0.3}
     along = (a1 - a0).normalized()
     outward = V((m, 0, 0.35)).normalized()
     start = a0 - along * 0.045 + V((0, 0.0, 0.012))
+    # stiff plates have a bone of their own: it follows the arm's direction but not its twist (runtime/cloth.js)
+    chain("plate" + s, [a0, a0 + along * 0.2], s + "Shoulder")
     for k in range(4):
         c = start + along * (0.052 * k)
-        wide = [0.094, 0.108, 0.115, 0.122][k]
+        wide = [0.106, 0.119, 0.126, 0.133][k]
         side = V((0, 1, 0))
         facing = math.atan2(outward.dot(side), outward.dot(along.cross(side)))
         arc = (facing - 1.32, facing + 1.32)
         grid = loft([c, c + along * 0.033, c + along * 0.068], side, lambda t: (wide * 0.95 + 0.008 * t, wide + 0.012 * t), 4, 13, arc=arc)
-        piece(f"plate{s}{k}", grid, "sode", plate_like, thick=0.011, uv=lambda i, j, k=k: (j / 12, (k + i / 3) / 4))
+        piece(f"plate{s}{k}", grid, "sode", lambda i, j, p, s=s: {"plate" + s: 1}, thick=0.011, uv=lambda i, j, k=k: (j / 12, (k + i / 3) / 4))
 
 # ---------- belt, sash, knot
 belt_like = lambda i, j, p: like_body(p, lambda n: n in ("Hips", "Spine"), 14)
@@ -215,10 +216,17 @@ under = [(1.0, -0.004), (0.86, 0.09), (0.6, 0.36), (0.004, 0.88)]
 piece("hatunder", [ring(r * brim, z * high) for r, z in under], "hat_in", head_only, closed=True, uv=lambda i, j: disc(under[i][0], 2 * PI * j / 32), flip=True)
 piece("hatrim", [[crown + V((math.sin(2 * PI * j / 32) * (brim + 0.006 * math.cos(q * PI / 3)), -math.cos(2 * PI * j / 32) * (brim + 0.006 * math.cos(q * PI / 3)), 0.006 * math.sin(q * PI / 3) - 0.001)) for j in range(32)] for q in range(7)], "gold", head_only, closed=True)
 
-# ---------- sword at the left hip: the sheath keeps the blade, the sword has a bone of its own so that it can be drawn
-grip, guard, tip = V((0.12, -0.36, 1.235)), V((0.175, -0.165, 1.095)), V((0.335, 0.44, 0.655))
+# ---------- sword beside the left hip, outside all the cloth and tied to the belt: the sheath keeps the blade, the sword has a bone of its own so that it can be drawn
+guard, tip = V((0.25, -0.15, 1.085)), V((0.425, 0.53, 0.86))
+grip = guard - (tip - guard).normalized() * 0.245
 line_of = (tip - guard).normalized()
 chain("sheath", [guard, tip], "Hips")
+chain("sheathtip", [tip, tip + line_of * 0.05], "Hips")
+for k, t in enumerate((0.07, 0.2)):
+    on = guard.lerp(tip, t)
+    from_belt = V((0.172, on.y * 0.75, 1.085))
+    piece(f"cord{k}", loft([from_belt, from_belt.lerp(on, 0.55) - UP * 0.012, on + UP * 0.022], UP, lambda t: (0.007, 0.007), 7, 6), "main", lambda i, j, p: {M + "Hips": 1}, closed=True)
+    piece(f"loop{k}", loft([on - line_of * 0.011, on + line_of * 0.011], line_of.cross(UP).normalized(), lambda t: (0.0175, 0.027), 3, 10), "main", lambda i, j, p: {"sheath": 1}, closed=True, thick=0.004)
 chain("sword", [guard, grip], "Hips")
 sheathed, drawn = (lambda i, j, p: {"sheath": 1}), (lambda i, j, p: {"sword": 1})
 arch = (guard + tip) / 2 + V((0, 0, -0.022))

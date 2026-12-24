@@ -6,6 +6,7 @@
 | roof tile texture, leaf pictures, house_01, all trees, clothes and their textures | made here | own work |
 | sculta-3d 0.5.0 | modelling, not shipped with the game | GPL-3.0-or-later |
 | hullyeah-3d 0.4.0 | tried, not used | MIT or Apache-2.0 |
+| [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) human clips, commit 342da14 | walk, run, roll and other copied movements; made by Quaternius and others | CC0 |
 | MPFB 2.0.18 | body, bones and skin weights; not shipped with the game | the add-on GPL-3.0-or-later, [exported models CC0](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) |
 | Blender 5.1 | baking and building, not shipped with the game | GPL |
 | three 0.188.0, @gltf-transform 4.5.1, meshoptimizer 1.3.0, vite 8.4.6 | viewer and packing | MIT |

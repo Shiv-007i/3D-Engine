@@ -5,12 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { ENGINE, slashes } from './shared/steps.mjs';
 
-const KINDS = { building: 'buildings', tree: 'trees', character: 'characters' };
+const KINDS = { building: 'buildings', tree: 'trees', character: 'characters', animation: 'animations' };
 const HELP = `3d engine. Run from the project's folder:
   building <id>              make 3d/buildings/<id>.json (shape: <id>.sculta)
   tree <id>                  make 3d/trees/<id>.json
   character <id>             make 3d/characters/<id>.json
-  new building|tree|character <id> [from]   start a new one from an example
+  animation <id>             make 3d/animations/<id>.json (needs its character)
+  new building|tree|character|animation <id> [from]   start a new one from an example
   list                       examples to start from
   view [id]                  walk round the finished assets in the browser
   install                    let Claude Code use the engine in every project`;

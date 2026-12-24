@@ -1,0 +1,115 @@
+{
+  "asset": "ronin_moves",
+  "kind": "animations",
+  "character": "crimson_ronin",
+  "status": "ok",
+  "files": [
+    "3d/out/ronin_moves/ronin_moves.glb"
+  ],
+  "preview": "3d/out/ronin_moves/ronin_moves.webp",
+  "metrics": {
+    "clips": 18,
+    "megabytes": 0.51,
+    "idle": {
+      "seconds": 3.083,
+      "loop": true,
+      "speed": 0
+    },
+    "walk": {
+      "seconds": 1.292,
+      "loop": true,
+      "speed": 1.05
+    },
+    "run": {
+      "seconds": 1.167,
+      "loop": true,
+      "speed": 4.84
+    },
+    "sprint": {
+      "seconds": 0.833,
+      "loop": true,
+      "speed": 7.14
+    },
+    "jump_start": {
+      "seconds": 1.667,
+      "loop": false,
+      "speed": 0
+    },
+    "jump_air": {
+      "seconds": 3.083,
+      "loop": true,
+      "speed": 0
+    },
+    "jump_land": {
+      "seconds": 1.583,
+      "loop": false,
+      "speed": 0
+    },
+    "roll": {
+      "seconds": 1.833,
+      "loop": false,
+      "speed": 2.6
+    },
+    "hit": {
+      "seconds": 0.375,
+      "loop": false,
+      "speed": 0
+    },
+    "fall": {
+      "seconds": 4.583,
+      "loop": false,
+      "speed": 0
+    },
+    "guard": {
+      "seconds": 3,
+      "loop": true,
+      "speed": 0
+    },
+    "draw": {
+      "seconds": 1.4,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.5,
+      "tip": 21.8
+    },
+    "cut_1": {
+      "seconds": 1,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.27,
+      "tip": 19.1
+    },
+    "cut_2": {
+      "seconds": 1.05,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.33,
+      "tip": 16.7
+    },
+    "cut_3": {
+      "seconds": 1.35,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.4,
+      "tip": 17.6
+    },
+    "thrust": {
+      "seconds": 0.95,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.29,
+      "tip": 7.9
+    },
+    "block": {
+      "seconds": 0.9,
+      "loop": false,
+      "speed": 0
+    },
+    "sheathe": {
+      "seconds": 2.2,
+      "loop": false,
+      "speed": 0
+    }
+  },
+  "problems": []
+}

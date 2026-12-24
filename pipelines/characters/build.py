@@ -251,7 +251,7 @@ bpy.ops.object.mode_set(mode="EDIT")
 for name, (way, parent) in extra.items():
     last = rig.data.edit_bones[M + parent]
     for i in range(len(way) - 1):
-        e = rig.data.edit_bones.new(name if name in ("sheath", "sword") else f"spring_{name}_{i}")
+        e = rig.data.edit_bones.new(name if name in ("sheath", "sheathtip", "sword", "plateLeft", "plateRight") else f"spring_{name}_{i}")
         e.head, e.tail, e.parent = way[i], way[i + 1], last
         last = e
 bpy.ops.object.mode_set(mode="OBJECT")

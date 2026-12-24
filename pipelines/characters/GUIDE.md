@@ -41,7 +41,7 @@ mixer.update(seconds); cloth.update(seconds);  // every frame, in this order, af
 cloth.settle();                                // after the character was put somewhere else
 ```
 
-The sword has a bone of its own, `sword`, inside `sheath`; give it to the right hand to draw it.
+The sword has a bone of its own, `sword`; the clips of the animation pipeline move it from the sheath to the hand. Shoulder plates have `plateLeft` and `plateRight`, which `cloth.update` turns with the arm.
 
 ## Cloth
 
@@ -58,8 +58,8 @@ The first version (every strip a pendulum of its own) had 327 %, 9.3 cm and 3.5 
 
 ## Limits today
 
-- No animations yet. The bones have Mixamo's names, but no Mixamo clip has been tried.
+- Animations come from the animation pipeline. The bones have Mixamo's names, but no Mixamo clip has been tried.
 - Faces are covered. Hair, open faces and expressions are not made yet.
 - No simple version for far away. 33,000 triangles are fine for a few heroes, not for a crowd.
-- Cloth does not feel the sword or other cloth: the sheath may cut through the coat.
+- Cloth feels the sheath, but not the drawn blade or other cloth.
 - About 0.4 ms a frame for one character at 60 pictures a second; leave it out for people far away.

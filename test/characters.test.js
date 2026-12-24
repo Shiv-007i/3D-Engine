@@ -46,3 +46,17 @@ test('a long pause or a jump does not tear the cloth', () => {
   cloth.update(30);
   assert.ok(ends(cloth).every((p) => Math.abs(p.x - 40) < 0.6 && Math.abs(p.z + 9) < 0.8));
 });
+
+test('shoulder plates follow the arm but not its twist', () => {
+  const add = (parent, name, x, y) => { const b = new THREE.Bone(); b.name = name; b.position.set(x, y, 0); parent.add(b); return b; };
+  const root = new THREE.Group(), spine = add(root, 'mixamorigSpine2', 0, 1.3), shoulder = add(spine, 'mixamorigLeftShoulder', 0.1, 0.1), arm = add(shoulder, 'mixamorigLeftArm', 0.1, 0);
+  add(arm, 'mixamorigLeftForeArm', 0.3, 0);
+  const plate = add(shoulder, 'plateLeft', 0.1, 0), up = () => new THREE.Vector3(0, 1, 0).applyQuaternion(plate.getWorldQuaternion(new THREE.Quaternion())), out = () => new THREE.Vector3(1, 0, 0).applyQuaternion(plate.getWorldQuaternion(new THREE.Quaternion()));
+  const cloth = createCloth(root);
+  arm.rotation.x = 1.4;
+  cloth.update(1 / 60);
+  assert.ok(up().y > 0.999, 'a twist leaves it alone');
+  arm.rotation.set(0, 0, -1.2);
+  cloth.update(1 / 60);
+  assert.ok(out().y < -0.9, 'it goes down with the arm');
+});

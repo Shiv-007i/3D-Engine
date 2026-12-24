@@ -8,10 +8,11 @@ decisions and not on meshes. One command, one line of results, one picture to lo
 | [Buildings](pipelines/buildings/GUIDE.md) | houses, gates, walls, bridges, props | works |
 | [Trees](pipelines/trees/GUIDE.md) | trees, and forests of hundreds of them | works |
 | [Characters](pipelines/characters/GUIDE.md) | people with fitted clothes, bones and moving cloth | works |
-| Animation | walking, fighting and other clips for those bones | next |
+| [Animations](pipelines/animations/GUIDE.md) | walking, running, sword fighting for those characters | works |
 
 ![A house from the building pipeline](3d/out/house_01/house_01.webp)
 ![A samurai from the character pipeline](3d/out/crimson_ronin/crimson_ronin.webp)
+![Clips from the animation pipeline](3d/out/ronin_moves/ronin_moves.webp)
 ![A cherry tree from the tree pipeline](3d/out/sakura_pink/sakura_pink.webp)
 
 ## Set up
@@ -36,7 +37,7 @@ node <engine>/cli.mjs tree my_tree
 node <engine>/cli.mjs view my_tree
 ```
 
-The project keeps its own `3d/` folder: jobs in `3d/buildings`, `3d/trees` and `3d/characters`, finished files in `3d/out`.
+The project keeps its own `3d/` folder: jobs in `3d/buildings`, `3d/trees`, `3d/characters` and `3d/animations`, finished files in `3d/out`.
 Finished `.glb` files are not in this repo; run the examples to make them.
 
 ## What is where

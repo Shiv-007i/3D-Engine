@@ -67,6 +67,13 @@ function skeleton({ trunk }, puffs, random) {
     }
     nodes[at].tip = true;
   }
+  // living wood bends, it has no corners
+  const next = nodes.map(() => -1);
+  nodes.forEach((n, i) => { if (n.parent >= 0 && next[n.parent] < 0) next[n.parent] = i; });
+  for (let pass = 0; pass < 4; pass++) {
+    const smooth = nodes.map((n, i) => (n.parent < 0 || n.tip || next[i] < 0 ? n.p : mix(n.p, mix(nodes[n.parent].p, nodes[next[i]].p, 0.5), 0.6)));
+    smooth.forEach((p, i) => { nodes[i].p = p; });
+  }
   // Wood carries what hangs on it: thick^e of a branch is the sum over its children. e is chosen so that the foot fits the job.
   const thick = (e) => {
     const sum = nodes.map((n) => (n.tip ? 0.03 ** e : 0));

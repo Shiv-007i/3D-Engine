@@ -175,6 +175,11 @@ async function showTrees(loader) {
   sun.shadow.camera.updateProjectionMatrix();
 }
 
+async function sendShot(body, type) {
+  const next = await (await fetch('/__shot', { method: 'POST', headers: { 'content-type': type }, body })).text();
+  if (next) location.href = next;
+}
+
 let loaded = false;
 let framesAfterLoad = 0;
 let reported = false;
@@ -259,8 +264,13 @@ function animate() {
     window.report = { triangles, drawCalls, textures };
     hudEl.textContent = `${asset} | ${triangles} tris | ${drawCalls} draws`;
     document.body.dataset.ready = '1';
+    // for the picture sheet: hand over what was just drawn, then go on to the address that comes back
+    if (params.has('shot')) renderer.domElement.toBlob((picture) => sendShot(picture, 'image/png'));
   }
 }
 
-init().catch((err) => showError(err?.message ?? String(err)));
+init().catch((err) => {
+  showError(err?.message ?? String(err));
+  if (params.has('shot')) sendShot(err?.message ?? String(err), 'text/plain');
+});
 animate();

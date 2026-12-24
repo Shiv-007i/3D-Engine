@@ -1,9 +1,9 @@
 // The real Three.js viewer on a project's finished files, and one picture sheet from it.
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 import { ENGINE } from './steps.mjs';
@@ -17,23 +17,37 @@ export async function serve(root, port) {
   return server;
 }
 
-// shots: what stands behind the ? of the viewer's address, one for each picture
+// shots: what stands behind the ? of the viewer's address, one for each picture.
+// The page sends its picture itself once the asset is drawn, so a slow computer gives a late picture and never an empty one.
 export async function preview(root, out, shots) {
   const browser = BROWSERS.find((b) => fs.existsSync(b));
   if (!browser) throw new Error('no Chrome or Edge found for the preview');
-  const server = await serve(root, 5191);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
+  const server = await serve(root, 5191), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
+  const address = (i) => `http://localhost:${server.config.server.port}/?${shots[i]}&shot=${i}`;
+  const pictures = [];
+  let chrome, clock;
   try {
-    const tiles = [];
-    for (const [i, shot] of shots.entries()) {
-      const file = path.join(dir, `${i}.png`);
-      await promisify(execFile)(browser, ['--headless=new', '--hide-scrollbars', '--use-angle=default', `--user-data-dir=${path.join(dir, 'profile')}`,
-        `--window-size=${W},${H}`, '--virtual-time-budget=9000', `--screenshot=${file}`, `http://localhost:${server.config.server.port}/?${shot}`], { timeout: 60000 });
-      tiles.push({ input: await sharp(file).resize(W, H).toBuffer(), left: (i % 2) * W, top: Math.floor(i / 2) * H });
-    }
+    await new Promise((resolve, reject) => {
+      clock = setTimeout(() => reject(new Error(`the viewer gave ${pictures.length} of ${shots.length} pictures in 60 seconds`)), 60000);
+      server.middlewares.stack.unshift({ route: '/__shot', handle: (request, response) => {
+        const parts = [];
+        request.on('data', (d) => parts.push(d)).on('end', () => {
+          const body = Buffer.concat(parts);
+          if (request.headers['content-type'] !== 'image/png') { response.end(); return reject(new Error(`viewer: ${body}`)); }
+          pictures.push(body);
+          response.end(pictures.length < shots.length ? address(pictures.length) : '');
+          if (pictures.length === shots.length) resolve();
+        });
+      } });
+      chrome = spawn(browser, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${path.join(dir, 'profile')}`, `--window-size=${W},${H}`, address(0)], { stdio: 'ignore' });
+      chrome.on('error', reject);
+    });
+    const tiles = await Promise.all(pictures.map(async (png, i) => ({ input: await sharp(png).resize(W, H).toBuffer(), left: (i % 2) * W, top: Math.floor(i / 2) * H })));
     await sharp({ create: { width: W * 2, height: H * Math.ceil(shots.length / 2), channels: 3, background: '#000' } }).composite(tiles).webp({ quality: 86 }).toFile(out);
   } finally {
+    clearTimeout(clock);
+    if (chrome && chrome.exitCode === null) { chrome.kill(); await once(chrome, 'exit'); }
     await server.close();
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   }
 }

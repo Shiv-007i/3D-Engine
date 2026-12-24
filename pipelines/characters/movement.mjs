@@ -28,7 +28,8 @@ export async function movement(file, create, rate = 60) {
   const rest = hung.map(gap), pairs = [];
   for (const o of hung) { const m = o.name.match(/^(spring_\D+)(\d)_(\d+)$/), n = m && hung.find((x) => x.name === `${m[1]}${+m[2] + 1}_${m[3]}`); if (n) pairs.push([o, n, at(o).distanceTo(at(n))]); }
   const cloth = create(root), moves = createMoves(root), dt = 1 / rate;
-  const out = { apart: 0, inLegs: 0, shake: 0, swing: 0, ms: 0 };
+  // trembling is what goes on all the time: of each picture the worst point, of all pictures the middle one. A single flick of a ribbon is no tremble
+  const shaking = [], out = { apart: 0, inLegs: 0, shake: 0, swing: 0, ms: 0 };
   let before, step;
   const spine = () => bone.Spine2.worldToLocal(at(bone.spring_cape1_3 ?? hung.at(-1)));
   const places = [];
@@ -46,11 +47,12 @@ export async function movement(file, create, rate = 60) {
     const now = hung.map(at);
     if (now.some((p) => !Number.isFinite(p.x + p.y + p.z))) throw new Error('the cloth flew apart');
     // at rest nothing may tremble: how much the movement itself changes from picture to picture
-    if (before && t > 1.2 && t < 1.9) { const s = now.map((p, i) => p.clone().sub(before[i])); if (step) s.forEach((v, i) => { out.shake = Math.max(out.shake, v.distanceTo(step[i]) * (rate / 60) ** 2); }); step = s; } else step = null;
+    if (before && t > 1.2 && t < 1.9) { const s = now.map((p, i) => p.clone().sub(before[i])); if (step) shaking.push(Math.max(...s.map((v, i) => v.distanceTo(step[i]) * (rate / 60) ** 2))); step = s; } else step = null;
     before = now;
     if (t > 3) places.push(spine());
   }
   const middle = places.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(places.length);
   out.swing = Math.sqrt(places.reduce((s, p) => s + p.distanceToSquared(middle), 0) / places.length);
+  out.shake = shaking.sort((a, b) => a - b)[shaking.length >> 1] ?? 0;
   return { apart: Math.round(out.apart * 100), inLegsCm: +(out.inLegs * 100).toFixed(1), shakeMm: +(out.shake * 1000).toFixed(2), swingCm: +(out.swing * 100).toFixed(1), ms: +out.ms.toFixed(2) };
 }

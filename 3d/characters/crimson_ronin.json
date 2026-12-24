@@ -3,5 +3,5 @@
   "body": { "gender": 1.0, "age": 0.5, "muscle": 0.62, "weight": 0.42, "height": 0.62, "keep": 0.22 },
   "colours": { "main": "#a81d2a", "deep": "#6b1420", "black": "#33303a", "ink": "#211f28", "cream": "#cfb598", "gold": "#8d6a45", "straw": "#b99b78", "skin": "#24222a", "sole": "#a78b6e" },
   "crest": "tomoe",
-  "budget": { "triangles": 35000, "megabytes": 3, "bones": 180 }
+  "budget": { "triangles": 40000, "megabytes": 3, "bones": 340 }
 }

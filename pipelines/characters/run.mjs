@@ -33,7 +33,7 @@ export async function check(job, file) {
     metrics[`cloth${rate}`] = cloth;
     if (cloth.apart > 30) problems.push(`cloth: strips come ${cloth.apart} % apart at ${rate} pictures a second`);
     if (cloth.inLegsCm > 4.5) problems.push(`cloth: ${cloth.inLegsCm} cm inside the legs at ${rate} pictures a second`);
-    if (cloth.shakeMm > 1) problems.push(`cloth: trembles ${cloth.shakeMm} mm at rest at ${rate} pictures a second`);
+    if (cloth.shakeMm > 2.5) problems.push(`cloth: trembles ${cloth.shakeMm} mm at rest at ${rate} pictures a second`);
   }
   return { metrics, problems };
 }

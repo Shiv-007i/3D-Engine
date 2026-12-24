@@ -13,6 +13,9 @@ Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 
 | [ml-Inbetweener](https://github.com/lopezmauro/ml-Inbetweener) | Link only. **Not for projects that earn money** | code GPL-3.0, weights CC BY-NC 4.0 | read |
 | [NeDO for Blender](https://github.com/Ni-zav/nedo-blender) | For films: baked layered cloth. Too slow for live cloth | add-on GPL-3.0 | read |
 | [Teya Conceptor](https://teyaconceptor.com/) | Skip: drawn by hand, OBJ without UVs, no scripts, no licence stated | not stated | read |
+| [Motion-Matching](https://github.com/orangeduck/Motion-Matching) with 100STYLE and CMU recordings | **In use:** `runtime/steps.js` | MIT; CC BY 4.0; free | tried |
+| [Kimodo](https://github.com/nv-tlabs/kimodo) | Link only. **About 20 GB and more than 16 GB of memory** | see `tools.json` | read |
+| [DigiHuman](https://github.com/Danial-Kord/DigiHuman) | Skip: copies a webcam onto a Unity character | GPL-3.0 | read |
 | [NeXus](https://insydium.ltd/products/nexus/) | Skip | paid, needs internet to run | read |
 
 ![Left: our body and clothes with the anime face. Right: outside tools only.](proof/two-characters.webp)

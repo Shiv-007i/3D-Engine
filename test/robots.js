@@ -1,5 +1,6 @@
 // Robots press keys at random in the demo's world. Three files start them, so that they run side by side.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 import { gltf } from '../shared/gltf.mjs';
 import { skeleton } from '../pipelines/characters/movement.mjs';
@@ -9,10 +10,11 @@ import { Hero } from '../demo/hero.js';
 import { Solids } from '../demo/physics.js';
 import { EDGE, fill, KINDS } from '../demo/world.js';
 
+const file = fs.readFileSync('3d/out/steps/steps.steps.bin'), steps = file.buffer.slice(file.byteOffset, file.byteOffset + file.length);
 const io = await gltf(), solid = async (id) => (await io.read(`3d/out/${id}/${id}.glb`)).getRoot().getAsset().extras.solid, trees = {};
 for (const k of KINDS) trees[k] = await solid(k);
 const solids = new Solids({ edge: EDGE }); fill(solids, { shrine: await solid('shrine_01'), gate: await solid('torii_01'), lantern: await solid('lantern_01'), trees });
-const STAND = { radius: 0.32, height: 1.84, step: 0.46 }, dt = 1 / 60, still = { x: 0, z: 0 }, model = async () => createMotion(await skeleton('3d/out/crimson_ronin/crimson_ronin.glb'));
+const STAND = { radius: 0.32, height: 1.84, step: 0.46 }, dt = 1 / 60, still = { x: 0, z: 0 }, model = async () => createMotion(await skeleton('3d/out/crimson_ronin/crimson_ronin.glb'), steps);
 
 
 export const robots = (seed) => test(`robots press keys at random (${seed}) and never get into anything, under the ground or stuck`, async () => {

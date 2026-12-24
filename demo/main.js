@@ -25,7 +25,7 @@ const $ = (id) => document.getElementById(id), SUN = new THREE.Vector3(-9, 6.5, 
 async function start() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), get = (id) => loader.loadAsync(`/${id}/${id}.glb`); let ready = 0;
   const count = (p) => p.then((v) => { $('load').textContent = `Loading ${Math.round((++ready / (5 + KINDS.length)) * 100)} %`; return v; });
-  const [shrine, gate, lantern, body, meadow, ...trees] = await Promise.all([count(get('shrine_01')), count(get('torii_01')), count(get('lantern_01')), count(get('crimson_ronin')), count(loadGrass(loader, '/meadow/meadow')), ...KINDS.map((k) => count(loadTree(loader, `/${k}/${k}`)))]);
+  const [shrine, gate, lantern, body, meadow, ...trees] = await Promise.all([count(get('shrine_01')), count(get('torii_01')), count(get('lantern_01')), count(get('crimson_ronin')), count(loadGrass(loader, '/meadow/meadow')), ...KINDS.map((k) => count(loadTree(loader, `/${k}/${k}`)))]), steps = await (await fetch('/steps/steps.steps.bin')).arrayBuffer();
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NeutralToneMapping;
@@ -107,7 +107,7 @@ async function start() {
   const petals = createPetals({ count: 460, size: 0.038 }); scene.add(petals.mesh);
 
   // ---------- the samurai
-  const model = body.scene, cloth = createCloth(model, { wind }), motion = createMotion(model), hero = new Hero(solids, motion, START), show = new Show(hero), slash = createSlash();
+  const model = body.scene, cloth = createCloth(model, { wind }), motion = createMotion(model, steps), hero = new Hero(solids, motion, START), show = new Show(hero), slash = createSlash();
   anime(model, { sky: 0xd2cee4, ground: 0xb8987a }); scene.add(model, slash.mesh);
 
   // ---------- keys

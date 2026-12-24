@@ -1,6 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Film strip</title>
 <style>body{margin:0;overflow:hidden;background:#cfc8bd}#t{position:fixed;left:8px;top:6px;font:13px monospace}</style><div id="t">loading</div>
 <script type="module">
+addEventListener("error", (e) => { if (location.search.includes("shot")) fetch("/__shot", { method: "POST", headers: { "content-type": "text/plain" }, body: e.message }); }); addEventListener("unhandledrejection", (e) => fetch("/__shot", { method: "POST", headers: { "content-type": "text/plain" }, body: String(e.reason?.stack ?? e.reason) }));
 // A movement as a film strip: /strip.html?do=slant&every=0.04&side=0.6   do: a move of swordplay.js, or run, walk, sprint, stop, jump, roll, rest, bow
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -13,17 +14,17 @@ const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true
 const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xfff0dc, 3.4); scene.background = new THREE.Color(0xcfc8bd); sun.position.set(-3, 5, 4); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02;
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xa89f90 })); ground.receiveShadow = true; scene.add(sun, sun.target, ground, new THREE.GridHelper(200, 200, 0x887f70, 0x958b7c), new THREE.HemisphereLight(0xffffff, 0x998877, 0.4));
 const hero = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/${q.get('asset') ?? 'crimson_ronin'}/${q.get('asset') ?? 'crimson_ronin'}.glb`)).scene;
-const cloth = createCloth(hero), m = createMotion(hero); anime(hero); scene.add(hero);
+const cloth = createCloth(hero), file = q.has('old') ? null : await (await fetch('/steps/steps.steps.bin')).arrayBuffer(), m = createMotion(hero, file); anime(hero); scene.add(hero);
 const dt = 1 / 120; let t = 0, next = from, n = 0;
 const step = () => {
-  const go = { run: 4.8, walk: 1.4, sprint: 7, stop: t < 0.2 ? 5 : 0, jump: 4.5, roll: 5 }[what] ?? 0;
+  const go = { run: 4, walk: 1.4, sprint: 5.8, stop: Math.max(0, 4 - Math.max(0, t - 0.2) * 9), jump: 4.5, roll: 5 }[what] ?? 0;
   if (t === 0 && !['run', 'walk', 'sprint', 'stop', 'jump', 'roll', 'rest', 'bow', 'idle'].includes(what)) { if (what !== 'draw' && !q.has('cold')) for (let i = 0; i < 90; i++) { if (!i) m.attack('draw'); m.update(dt, 0); } m.attack(what); }
-  m.speed = go; if (what === 'rest') m.resting = true; if (what === 'bow') m.bow = Math.min(1, t * 2);
+  m.speed = go; m.want.set(0, 0, go); if (what === 'rest') m.resting = true; if (what === 'bow') m.bow = Math.min(1, t * 2);
   if (what === 'jump' && t === 0) { m.vy = 5.4; m.grounded = false; } if (what === 'roll' && t === 0) m.roll();
   if (!m.grounded) { m.vy -= 15 * dt; m.position.y += m.vy * dt; if (m.position.y <= 0) { m.position.y = 0; m.land(0.3); m.vy = 0; m.grounded = true; } }
   m.position.z += (m.speed + m.lunge) * dt; m.position.x += m.slide * dt; m.update(dt, t); cloth.update(dt); t += dt;
 };
-if (['run', 'walk', 'sprint', 'stop', 'idle', 'jump', 'roll'].includes(what)) { m.speed = { walk: 1.4, sprint: 7, idle: 0 }[what] ?? 4.8; for (let i = 0; i < 150; i++) { m.position.z += m.speed * dt; m.update(dt, i * dt); cloth.update(dt); } }
+if (['run', 'walk', 'sprint', 'stop', 'idle', 'jump', 'roll'].includes(what)) { m.speed = { walk: 1.4, sprint: 5.8, idle: 0 }[what] ?? 4; m.want.set(0, 0, m.speed); for (let i = 0; i < 150; i++) { m.position.z += m.speed * dt; m.update(dt, i * dt); cloth.update(dt); } }
 const W = innerWidth / cols, H = innerHeight / rows, c = new THREE.PerspectiveCamera(30, W / H, 0.1, 100), a = +(q.get('side') ?? 0.7), back = +(q.get('back') ?? 6); r.setScissorTest(true);
 const steps = cols * rows; let worst = 0, last;
 while (n < steps) { const t0 = performance.now(); step(); worst += performance.now() - t0; if (t < next - 1e-6) continue;

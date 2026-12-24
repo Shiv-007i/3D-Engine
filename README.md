@@ -11,7 +11,7 @@ decisions and not on meshes. One command, one line of results, one picture to lo
 | [Trees](pipelines/trees/GUIDE.md) | trees, and forests of hundreds of them; also maple, bamboo and bushes from ProcThreeTree | works |
 | [Grass](pipelines/grass/GUIDE.md) | meadows that bend in the wind and under feet | works |
 | [Characters](pipelines/characters/GUIDE.md) | people with fitted clothes, bones and moving cloth | works |
-| [Sword fighting](runtime/motion.js) | 44 hand-made moves, steps from real speed, for any character with Mixamo's bones | works, best movement here |
+| [Sword fighting](runtime/motion.js) | 44 hand-made cuts over recorded steps (motion matching), for any character with Mixamo's bones | works, best movement here |
 | [Clips](pipelines/animations/GUIDE.md) | everyday movement from free clips | works |
 | [Open faces](runtime/face.js) | an anime face that blinks, smiles and talks, two haircuts | works, heavy: one or two at a time |
 

@@ -97,6 +97,7 @@ async function make(w, fit, c) {
 }
 
 export async function run(project, id) {
+  if (JSON.parse(fs.readFileSync(path.join(project, '3d/animations', `${id}.json`), 'utf8')).library) return (await import('./library.mjs')).library(project, id);
   const { job, root, out, step, finish } = open(project, 'animations', id);
   const body = path.join(root, 'out', job.character, `${job.character}.glb`), file = `${out}.glb`, measures = path.join(root, '.work', id, 'measures.json');
   if (!fs.existsSync(body)) throw new Error(`make the character first: character ${job.character}`);

@@ -5,16 +5,19 @@
 //   cloth.settle();                                   after the character was put somewhere else
 import * as THREE from 'three';
 
-const PART = 1 / 180, ROUNDS = 5, FRAME = 1 / 60;
+const PART = 1 / 240, ROUNDS = 5, FRAME = 1 / 60;
 // from bone to bone: how thick the body is there with its trousers and sleeves on
 const BODY = [
   ['LeftUpLeg', 'LeftLeg', 0.135, 0.15], ['RightUpLeg', 'RightLeg', 0.135, 0.15], ['LeftLeg', 'LeftFoot', 0.15, 0.06], ['RightLeg', 'RightFoot', 0.15, 0.06],
   ['Hips', 'Spine2', 0.15, 0.14], ['LeftArm', 'LeftForeArm', 0.09, 0.09], ['RightArm', 'RightForeArm', 0.09, 0.09], ['LeftForeArm', 'LeftHand', 0.09, 0.05], ['RightForeArm', 'RightHand', 0.09, 0.05], ['sheath', 'sheathtip', 0.035, 0.03],
 ];
-// hold: how much of its built shape the cloth remembers, at the top and at the free end. air: how strongly the wind takes it
+// hold: how much of its built shape the cloth remembers, at the top and at the free end. air: how strongly the wind takes it.
+// wave: how high waves run down it when air streams along it. follow: how much of the body's movement it gets for free. weight: 1 is cloth, less is silk
 const KINDS = {
-  cape: { hold: [0.15, 0.0015], air: 9 }, coat: { hold: [0.18, 0.006], air: 7 }, front: { hold: [0.17, 0.007], air: 5 }, apron: { hold: [0.17, 0.007], air: 5 },
-  other: { hold: [0.1, 0.003], air: 5.5 },
+  cape: { hold: [0.1, 0.0004], air: 10, wave: 5.5, follow: 0.3 }, coat: { hold: [0.12, 0.0022], air: 8, wave: 4, follow: 0.38 }, front: { hold: [0.13, 0.004], air: 5, wave: 1.6 }, apron: { hold: [0.13, 0.004], air: 5, wave: 1.6 },
+  // the long ends of the scarf weigh next to nothing and remember no shape
+  tail: { hold: [0.03, 0], air: 13, wave: 9, follow: 0.24, weight: 0.5, fastest: 7 }, scarf: { hold: [0.05, 0.001], air: 8, wave: 3, follow: 0.3 },
+  other: { hold: [0.1, 0.002], air: 6, wave: 2, follow: 0.42, weight: 1 },
 };
 
 export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45, kinds = {}, wind: blow = null } = {}) {
@@ -54,10 +57,11 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
     if (i && q[i - 1]) thread(p, q[i - 1], 0.35);
   });
   // no point gets further from its strip's top than the cloth is long
-  for (const s of strips.values()) s.points.reduce((sum, p, i) => { if (i) sum += p.x.distanceTo(s.points[i - 1].x); p.reach = sum; return sum; }, 0);
+  for (const s of strips.values()) s.points.reduce((sum, p, i) => { if (i) sum += p.x.distanceTo(s.points[i - 1].x); p.reach = sum; s.long = sum; return sum; }, 0);
+  [...new Set([...strips.values()].map((s) => s.name))].forEach((n, i) => { for (const s of strips.values()) if (s.name === n) s.seed = i * 1.9; });
 
   const walls = BODY.filter(([a, b]) => limb[a] && limb[b]).map(([a, b, r0, r1]) => ({ a: limb[a], b: limb[b], r0, r1, p: V(), q: V(), p0: V(), q0: V(), pn: V(), qn: V() }));
-  const near = V(), along = V(), push = V(), speed = V(), goal = V(), normal = V(), e1 = V(), e2 = V(), air = V(), wind = V();
+  const near = V(), along = V(), push = V(), speed = V(), goal = V(), normal = V(), e1 = V(), e2 = V(), air = V(), wind = V(), mean = V();
   const between = (w, x) => { along.subVectors(w.q, w.p); const t = Math.min(1, Math.max(0, push.subVectors(x, w.p).dot(along) / along.lengthSq())); near.copy(w.p).addScaledVector(along, t); return t; };
   const readWalls = () => { for (const w of walls) { w.p0.copy(w.pn); w.q0.copy(w.qn); w.pn.setFromMatrixPosition(w.a.matrixWorld); w.qn.setFromMatrixPosition(w.b.matrixWorld); } };
   readWalls(); readWalls();
@@ -88,12 +92,15 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
   })();
 
   function part(dt, share) {
-    const keep = 1 - 0.9 * dt;
+    const keep = 1 - 0.6 * dt;
     for (const w of walls) { w.p.lerpVectors(w.p0, w.pn, share); w.q.lerpVectors(w.q0, w.qn, share); }
     for (const p of points) {
       p.goal.copy(p.from).lerp(p.to, share);
       if (p.held) { p.old.copy(p.x); p.x.copy(p.goal); continue; }
       speed.subVectors(p.x, p.old).multiplyScalar(keep / dt);
+      // inner friction: neighbours on a strip slow each other down. It takes the trembling away and leaves the flowing
+      const up_ = p.strip.points[p.row - 1], low = p.strip.points[p.row + 1] ?? up_; mean.addVectors(up_.x, low.x).sub(up_.old).sub(low.old).multiplyScalar(0.5 / dt); speed.lerp(mean, Math.min(0.45, 34 * dt));
+      if (p.touched) { speed.multiplyScalar(1 - Math.min(0.5, 16 * dt)); p.touched = false; }
       // air presses on the flat of the cloth, hardly on its edge; a single ribbon has no flat
       const s = p.strip, l = s.other?.points[p.row] ?? p, q = s.side?.points[p.row] ?? p, above = s.points[p.row - 1];
       air.set(
@@ -102,11 +109,16 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
       let drag = s.kind.air * dt;
       if (l !== q) {
         normal.crossVectors(e1.subVectors(q.x, l.x), e2.subVectors(p.x, above.x)).normalize();
+        // the side it shows to the air changes smoothly, also where it twists
+        p.side = (p.side ?? normal.clone()).lerp(normal, Math.min(1, 12 * dt)); normal.copy(p.side); if (normal.lengthSq() > 1e-4) normal.multiplyScalar(1 / Math.max(0.35, normal.length()));
         const flat = air.dot(normal);
         speed.addScaledVector(normal, flat * Math.min(0.5, drag * (0.6 + 0.4 * Math.abs(flat)))).addScaledVector(air, drag * 0.12);
+        // a flag: air that streams along the cloth sends waves down it, faster and higher the faster it streams
+        const stream = Math.max(0, Math.min(7, air.length()) - 1.1);        // in calm air it hangs
+        speed.addScaledVector(normal, Math.sin(p.far * s.long * 7.5 - clock * 9 + s.number * 0.5 + s.seed) * stream * s.kind.wave * p.far * dt);
       } else speed.addScaledVector(air, Math.min(0.5, drag * 0.5));
-      speed.y -= gravity * dt;
-      speed.clampLength(0, 14);
+      speed.y -= gravity * (s.kind.weight ?? 1) * dt;
+      speed.clampLength(0, s.kind.fastest ?? 16);
       p.old.copy(p.x);
       p.x.addScaledVector(speed, dt).lerp(p.goal, Math.min(0.5, p.hold * 60 * dt));
     }
@@ -128,9 +140,10 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
           between(walls[i], p.x);
           const d = near.distanceTo(p.x);
           if (d < p.room[i] && d > 1e-6) {
-            p.x.sub(near).multiplyScalar(p.room[i] / d).add(near);
+            // pushed aside, not kicked: the push itself gives it hardly any speed
+            e1.copy(p.x); p.x.sub(near).multiplyScalar(p.room[i] / d).add(near); p.old.addScaledVector(e1.sub(p.x), -0.85);
             // it does not slide freely over other cloth
-            p.old.lerp(p.x, 0.12);
+            p.old.lerp(p.x, 0.12); p.touched = true;
           }
         }
         const top = p.strip.points[0].x, d = top.distanceTo(p.x);
@@ -186,9 +199,9 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
       p.from = (p.from ?? V()).copy(p.local).applyMatrix4(p.anchor.was);
       p.to = (p.to ?? V()).copy(p.local).applyMatrix4(p.anchor.now);
       // part of the body's own movement is given to the cloth for free, or a sprint would tear it off his back
-      if (!p.held) { const k = follow * (1 - 0.45 * p.far); push.copy(p.x).applyMatrix4(p.anchor.step).sub(p.x).multiplyScalar(k); p.x.add(push); p.old.add(push); }
+      if (!p.held) { const k = (p.strip.kind.follow ?? follow) * (1 - 0.6 * p.far); push.copy(p.x).applyMatrix4(p.anchor.step).sub(p.x).multiplyScalar(k); p.x.add(push); p.old.add(push); }
     }
-    const parts = Math.max(1, Math.round(dt / PART));
+    const parts = Math.max(2, Math.min(9, Math.round(dt / PART)));
     for (let i = 1; i <= parts; i++) part(dt / parts, i / parts);
   }
 

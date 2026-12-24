@@ -137,10 +137,10 @@ def panel(name, mid, half, length, region, rows=12, cols=9, flare=0.13, off=0.0,
     return piece(name, grid, region, lambda i, j, p: w(i, j, p, cols), thick=thick)
 
 
-panel("coatL", 1.95, 0.88, 0.6, "tail", rows=17, cols=16, flare=0.27, chains=4, links=4, ragged=0.06, slant=0.16)
-panel("coatR", -1.95, 0.88, 0.6, "tail", rows=17, cols=16, flare=0.27, chains=4, links=4, ragged=0.06, slant=-0.16)
-panel("front", -0.62, 0.42, 0.47, "side", rows=13, cols=9, flare=0.13, off=0.006, chains=3, links=4, slant=-0.1)
-panel("apron", 0.42, 0.36, 0.45, "apron", rows=13, cols=9, flare=0.1, off=0.012, chains=3, links=4, slant=0.06)
+panel("coatL", 1.95, 0.88, 0.6, "tail", rows=22, cols=16, flare=0.27, chains=5, links=7, ragged=0.06, slant=0.16)
+panel("coatR", -1.95, 0.88, 0.6, "tail", rows=22, cols=16, flare=0.27, chains=5, links=7, ragged=0.06, slant=-0.16)
+panel("front", -0.62, 0.42, 0.47, "side", rows=16, cols=9, flare=0.13, off=0.006, chains=3, links=6, slant=-0.1)
+panel("apron", 0.42, 0.36, 0.45, "apron", rows=16, cols=9, flare=0.1, off=0.012, chains=3, links=6, slant=0.06)
 panel("stripA", 0.62, 0.1, 0.24, "strip", rows=10, cols=4, flare=0.075, off=0.024, links=3, slant=0.03)
 panel("stripB", 0.93, 0.12, 0.33, "strip", rows=10, cols=4, flare=0.11, off=0.022, links=3, slant=0.05)
 panel("sashA", -0.36, 0.13, 0.38, "ribbon", rows=13, cols=4, flare=0.085, off=0.03, links=4, slant=0.03, top=1.085)
@@ -148,7 +148,7 @@ panel("sashB", -0.2, 0.1, 0.27, "ribbon", rows=10, cols=4, flare=0.07, off=0.036
 
 # ---------- cape
 back = [solid(o) for o in pieces if o.name.startswith(("robe", "coat", "obi", "sash", "hakama"))]
-rows, cols, links = 25, 16, 6
+rows, cols, links = 31, 16, 10
 drop = [0.9 - 0.21 * (j / 7.5 - 1) + (1 if j % 2 else -1) * (0.012 + 0.05 * rag(j, 3)) for j in range(cols)]
 grid, deep = [[None] * cols for _ in range(rows)], [0.0] * cols
 for i in range(rows):
@@ -169,10 +169,10 @@ for _ in range(3):      # what presses it out from below is rounded off
     for i in range(1, rows - 1):
         for j in range(cols):
             grid[i][j].y = max(grid[i][j].y, (grid[i - 1][j].y + grid[i + 1][j].y + grid[i][max(0, j - 1)].y + grid[i][min(cols - 1, j + 1)].y) / 4)
-for c in range(6):
-    j = round(c / 5 * (cols - 1))
+for c in range(8):
+    j = round(c / 7 * (cols - 1))
     chain(f"cape{c}", [grid[round(k / links * (rows - 1))][j] for k in range(links + 1)], "Spine2")
-w = hang("cape", rows, list(range(6)))
+w = hang("cape", rows, list(range(8)))
 piece("cape", grid, "cape", lambda i, j, p: w(i, j, p, cols), thick=0.008, uv=lambda i, j: (j / (cols - 1), i / (rows - 1) * drop[j] / max(drop)))
 
 # ---------- scarf: three thick turns, the lowest one drops to a point in front and behind
@@ -201,9 +201,26 @@ for i in range(11):
     hit = robe.ray_cast(V((c.x, -1, c.z)), V((0, 1, 0)), 1.2)[0]
     y = min((hit.y if hit else -0.13) - 0.022, -0.15 - 0.01 * t)
     tail_grid.append([V((c.x + (q / 3 - 0.5) * (0.055 + 0.03 * t), y - 0.012 * math.sin(q * 2.1 + t * 3), c.z - (0.03 * (q % 2) + 0.012 * q if i == 10 else 0))) for q in range(4)])
-chain("scarf", [tail_grid[k][1] for k in (0, 2, 4, 6, 8, 10)], "Spine2")
+chain("scarf", [tail_grid[k][1] for k in range(0, 11, 2)], "Spine2")
 w2 = hang("scarf", 11)
 piece("scarftail", tail_grid, "ribbon", lambda i, j, p: w2(i, j, p, 4), thick=0.009)
+
+# ---------- two long ends of the scarf that stream behind him, over the cape
+behind = solid(next(o for o in pieces if o.name == "cape"))
+for name, x0, lean_, long_, wide in (("tailA", 0.095, 0.15, 1.2, 0.105), ("tailB", -0.09, -0.14, 0.98, 0.09)):
+    n, links, out_ = 37, 12, 0.0
+    grid = []
+    for i in range(n):
+        t = i / (n - 1)
+        c = V((x0 + lean_ * t, 0, 1.49 - long_ * t))
+        hit = behind.ray_cast(V((c.x, 1.2, max(0.72, c.z))), V((0, -1, 0)), 1.4)[0]
+        out_ = max(out_, (hit.y if hit else 0.1) + 0.03, 0.15 + 0.1 * t)
+        half = wide * (0.42 + 0.35 * t) * (1 if t < 0.97 else 0.8)
+        grid.append([V((c.x + (q / 4 - 0.5) * 2 * half, out_ + 0.012 * math.sin(q * 1.7 + t * 5) + 0.01 * math.sin(t * 9), c.z - (0.05 * (q % 2) + 0.02 * q if i == n - 1 else 0))) for q in range(5)])
+    for c, j in ((0, 0), (1, 4)):
+        chain(f"{name}{c}", [grid[round(k / links * (n - 1))][j] for k in range(links + 1)], "Spine2")
+    wt = hang(name, n, [0, 1])
+    piece(name, grid, "ribbon", lambda i, j, p, wt=wt: wt(i, j, p, 5), thick=0.006)
 
 # ---------- hat
 crown, brim, high = V((0, -0.022, 1.668)), 0.292, 0.17

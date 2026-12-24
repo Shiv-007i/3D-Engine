@@ -2,7 +2,7 @@
 
 ![Moments of the film](demo.webp)
 
-A samurai at a shrine: hall, two gates, eight lanterns, 460 trees of five kinds, camellias, a meadow and one fighter with 44 moves, all made by this repo.
+A samurai at a shrine: hall, two gates, eight lanterns, 460 trees of five kinds, camellias, a meadow and one fighter with 44 cuts and seven minutes of recorded steps, all made by this repo.
 The pictures come from `node demo/pictures.mjs`; `node demo/pictures.mjs 3 6 9` shows other seconds of the film.
 
 ## What was checked
@@ -16,9 +16,9 @@ The pictures come from `node demo/pictures.mjs`; `node demo/pictures.mjs 3 6 9` 
 | The film | played to its end in a test: every act, every shot | he ends on his knees before the hall |
 | Grass, wind, tools, clips, cloth, trees, buildings | their own tests | pass |
 
-Run them: `npm test`, 28 tests, some seconds. The robots found two faults while this was built: paper strips that blocked the steps, and a roll that ended inside a beam.
+Run them: `npm test`, 30 tests, some seconds. The robots found two faults while this was built: paper strips that blocked the steps, and a roll that ended inside a beam.
 
-Speed on 25 December 2026, `node demo/speed.mjs`, RTX 4050 laptop, 1902 x 984: 5.4 to 5.8 ms for a picture, and 0.6 to 4.4 ms for movement and cloth (it varies with what else the computer does): 100 to 150 pictures a second. The meadow costs 1.3 ms of it, the trees 2.3 ms. 971,000 triangles, 158 draw calls.
+Speed on 25 December 2026, `node demo/speed.mjs`, RTX 4050 laptop, 1902 x 984: 4.2 to 5.8 ms for a picture, about 1.8 ms for movement and cloth (more when the computer is busy): 130 to 165 pictures a second. The meadow costs about 1.2 ms of it, the trees 2 ms. 980,000 triangles, 158 draw calls.
 
 ## What was not checked, and known faults
 

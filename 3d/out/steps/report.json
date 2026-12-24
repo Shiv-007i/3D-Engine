@@ -1,0 +1,15 @@
+{
+  "asset": "steps",
+  "kind": "animations",
+  "status": "ok",
+  "files": [
+    "3d/out/steps/steps.steps.bin"
+  ],
+  "preview": "3d/out/steps/steps.webp",
+  "metrics": {
+    "clips": 88,
+    "seconds": 446,
+    "megabytes": 2.54
+  },
+  "problems": []
+}

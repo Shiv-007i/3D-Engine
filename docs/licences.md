@@ -9,6 +9,9 @@
 | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) human clips, commit 342da14 | walk, run, roll and other copied movements; made by Quaternius and others | CC0 |
 | MPFB 2.0.18 | body, bones and skin weights; not shipped with the game | the add-on GPL-3.0-or-later, [exported models CC0](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) |
 | Blender 5.1 | baking and building, not shipped with the game | GPL |
+| [100STYLE](https://www.ianxmason.com/100style/) by Ian Mason, Sebastian Starke and Taku Komura | walking and standing in `steps` | CC BY 4.0: **name them in your credits** |
+| [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), .bvh by Bruce Hahne | running, stopping and turning in `steps` | free for any use; do not sell the recordings themselves. The database was created with funding from NSF EIA-0196217 |
+| [orangeduck, Motion-Matching](https://github.com/orangeduck/Motion-Matching) | the method in `runtime/steps.js`, written again in JavaScript | MIT |
 | [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) at 88284c2 | meadow, maple_red, camellia; the tool itself is not in the repo | MIT, what it makes too |
 | [Humanoit](https://github.com/azakhary/humanoit) at 31ebd49, anime head and hair only | `runtime/vendor/anime-face.js`, licence inside the file | MIT |
 | sword moves, combos and the way he walks | from the owner's own game KAGE | own work |

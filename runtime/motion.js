@@ -1,10 +1,12 @@
-// Moves a sword fighter without clips: every step comes from how fast he really goes, every cut from hand-set keys (swordplay.js).
+// Moves a sword fighter: he walks, runs, stops and turns as recorded people do (steps.js), and cuts from hand-set keys (swordplay.js).
+// Without a library of steps every step is computed from how fast he really goes.
 // The way he moves was made for the samurai game KAGE; this puts it on any character of the pipeline.
-//   const motion = createMotion(gltf.scene);          before anything else poses the bones
+//   const motion = createMotion(gltf.scene, stepsFile);      before anything else poses the bones; stepsFile: ArrayBuffer of steps.steps.bin, or nothing
 //   motion.speed = 4.8; motion.yaw = ...; motion.position.set(...); motion.attack('slant'); motion.update(dt, time, floorAt);
 // position is where he stands; motion.lunge and motion.slide say how fast a cut carries him forwards and to his left.
 import * as THREE from 'three';
 import { bladeOf, clearArms, facing, fist, grasp, learnFist, placeSword, reach, setWorld, spot, wearer } from './skeleton.js';
+import { Steps } from './steps.js';
 import { GUARD, SAYA, Sword } from './swordplay.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), TAU = Math.PI * 2;
@@ -37,7 +39,10 @@ export class Motion {
   #idle = 0; #dip = 0; #impact = 0; #rest = 0; #air = 0; #fight = 0; #skid = 0; #roll = 1; #tuck = 0; #later = null; #gazed = 0; #glide = V();
   #feet = [0, 1].map(() => ({ at: V(), from: V(), yaw: 0, t: 1 })); #whipSide = new Spring(170, 12, 0.5); #whipBow = new Spring(150, 12, 0.35);
 
-  constructor(hero) {
+  want = V(); heading = 0;      // for the recorded steps: the speed he wants in his own directions, and how far he still has to turn
+  #locks = [0, 1].map(() => ({ on: false, at: V(), off: V(), yaw: 0 })); #real = 0; #drive = V();
+
+  constructor(hero, steps) {
     hero.position.set(0, 0, 0); hero.rotation.set(0, 0, 0); hero.updateWorldMatrix(true, true);
     this.hero = hero;
     const w = this.w = wearer(hero); learnFist(w); this.b = w.bones; this.list = [...w.rest].filter(([o]) => !/^spring_/.test(o.name));
@@ -46,6 +51,7 @@ export class Motion {
     const at = (n) => w.rest.get(w.bones[n]).at;
     this.hip0 = at('Hips').clone(); this.leg = (at('LeftUpLeg').y - at('LeftFoot').y) / 0.85; this.ankle = at('LeftFoot').y;
     this.arm = (at('LeftArm').distanceTo(at('LeftForeArm')) + at('LeftForeArm').distanceTo(at('LeftHand')) + 0.07) / 0.6;
+    if (steps) { this.steps = new Steps(steps, Object.fromEntries(this.list.map(([o, r]) => [o.name.replace(/^mixamorig:?/, ''), r.at]))); }
     this.root = new THREE.Object3D(); this.root.rotation.order = 'YXZ'; this.saya = new THREE.Object3D(); this.root.add(this.saya);
     this.sword = new Sword(this.saya, this.root);
   }
@@ -108,6 +114,11 @@ export class Motion {
     if (this.gaze) { const to = Math.atan2(this.gaze.x - this.position.x, this.gaze.z - this.position.z) - this.root.rotation.y; this.#gazed = lerp(this.#gazed, clamp(Math.atan2(Math.sin(to), Math.cos(to)), -0.9, 0.9) * (this.sword.turning || tuck ? 0 : 1), soft(12)); } else this.#gazed = lerp(this.#gazed, 0, soft(5));
     const headTurn = turned(euler(this.bow * 0.8 + 0.06 + lean * 0.15 + blade.pitch * 0.25 + breath * 0.01 + rest * 0.12 - air * 0.1 + tuck * 0.55 - blade.kneel * 0.2, this.look + this.#gazed, this.bank * 0.3 - bend * 0.4));
 
+    // recorded people carry him whenever he is on his feet and not in the middle of a cut
+    const calmBlade = this.sword.drawn && !this.sword.busy ? 1 - smooth(0.3, 1.2, v) : 0, mine = this.steps ? (1 - fight) * (1 - leap) * (1 - tuck) * (1 - rest) * (1 - blade.kneel) * (1 - smooth(0, 0.5, this.bow)) * (1 - calmBlade) : 0;
+    this.#real = lerp(this.#real, mine, dt > 0 ? soft(mine < this.#real ? 20 : 9) : 0); const M = this.#real, S0 = this.steps;
+    if (S0 && dt > 0) { this.#drive.set(sliding ? glide.x : 0, 0, sliding ? glide.z : this.speed); S0.update(dt, { x: this.#drive.x, z: this.#drive.z, toX: this.want.x, toZ: this.want.z, turn: this.turn, toTurn: this.heading }); }
+
     // ---------- onto the bones, first as if he stood at the middle of the world looking forward
     const hero = this.hero, set = (n, q) => setWorld(b[n], q.multiply(w.rest.get(b[n]).world));
     hero.position.set(0, 0, 0); hero.quaternion.identity(); for (const p of this.bare) p.o.children = p.some;
@@ -117,6 +128,15 @@ export class Motion {
     set('Hips', hipTurn.clone());
     set('Spine', hipTurn.clone().slerp(chestTurn, 0.34)); set('Spine1', hipTurn.clone().slerp(chestTurn, 0.68)); set('Spine2', chestTurn.clone());
     set('Neck', chestTurn.clone().slerp(headTurn, 0.5)); set('Head', headTurn.clone());
+    const taken = (n) => S0.pose[S0.index[n]], mix = (n, k) => setWorld(b[n], facing(b[n]).slerp(taken(n).clone().multiply(w.rest.get(b[n]).world), k)), heavy = turned(euler(clamp(push * 0.55 - this.#skid * 0.1, -0.16, 0.16), 0, this.bank * 0.55)), at0 = [], turn0 = [];
+    if (M > 0.001) {
+      // weight: he leans into a start and into a curve, back when he stops
+      const hipAt = S0.hip.clone(); hipAt.x += this.bank * -0.05; b.Hips.position.copy(b.Hips.parent.worldToLocal(spot(b.Hips).lerp(hipAt, M))); b.Hips.updateWorldMatrix(false, true);
+      for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head']) mix(n, M);
+      const share = Q().slerp(heavy, M); for (const n of ['Spine', 'Spine1', 'Spine2']) setWorld(b[n], Q().slerp(share, 0.5).multiply(facing(b[n])));
+      // he looks where he is going, and holds his head level
+      const see = clamp(this.heading * 0.45 + this.look + this.#gazed, -0.9, 0.9) * M; setWorld(b.Neck, turned(euler(0, see * 0.4, 0)).multiply(facing(b.Neck))); setWorld(b.Head, turned(euler(0, see * 0.6, 0)).multiply(facing(b.Head)));
+    }
 
     for (let i = 0; i < 2; i++) {
       const s = i ? -1 : 1, S = i ? 'Right' : 'Left', p = (this.phase + i * 0.5) % 1, A = ((stride / k) * duty) / 2 * smooth(0, 0.9, v), target = V(s * lerp(0.115, 0.055, run), 0, 0); let pitch, toe = 0;
@@ -148,9 +168,21 @@ export class Motion {
       if (tuck) { target.lerp(V(s * 0.1, 0.315, 0.24), tuck); pitch = lerp(pitch, 0.5, tuck); }
       const foot = b[`${S}Foot`], bones = [b[`${S}UpLeg`], b[`${S}Leg`], foot];
       // he is a little wider built than the body the steps were written for
-      reach(...bones, V(target.x * k + s * 0.03, target.y * k + this.ankle, target.z * k), V(s * lerp(0.16, 0.4, Math.max(rest, ready * 0.6)), rest * -0.35 - i * blade.kneel, 1));
-      setWorld(foot, turned(euler(pitch, turnOut, 0)).multiply(w.rest.get(foot).world));
-      if (pitch > 0) setWorld(b[`${S}ToeBase`], turned(euler(pitch * (1 - 0.8 * Math.max(toe * move, (1 - move) * (1 - leap) * (1 - rest * 0.6))), turnOut, 0)).multiply(w.rest.get(b[`${S}ToeBase`]).world));
+      const goal = V(target.x * k + s * 0.03, target.y * k + this.ankle, target.z * k), pole = V(s * lerp(0.16, 0.4, Math.max(rest, ready * 0.6)), rest * -0.35 - i * blade.kneel, 1); let ball = null;
+      if (M > 0.001) {
+        // the recorded foot, its step as long as his speed asks for. While it carries him it stays where it stands in the world
+        const built = (n) => w.rest.get(b[n]).at, p = S0.hip.clone().add(built(S + 'UpLeg').clone().sub(built('Hips')).applyQuaternion(taken('Hips'))), knee = p.clone().add(built(S + 'Leg').clone().sub(built(S + 'UpLeg')).applyQuaternion(taken(S + 'UpLeg'))), at = knee.clone().add(built(S + 'Foot').clone().sub(built(S + 'Leg')).applyQuaternion(taken(S + 'Leg')));
+        const bent = knee.clone().sub(p.clone().add(at).multiplyScalar(0.5)); if (bent.z < 0.02) bent.z = 0.02; at.x = S0.hip.x + (at.x - S0.hip.x) * (sliding ? S0.stride : 1) + s * 0.022; at.z = S0.hip.z + (at.z - S0.hip.z) * S0.stride; at.y = Math.max(at.y, this.ankle * 0.8);
+        const lock = this.#locks[i], out = this.root.localToWorld(at.clone()), hold = S0.planted[i] && M > 0.6 && this.grounded;
+        if (hold && !lock.on) { lock.on = true; lock.at.copy(out).add(lock.off); } else if (lock.on && (!hold || lock.at.distanceTo(out) > 0.17)) { lock.on = false; lock.off.copy(lock.at).sub(out); }
+        if (lock.on) { lock.at.y = out.y; out.copy(lock.at); lock.off.copy(lock.at).sub(this.root.localToWorld(at.clone())); } else { lock.off.multiplyScalar(Math.exp(-dt * 11)); out.add(lock.off); }
+        const own = this.root.worldToLocal(out.clone()); own.y += (clamp(floorAt(out.x, out.z, this.position.y + 0.4) - this.position.y, -0.3, 0.38)) * 1;
+        goal.lerp(own, M); pole.normalize().lerp(bent.normalize(), M); ball = taken(S + 'Foot');
+      }
+      reach(...bones, goal, pole);
+      setWorld(foot, turned(euler(pitch, turnOut, 0)).slerp(ball ?? Q(), ball ? M : 0).multiply(w.rest.get(foot).world));
+      if (ball) setWorld(b[`${S}ToeBase`], facing(b[`${S}ToeBase`]).slerp(taken(S + 'ToeBase').clone().multiply(w.rest.get(b[`${S}ToeBase`]).world), M));
+      if (pitch > 0 && M < 0.5) setWorld(b[`${S}ToeBase`], turned(euler(pitch * (1 - 0.8 * Math.max(toe * move, (1 - move) * (1 - leap) * (1 - rest * 0.6))), turnOut, 0)).multiply(w.rest.get(b[`${S}ToeBase`]).world));
     }
 
     // ---------- sword: the keys say where it is seen from the old body's shoulders; it goes to the same place seen from his own
@@ -186,11 +218,13 @@ export class Motion {
       const upper = b[`${S}Arm`], fore = b[`${S}ForeArm`], wrist = b[`${S}Hand`], shoulder = spot(upper), goal = place(target), high = smooth(shoulder.y + 0.02, shoulder.y + 0.3, goal.y);
       reach(upper, fore, wrist, goal.addScaledVector(goal.clone().sub(shoulder).normalize(), -0.07), V(s * lerp(lerp(0.75, 0.4, go), 1.3, high), lerp(-0.2, 0.35, high), lerp(-1, -0.15, high)));
       wrist.quaternion.copy(w.rest.get(wrist).q); wrist.updateWorldMatrix(false, true);
+      // arms swing as the recorded ones do, except the one that holds the sword
+      const swings = M * (i ? 1 - grab : 1); if (swings > 0.001) for (const n of ['Shoulder', 'Arm', 'ForeArm', 'Hand']) mix(S + n, swings);
       clearArms(w, S, (i ? free : 1) * (1 - rest) * (1 - tuck));
-      if (i) { grasp(w, 'Right', GUARD, grab); fist(w, 'Right', Math.max(grab, 0.35 + run * 0.4)); }
+      if (i) { grasp(w, 'Right', GUARD, grab); fist(w, 'Right', Math.max(grab, 0.3 + run * 0.35)); }
       else {
         // the left hand holds the scabbard, or joins the right on the grip
-        const hold = (1 - rest) * (1 - blade.kneel) * (1 - tuck), two = clamp(blade.two), g = w.grips.Left, turn = facing(wrist);
+        const hold = (1 - rest) * (1 - blade.kneel) * (1 - tuck) * (1 - M * (this.sword.drawn ? 0.25 : 0.55 + 0.45 * smooth(1.8, 3, v))), two = clamp(blade.two), g = w.grips.Left, turn = facing(wrist);
         const at = home.guard.clone().addScaledVector(home.dir, 0.075).sub(g.at.clone().applyQuaternion(turn).multiplyScalar(0.8));
         reach(upper, fore, wrist, spot(wrist).lerp(at, hold), spot(fore).sub(shoulder).add(V(0.25, 0, -0.15)));
         grasp(w, 'Left', GUARD + 0.12, two); fist(w, 'Left', Math.max(two, 0.75 * hold, 0.3));
@@ -204,4 +238,4 @@ export class Motion {
   // where the blade is in the world: guard and point
   blade() { const { guard, dir } = bladeOf(this.w); return { guard, tip: guard.clone().addScaledVector(dir, 0.72), dir }; }
 }
-export const createMotion = (hero) => new Motion(hero);
+export const createMotion = (hero, steps) => new Motion(hero, steps);

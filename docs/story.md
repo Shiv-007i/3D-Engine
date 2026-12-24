@@ -14,7 +14,17 @@ For the next agent. Read this before changing a pipeline: most ideas that look n
 | No grass at all: "it is very difficult" | a painted lawn round a fine house | tiles made with ProcThreeTree, sorted like our leaves | look for a good free tool before giving up on something |
 | Outside tools added because they looked good | gigabytes, restricted licences, tools for another problem | `tools.json`: fetched by name, at one version, with a warning | a link costs nothing, a dependency does |
 
-## The big one: movement
+## The second try at movement
+
+"Everything looks pretty, but the motion is not great and the cloth is not great", said the owner when the old game's system ran on the new samurai. The cuts were fine; walking and running were sine waves, and one sees that.
+
+- **What we compared:** motion matching ([orangeduck](https://github.com/orangeduck/Motion-Matching), MIT), Kimodo (20 GB, too big for a laptop), DigiHuman (webcam to Unity), HY-Motion, Bandai Namco and LAFAN1 (licences that forbid selling).
+- **What we took:** motion matching, written again for the browser in 100 lines (`runtime/steps.js`), with 7 minutes of recorded people. Walking and standing come from 100STYLE, running, stopping and turning from Carnegie Mellon.
+- **Measure before you believe:** 100STYLE calls its clips "running", but nobody in them is faster than 3.4 m/s, most go 1.6. Without measuring he would have jogged on the spot.
+- **Result on the same route:** sudden jerks 18 before, 10 now; the matcher takes 0.2 ms.
+- **Cloth:** from 6 joints down the cape to 10, inner friction between neighbours, waves only when air streams along it, almost no memory of the built shape, and two long silk ends on the scarf. Every push from the body used to kick the cloth; now it only moves it.
+
+## The first try at movement
 
 The first animation pipeline took clean, free clips, moved them to our skeleton without errors, and measured feet, loops and blade. Everything passed, and the owner found it boring. The older game, whose samurai has no clips at all, felt alive. We measured both:
 
@@ -34,7 +44,7 @@ So the old system was put on the new skeleton. What makes it feel good, in order
 4. **Feet stay where they stand** and step only when the body has moved on.
 5. **Time stops for 0.045 s when a cut lands.**
 
-Clips are still right for people who walk about and do everyday things. Fighters get `motion.js`.
+Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with `steps.js`).
 
 ## Mistakes in the way of working
 

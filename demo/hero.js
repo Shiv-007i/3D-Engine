@@ -1,8 +1,8 @@
 // The samurai: what the keys make him do. Moves among solid things, and tells motion.js how. No graphics in here, so tests can use it.
 import { B, Combos } from '../runtime/combos.js';
 
-const BODY = { radius: 0.32, height: 1.84, step: 0.46 }, LOW = { ...BODY, height: 1.05 }, WALK = 1.5, RUN = 4.8, SPRINT = 7.2, GRAVITY = 15, JUMP = 5.6;
-const towards = (a, b, most) => a + Math.max(-most, Math.min(most, b - a)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const BODY = { radius: 0.32, height: 1.84, step: 0.46 }, LOW = { ...BODY, height: 1.05 }, WALK = 1.5, RUN = 4, SPRINT = 5.8, GRAVITY = 15, JUMP = 5.6;
+const lerp = (a, b, t) => a + (b - a) * t, towards = (a, b, most) => a + Math.max(-most, Math.min(most, b - a)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Hero {
   constructor(solids, motion, at = { x: 0, y: 0, z: 0, yaw: 0 }) { this.solids = solids; this.motion = motion; this.combos = new Combos(); this.clock = 0; this.events = []; this.put(at); }
@@ -26,13 +26,13 @@ export class Hero {
     if (input.jump && this.onGround && !m.rolling && !m.attacking) { this.vy = JUMP; this.onGround = false; }
 
     // where he wants to go: a cut carries him by itself, a roll straight on, otherwise as the keys say
-    let tx = 0, tz = 0, grip = 16; const s = Math.sin(this.yaw), c = Math.cos(this.yaw), before = this.yaw;
+    let tx = 0, tz = 0, grip = go > 0.1 ? 11 : 9; const s = Math.sin(this.yaw), c = Math.cos(this.yaw), before = this.yaw;
     if (m.rolling) { tx = s * 6; tz = c * 6; grip = 90; }
     else if (m.attacking) { grip = 60; if (go > 0.1 && m.sword.t < 0.12) this.yaw += Math.max(-9 * dt, Math.min(9 * dt, wrap(heading - this.yaw))); }
     else if (!m.resting && !m.bow) {
       const top = go * (input.walk ? WALK : input.run ? SPRINT : RUN); tx = Math.sin(heading) * top; tz = Math.cos(heading) * top;
       if (!this.onGround) grip = 4;
-      if (go > 0.1) { const turn = (this.onGround ? 11 : 4) * dt; this.yaw += Math.max(-turn, Math.min(turn, wrap(heading - this.yaw))); }
+      if (go > 0.1) { const turn = (this.onGround ? lerp(9, 6, Math.min(1, this.speed / RUN)) : 4) * dt; this.yaw += Math.max(-turn, Math.min(turn, wrap(heading - this.yaw))); }
     }
     this.vx = towards(this.vx, tx, grip * dt * (Math.abs(tx - this.vx) > 3 ? 1.6 : 1)); this.vz = towards(this.vz, tz, grip * dt * (Math.abs(tz - this.vz) > 3 ? 1.6 : 1));
     const x = this.p.x, z = this.p.z, lunge = m.lunge, slide = m.slide;
@@ -54,6 +54,7 @@ export class Hero {
 
     this.show();
     m.speed = m.attacking ? 0 : Math.min(this.speed, Math.max(real, 0.1) * 1.15); m.turn = wrap(this.yaw - before) / dt;
+    { const free = !m.attacking && !m.rolling && !m.resting && !m.bow, a = this.yaw, cs = Math.cos(a), sn = Math.sin(a); m.want.set(free ? tx * cs - tz * sn : 0, 0, free ? tx * sn + tz * cs : 0); m.heading = free && go > 0.1 ? wrap(heading - a) : 0; }
     const low = m.rolling; m.update(dt, time, floorAt);
     // out of a roll he stands up: what was over him is now beside him
     if (low && !m.rolling) this.solids.walk(this.p, 0, 0, BODY);

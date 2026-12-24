@@ -1,5 +1,8 @@
 # Animation pipeline
 
+**A person who walks, runs, stops and turns under a player's hand: use motion matching, not clips.** `3d/animations/steps.json` lists recordings; `node cli.mjs animation steps` fetches them and makes `steps.steps.bin` (2.5 MB). `runtime/steps.js` plays it, `runtime/motion.js` puts it under a sword fighter. The finished file is in the repo.
+To add a recording, put `[source, name, from second, to second]` into the job and measure its speed first. Look at the result: `viewer/strip.html?do=run`.
+
 Movements for **people** of the character pipeline. All 20 clips of `ronin_moves` take half a megabyte. No account, no Mixamo, no Blender.
 
 **Read [How to make things move](../../docs/animation.md) first**, also when it is a car, a jet or a monster: those do not belong in this pipeline, and that page says what to do instead.

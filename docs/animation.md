@@ -42,7 +42,7 @@ Most things are two of these. A rider is a will on top of a force. A tank's hull
 3. **Search for how it is made, not for how great it is.** Good words: `breakdown`, `GDC`, `frame data`, `animator`, `second order dynamics`, `weight transfer`, `suspension`, and the name of the trade (kenjutsu, drifting, basic fighter manoeuvres).
 4. **Look at the real thing.** What starts first? What arrives last? What stays still? Real numbers are the starting point, and are then exaggerated.
 5. **Write down numbers**, not adjectives. "Snappy" cannot be built. "Lands after 0.2 s, 3 pictures long, swings past by 10 degrees" can.
-6. **Say what you did not find.** No official talk by HoYoverse's animators was found for this page; what it says about Genshin comes from an outside breakdown. Never present a guess as the studio's method.
+6. **Say what you did not find.** What this page says about Genshin comes from an outside breakdown; the one text by HoYoverse's own animators that we found is about another game, and is summed up in [Anime movement](craft/anime-motion.md). Never present a guess as the studio's method.
 
 Learn the technique; never copy another game's clips, models or signature moves.
 

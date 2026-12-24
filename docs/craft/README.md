@@ -1,0 +1,48 @@
+# The craft book
+
+How the best sword games are made, for people and AI agents who build one in a browser. Numbers and methods, not praise.
+
+**Open one page, not all.**
+
+| You are making | Read |
+|---|---|
+| attacks, parries, guards, groups of enemies | [Sword fights](sword-fights.md) |
+| a boss | [Bosses](bosses.md), with a sheet to fill in and a small working mind |
+| movement that looks hand-drawn | [Anime movement](anime-motion.md) |
+| cuts, sparks, trails, elements | [Effects](effects.md) |
+| a landscape, or a game that is too slow | [Worlds and speed](worlds-and-speed.md) |
+| sounds and boss music | [Sound](sound.md) |
+
+## Twelve rules, if you read nothing else
+
+1. Decide what kind of fight it is: clash, answer the weapon, one cut, or dance.
+2. The player's key answers within a tenth of a second. Enemies are the slow ones.
+3. A parry too early is a block, never a wound. About 0.2 s is a good window to begin with.
+4. Enemy: 0.5 to 1 s of sign, a sudden blow, 0.5 to 1 s of rest.
+5. Every blow has its own outline, its own sound and one right answer. The meaning never changes.
+6. The hit: stop, flash, sparks and sound on the same picture; push-back after the stop.
+7. Long wait, two pictures of blow, long settling. Give the ending as much love as the cut.
+8. A boss is one question, one picture, one moment. Each phase asks the same question in a harder way.
+9. A boss thinks with weighted dice, distances, cooldowns and a few interrupts. It needs nothing cleverer.
+10. Judge everything in grey, as a black outline, and without sound.
+11. One wind moves everything. Few kinds of plants, many of each. Shadow is never black.
+12. Measure first. Then fewer draw calls, then a lower sharpness while moving, then everything else.
+
+## How far to trust it
+
+- Collected on 25 December 2026 from 283 saved web pages: makers' talks and interviews, measured data by players, breakdowns, forum threads, repositories.
+- The pages in this folder were written by Claude. The main numbers and the surprising claims were looked up again in the source; **not every line was**. What is our own judgement is marked **(ours)**.
+- [`notes/`](notes/) holds 33 longer summaries written by Gemini workers from the same pages, with a link behind each fact. They were spot-checked only. Before you build on a number from there, open its link.
+- Where sources contradict each other, both are named.
+- **Not looked at**: videos. The best talks on this subject exist only as video, among them *Honoring the Blade* (Ghost of Tsushima, GDC) and *Boss Up* (GDC, read here in a Chinese write-up). Watching them is the best next step for a person.
+- Nothing here has been proven in this engine unless the page says so.
+
+## What we did not find
+
+- Real lengths of the bosses' blows in Sekiro. Players have not published a trustworthy list.
+- How HoYoverse builds and animates its bosses. Only the text about Miyabi exists.
+- A free game in Three.js with bosses of this quality. That place is empty.
+
+## Rules for using it
+
+Learn methods. **Do not copy** another game's characters, moves in order, music, pictures, scripts or frame files. The same goes for modding tools: reading how something works is one thing, taking its data is another.

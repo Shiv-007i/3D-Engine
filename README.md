@@ -23,6 +23,8 @@ decisions and not on meshes. One command, one line of results, one picture to lo
 
 Making something move, a person, a car or a jet? Start with [How to make things move](docs/animation.md).
 
+Making a game with fights? [The craft book](docs/craft/README.md) says how the best sword games, bosses, anime cuts, effects, worlds and sounds are built, with numbers and sources.
+
 **New here? Read [the story so far](docs/story.md) first:** what went wrong, what we changed, and what was already tried.
 
 Thinking of adding another tool, or building a big world? Read [Outside tools: what to use, what to skip](docs/outside-tools.md).
@@ -84,6 +86,7 @@ tools.json            outside tools with versions and warnings; they land in too
 viewer/               the page that shows finished assets
 3d/                   the examples
 demo/                 the shrine: film, hero, physics, camera, light
+docs/craft/           how the best games do it: sword fights, bosses, anime movement, effects, worlds, sound
 docs/story.md         what went wrong and what we learned
 docs/licences.md      where everything comes from
 ```

@@ -54,6 +54,9 @@ Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with 
 - **Working alone too long.** The owner's eye found in seconds what tests did not: boring cuts, a sword in the coat, hands in the clothes. Show early.
 - **Stopping a tool halfway** left a cut-off file that looked finished. Check a file after an interruption.
 
+- **A helper said "OK" and had done nothing.** Six Gemini workers were told to read a folder. They cannot list folders, only open a file by its exact name, and they cannot use the web. All six came back "OK" with an apology inside. Name every file, and read the answer, not the status.
+- **A quotation led to the wrong page.** A search result showed a good sentence next to a link that did not contain it. Open the page and look for the sentence before writing it down.
+
 ## Looked at and left out
 
 - **Virtual geometry (Nanite, CLOD), voxels for far things, hybrid GI.** For millions of triangles on strong cards. The shrine has 10,000. Worth another look when a scene still has millions of triangles after thinning, and WebGPU can be required.

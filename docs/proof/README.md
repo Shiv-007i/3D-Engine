@@ -18,7 +18,7 @@ The pictures come from `node demo/pictures.mjs`; `node demo/pictures.mjs 3 6 9` 
 
 Run them: `npm test`, 28 tests, some seconds. The robots found two faults while this was built: paper strips that blocked the steps, and a roll that ended inside a beam.
 
-Speed on 25 December 2026, `node demo/speed.mjs`, RTX 4050 laptop, 1902 x 984: 5.8 ms for a picture and 0.6 ms for movement and cloth, about 150 pictures a second. The meadow costs 1.3 ms of it, the trees 2.3 ms. 971,000 triangles, 158 draw calls.
+Speed on 25 December 2026, `node demo/speed.mjs`, RTX 4050 laptop, 1902 x 984: 5.4 to 5.8 ms for a picture, and 0.6 to 4.4 ms for movement and cloth (it varies with what else the computer does): 100 to 150 pictures a second. The meadow costs 1.3 ms of it, the trees 2.3 ms. 971,000 triangles, 158 draw calls.
 
 ## What was not checked, and known faults
 

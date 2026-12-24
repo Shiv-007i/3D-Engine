@@ -47,7 +47,9 @@ export function createGrass(kind, { grows = () => 1, area = 64, detail = 512, ri
         vec3 transformed=grown;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRoot,uTip,uDry,uSky;varying vec3 vBlade;varying float vGust;')
         .replace('#include <map_fragment>', `
-          vec3 blade=mix(uRoot,mix(uTip,uDry,smoothstep(.62,1.,vBlade.y)*.8),pow(vBlade.x,1.3)*.85+.15);
+          // at an edge the value may lie a little below 0, and pow() of that is a black dot
+          float high=clamp(vBlade.x,0.,1.);
+          vec3 blade=mix(uRoot,mix(uTip,uDry,smoothstep(.62,1.,vBlade.y)*.8),pow(high,1.3)*.85+.15);
           diffuseColor.rgb=blade*(.86+.28*vBlade.y)*(1.+vGust*.32*vBlade.x);`)
         .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>

@@ -86,7 +86,7 @@ async function start() {
         uniform vec3 uSky,uGreen,uCourt;varying vec2 vPlace;float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
         float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}`)
       .replace('#include <map_fragment>', `
-        vec3 soil=texture2D(map,vPlace/5.6).rgb*vec3(.95,.92,.85);float big=n2(vPlace*.07),mid=n2(vPlace*.5),fine=n2(vPlace*vec2(6.,9.));
+        vec3 soil=texture2D(map,vPlace/5.6).rgb*vec3(1.32,1.2,1.02);float big=n2(vPlace*.07),mid=n2(vPlace*.5),fine=n2(vPlace*vec2(6.,9.));
         vec3 green=uGreen*(.62+.5*big+.25*mid)*(.85+.3*fine);
         float way=(1.-smoothstep(1.3,2.,abs(vPlace.x)+mid*.45))*step(0.,vPlace.y)*(1.-smoothstep(48.,53.,vPlace.y));
         way=max(way,1.-smoothstep(uCourt.z-1.4,uCourt.z+.9,distance(vPlace,uCourt.xy)+mid*1.3));
@@ -97,7 +97,7 @@ async function start() {
   const grass = createGrass(meadow, { grows, area: 64, sky: LIGHT.sky, height: 1.15 }); scene.add(grass.group);
   // stepping stones, no two alike
   { let s = 5; const random = () => (s = (s * 16807) % 2147483647) / 2147483647, slab = new THREE.CylinderGeometry(0.5, 0.54, 0.09, 7).toNonIndexed(); slab.computeVertexNormals(); const N = 82, m = new THREE.InstancedMesh(slab, new THREE.MeshStandardMaterial({ map: stone?.map, color: 0xffe9cc, roughness: 0.95 }), N), o = new THREE.Object3D();
-    m.material.onBeforeCompile = (q) => { q.uniforms.uSky = { value: new THREE.Color(LIGHT.sky) }; q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSky;').replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nirradiance+=mix(uSky,vec3(.62,.5,.38),.62)*1.15*PI;'); };
+    m.material.onBeforeCompile = (q) => { q.uniforms.uSky = { value: new THREE.Color(LIGHT.sky) }; q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSky;').replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nirradiance+=mix(uSky,vec3(.7,.56,.42),.75)*1.25*PI;'); };
     for (let i = 0; i < N; i++) { o.position.set((i % 2 ? 0.52 : -0.52) + (random() - 0.5) * 0.2, 0.012 + random() * 0.012, 5 + i * 0.52 + (random() - 0.5) * 0.16); o.rotation.set((random() - 0.5) * 0.03, (random() - 0.5) * 0.4, (random() - 0.5) * 0.03); o.scale.set(0.82 + random() * 0.26, 1, 0.42 + random() * 0.16); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
     m.receiveShadow = true; scene.add(m); }
 
@@ -108,7 +108,7 @@ async function start() {
 
   // ---------- the samurai
   const model = body.scene, cloth = createCloth(model, { wind }), motion = createMotion(model), hero = new Hero(solids, motion, START), show = new Show(hero), slash = createSlash();
-  anime(model, { sky: 0xc4c2dc, ground: 0xa08468 }); scene.add(model, slash.mesh);
+  anime(model, { sky: 0xd2cee4, ground: 0xb8987a }); scene.add(model, slash.mesh);
 
   // ---------- keys
   const held = new Set(), pressed = new Set(), view = { yaw: 0, pitch: 0.16, back: 4.8, idle: 0 }; let playing = !params.has('play') && !params.has('free'), shown = null;
@@ -184,6 +184,15 @@ async function start() {
     return void (window.demo = { hero, view, camera });
   }
 
+  // ?speed measures one picture after another, as fast as they come: node demo/speed.mjs
+  if (params.has('speed')) {
+    const gl = renderer.getContext(), wait = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, run = (f, n) => { f(); wait(); const t = performance.now(); for (let i = 0; i < n; i++) f(); wait(); return +((performance.now() - t) / n).toFixed(2); };
+    ratio = 1; size(); for (let t = 0; t < 14; t += 1 / 60) step(1 / 60); for (let i = 0; i < 30; i++) { around(); composer.render(); }
+    const all = () => { around(); composer.render(); }, out = { size: [innerWidth, innerHeight], picture_ms: run(all, 90), thinking_ms: run(() => step(1 / 60), 120) };
+    for (const [name, list] of [['grass', [grass.group]], ['trees', forests.map((f) => f.group)], ['lamps', glow], ['shadows', [sun]]]) { const cast = name === 'shadows'; list.forEach((o) => { if (cast) o.castShadow = false; else o.visible = false; }); out[`without_${name}_ms`] = run(all, 60); list.forEach((o) => { if (cast) o.castShadow = true; else o.visible = true; }); all(); }
+    renderer.info.autoReset = false; renderer.info.reset(); all(); Object.assign(out, { triangles: renderer.info.render.triangles, draw_calls: renderer.info.render.calls });
+    await fetch('/__file', { method: 'POST', body: JSON.stringify(out) }); renderer.domElement.toBlob((b) => fetch('/__shot', { method: 'POST', headers: { 'content-type': 'image/png' }, body: b })); return;
+  }
   let last = performance.now(), slow = 0, frames = 0, since = last, fps = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;

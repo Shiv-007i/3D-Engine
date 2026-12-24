@@ -18,13 +18,13 @@ export function plant() {
   let s = 77; const random = () => (s = (s * 16807) % 2147483647) / 2147483647, all = [], out = Object.fromEntries(KINDS.map((k) => [k, []]));
   const put = (kind, x, z, size = 0.85 + random() * 0.4) => { const t = { x, z, turn: random() * 6.283, size }; if (kind !== 'camellia') all.push(t); out[kind].push(t); };
   // by hand round the shrine: blossom over the gate, red maples beside the hall, dark pines behind
-  put('sakura_pink', -7.2, 19.5, 1.2); put('sakura_pink', 8.8, 14.6, 1.15); put('sakura_white', 7.4, 24.5, 1.1); put('sakura_pink', -7.4, 31.5, 1.05); put('sakura_pink', 8.2, 35, 1.15);
+  put('sakura_pink', -11.6, 13.2, 1.2); put('sakura_pink', 8.8, 14.6, 1.15); put('sakura_white', 7.4, 24.5, 1.1); put('sakura_pink', -7.4, 31.5, 1.05); put('sakura_pink', 8.2, 35, 1.15);
   put('maple_red', -8.6, 5.4, 1.1); put('maple_red', 8.4, 4.4, 1.2); put('maple_red', -8.6, -2.6, 1.2); put('pine_black', -6.4, -9, 1.2); put('pine_black', 5.6, -9.6, 1.3); put('pine_black', 0.6, -12, 1.35); put('ginkgo_gold', 12.4, -5, 1.15);
-  for (const [x, z] of [[-3.7, 23.2], [3.6, 23.4], [-4.9, 2.4], [5.0, 2.9], [-3.8, 33], [3.7, 26.6], [6.6, 9.4], [-7.2, 11.6]]) put('camellia', x, z, 0.8 + random() * 0.45);
+  for (const [x, z] of [[-3.7, 23.2], [3.6, 23.4], [-4.9, 2.4], [5.0, 2.9], [-3.8, 33], [3.7, 26.6], [6.6, 9.4], [-7.4, 7.6]]) put('camellia', x, z, 0.8 + random() * 0.45);
   for (let tries = 0; all.length < 460 && tries < 40000; tries++) {
     const a = random() * 6.283, r = 13 + 118 * random() ** 0.85, x = Math.sin(a) * r, z = Math.cos(a) * r;
     if (Math.abs(x) < 6 && z > 0 && z < 62) continue;                             // the way stays open, and one can see along it
-    if (x < -8 && z > 8 && Math.abs(Math.atan2(-x, z) - 0.69) < 0.17 && r < 42) continue;     // the low sun reaches the hall
+    if (r < 44 && z > 9 && Math.abs(Math.atan2(-x, z - 9.6) - 0.69) < 0.3) continue;           // the low sun reaches the court
     if (Math.hypot(x, z - 10) < 9.5) continue;                                        // room round the court
     if (all.some((t) => Math.hypot(t.x - x, t.z - z) < (r < 50 ? 5.6 : 6.8))) continue;
     const near = r < 46, pick = random(); put(near ? (pick < 0.42 ? 'sakura_pink' : pick < 0.62 ? 'maple_red' : pick < 0.78 ? 'sakura_white' : pick < 0.92 ? 'pine_black' : 'ginkgo_gold') : TREES[Math.floor(pick * 5)], x, z);

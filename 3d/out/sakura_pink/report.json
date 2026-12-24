@@ -1,0 +1,23 @@
+{
+  "asset": "sakura_pink",
+  "kind": "trees",
+  "status": "ok",
+  "files": [
+    "3d/out/sakura_pink/sakura_pink.glb",
+    "3d/out/sakura_pink/sakura_pink.far.glb"
+  ],
+  "preview": "3d/out/sakura_pink/sakura_pink.webp",
+  "metrics": {
+    "near": {
+      "triangles": 7120,
+      "drawCalls": 2,
+      "megabytes": 0.44
+    },
+    "far": {
+      "triangles": 2,
+      "drawCalls": 1,
+      "megabytes": 0.35
+    }
+  },
+  "problems": []
+}

@@ -1,0 +1,23 @@
+{
+  "asset": "ginkgo_gold",
+  "kind": "trees",
+  "status": "ok",
+  "files": [
+    "3d/out/ginkgo_gold/ginkgo_gold.glb",
+    "3d/out/ginkgo_gold/ginkgo_gold.far.glb"
+  ],
+  "preview": "3d/out/ginkgo_gold/ginkgo_gold.webp",
+  "metrics": {
+    "near": {
+      "triangles": 7652,
+      "drawCalls": 2,
+      "megabytes": 0.49
+    },
+    "far": {
+      "triangles": 2,
+      "drawCalls": 1,
+      "megabytes": 0.45
+    }
+  },
+  "problems": []
+}

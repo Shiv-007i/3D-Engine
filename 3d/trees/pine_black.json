@@ -1,0 +1,40 @@
+{
+  "seed": 52,
+  "trunk": {
+    "radius": 0.3,
+    "fork": 2.2,
+    "lean": 1.3,
+    "gnarl": 0.75,
+    "arch": 0.05
+  },
+  "crown": {
+    "centre": [1, 4.3, 0.2],
+    "size": [2.9, 1.7, 2.4],
+    "clouds": 13,
+    "cloud": [0.85, 1.25],
+    "flat": 0.34,
+    "lowest": -0.9,
+    "hollow": 0.55
+  },
+  "leaves": {
+    "shape": "needle",
+    "cards": 2400,
+    "size": 0.6,
+    "colours": [
+      [34, 72, 50],
+      [62, 108, 62],
+      [112, 148, 78]
+    ]
+  },
+  "bark": {
+    "texture": "japanese_cedar_bark",
+    "metres": 0.9,
+    "tint": [112, 78, 64],
+    "keep": 0.25,
+    "contrast": 1.1
+  },
+  "budget": {
+    "triangles": 9000,
+    "megabytes": 1.5
+  }
+}

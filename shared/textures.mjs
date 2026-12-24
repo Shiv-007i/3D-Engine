@@ -1,9 +1,10 @@
-// Makes the painted textures of a job: scans from Poly Haven (CC0), smoothed like brush work and pulled to the job's colours.
+// Makes painted textures: scans from Poly Haven (CC0), smoothed like brush work and pulled to the wanted colours.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { SCANS } from './steps.mjs';
 
-const SOURCE = 'textures/source';
+const SOURCE = path.join(SCANS, 'source');
 const SIZE = 1024;
 
 async function scan(name, map) {
@@ -69,8 +70,8 @@ async function roof({ tint }, out) {
   await sharp(normal, { raw: { width: SIZE, height: SIZE, channels: 3 } }).resize(512, 512).webp({ quality: 86 }).toFile(`${out}.normal.webp`);
 }
 
-export async function textures(job, dir) {
+export async function textures(materials, dir) {
   fs.mkdirSync(dir, { recursive: true });
-  for (const [name, m] of Object.entries(job.materials))
+  for (const [name, m] of Object.entries(materials))
     await (m.texture === 'own:roof' ? roof : paint)(m, path.join(dir, name));
 }

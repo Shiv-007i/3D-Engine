@@ -1,0 +1,38 @@
+{
+  "seed": 11,
+  "trunk": {
+    "radius": 0.27,
+    "fork": 1.35,
+    "lean": 0.45,
+    "gnarl": 0.5,
+    "arch": 0.14
+  },
+  "crown": {
+    "centre": [0.3, 4.1, 0.1],
+    "size": [3.6, 1.7, 3.4],
+    "clouds": 30,
+    "cloud": [0.75, 1.2],
+    "flat": 0.72
+  },
+  "leaves": {
+    "shape": "blossom",
+    "cards": 2400,
+    "size": 0.62,
+    "colours": [
+      [226, 120, 158],
+      [246, 168, 194],
+      [255, 214, 226]
+    ]
+  },
+  "bark": {
+    "texture": "japanese_zelkova_bark",
+    "metres": 0.9,
+    "tint": [132, 94, 76],
+    "keep": 0.25,
+    "contrast": 1.1
+  },
+  "budget": {
+    "triangles": 9000,
+    "megabytes": 1.5
+  }
+}

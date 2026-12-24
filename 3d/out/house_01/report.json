@@ -1,11 +1,12 @@
 {
   "asset": "house_01",
+  "kind": "buildings",
   "status": "ok",
   "files": [
-    "assets/environments/house_01/house_01.glb",
-    "assets/environments/house_01/house_01.far.glb"
+    "3d/out/house_01/house_01.glb",
+    "3d/out/house_01/house_01.far.glb"
   ],
-  "preview": "assets/environments/house_01/house_01.webp",
+  "preview": "3d/out/house_01/house_01.webp",
   "metrics": {
     "near": {
       "triangles": 16710,
@@ -19,13 +20,6 @@
       "megabytes": 0.26,
       "height": 5.53
     }
-  },
-  "seconds": {
-    "model": "unchanged",
-    "textures": "unchanged",
-    "bake": 59.5,
-    "pack": 7.5,
-    "preview": 9.9
   },
   "problems": []
 }

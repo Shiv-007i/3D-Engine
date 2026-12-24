@@ -1,0 +1,23 @@
+{
+  "asset": "pine_black",
+  "kind": "trees",
+  "status": "ok",
+  "files": [
+    "3d/out/pine_black/pine_black.glb",
+    "3d/out/pine_black/pine_black.far.glb"
+  ],
+  "preview": "3d/out/pine_black/pine_black.webp",
+  "metrics": {
+    "near": {
+      "triangles": 6098,
+      "drawCalls": 2,
+      "megabytes": 0.44
+    },
+    "far": {
+      "triangles": 2,
+      "drawCalls": 1,
+      "megabytes": 0.24
+    }
+  },
+  "problems": []
+}

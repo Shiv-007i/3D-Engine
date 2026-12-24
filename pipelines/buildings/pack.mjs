@@ -3,18 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { NodeIO } from '@gltf-transform/core';
-import { ALL_EXTENSIONS, EXTTextureWebP, KHRMaterialsEmissiveStrength } from '@gltf-transform/extensions';
+import { EXTTextureWebP, KHRMaterialsEmissiveStrength } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, simplify, weld } from '@gltf-transform/functions';
-import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
-
-const slug = (material) => material.getName();
-
-export async function reader() {
-  await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
-  return new NodeIO().registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
-}
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { gltf } from '../../shared/gltf.mjs';
 
 async function build(io, { baked, textures, light, lightScale, out, far }) {
   const doc = await io.read(baked), root = doc.getRoot();
@@ -24,7 +16,7 @@ async function build(io, { baked, textures, light, lightScale, out, far }) {
     .setImage(await sharp(file).resize(size, size, { withoutEnlargement: true }).webp({ quality: 84 }).toBuffer());
   const lightMap = await picture('light', light, far ? 512 : 2048);
   for (const material of root.listMaterials()) {
-    const name = slug(material), colour = path.join(textures, `${name}.colour.webp`);
+    const name = material.getName(), colour = path.join(textures, `${name}.colour.webp`);
     material.setMetallicFactor(0).setOcclusionTexture(lightMap);
     material.getOcclusionTextureInfo().setTexCoord(1);
     if (fs.existsSync(colour)) {
@@ -40,15 +32,8 @@ async function build(io, { baked, textures, light, lightScale, out, far }) {
   await io.write(out, doc);
 }
 
-export function count(doc) {
-  let n = 0;
-  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives())
-    n += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
-  return n;
-}
-
 export async function pack(options) {
-  const io = await reader();
+  const io = await gltf();
   await build(io, { ...options, out: `${options.out}.glb` });
   await build(io, { ...options, out: `${options.out}.far.glb`, far: true });
 }

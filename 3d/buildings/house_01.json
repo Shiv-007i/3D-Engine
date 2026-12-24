@@ -1,7 +1,4 @@
 {
-  "asset": "house_01",
-  "type": "building",
-  "recipe": "pipeline/recipes/house_01.sculta",
   "budget": { "triangles": 45000, "farTriangles": 9000, "megabytes": 4, "drawCalls": 12 },
   "yardRadius": 16,
   "lightmap": { "size": 2048, "samples": 128 },

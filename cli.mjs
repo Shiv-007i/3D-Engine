@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// The one way in. Run it from any project folder; the project keeps its assets in its own 3d/ folder.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { ENGINE, slashes } from './shared/steps.mjs';
+
+const KINDS = { building: 'buildings', tree: 'trees' };
+const HELP = `3d engine. Run from the project's folder:
+  building <id>              make 3d/buildings/<id>.json (shape: <id>.sculta)
+  tree <id>                  make 3d/trees/<id>.json
+  new building|tree <id> [from]   start a new one from an example
+  list                       examples to start from
+  view [id]                  walk round the finished assets in the browser
+  install                    let Claude Code use the engine in every project`;
+
+const [command, ...rest] = process.argv.slice(2), project = process.cwd();
+const named = (id) => { if (!/^[a-z0-9_]+$/.test(id ?? '')) throw new Error('an id has only a-z, 0-9 and _'); return id; };
+const examples = (kind) => fs.readdirSync(path.join(ENGINE, '3d', kind)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+
+async function main() {
+  if (KINDS[command]) return (await import(`./pipelines/${KINDS[command]}/run.mjs`)).run(project, named(rest[0]));
+  if (command === 'list') return Object.entries(KINDS).forEach(([k, dir]) => console.log(`${k}: ${examples(dir).join(', ')}`));
+  if (command === 'new') {
+    const dir = KINDS[rest[0]], id = named(rest[1]);
+    if (!dir) throw new Error(HELP);
+    const from = named(rest[2] ?? examples(dir)[0]), to = path.join(project, '3d', dir);
+    if (!examples(dir).includes(from)) throw new Error(`no example ${from}; there are: ${examples(dir).join(', ')}`);
+    if (fs.existsSync(path.join(to, `${id}.json`))) throw new Error(`${id} exists already`);
+    fs.mkdirSync(to, { recursive: true });
+    for (const end of ['.json', '.sculta']) {
+      const file = path.join(ENGINE, '3d', dir, from + end);
+      if (fs.existsSync(file)) { fs.copyFileSync(file, path.join(to, id + end)); console.log(slashes(path.join('3d', dir, id + end))); }
+    }
+    const ignore = path.join(project, '3d/.gitignore');
+    if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '.work/\n');
+    return;
+  }
+  if (command === 'view') {
+    const { serve } = await import('./shared/preview.mjs');
+    const server = await serve(path.join(project, '3d'), 5190);
+    return console.log(`http://localhost:${server.config.server.port}/?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`);
+  }
+  if (command === 'install') {
+    const dir = path.join(os.homedir(), '.claude/skills/3d-engine');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'SKILL.md'), fs.readFileSync(path.join(ENGINE, 'SKILL.md'), 'utf8').replaceAll('{ENGINE}', slashes(ENGINE)));
+    return console.log(slashes(path.join(dir, 'SKILL.md')));
+  }
+  console.log(HELP);
+}
+
+main().catch((e) => { console.error(e.message); process.exitCode = 1; });

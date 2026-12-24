@@ -1,0 +1,23 @@
+{
+  "asset": "sakura_white",
+  "kind": "trees",
+  "status": "ok",
+  "files": [
+    "3d/out/sakura_white/sakura_white.glb",
+    "3d/out/sakura_white/sakura_white.far.glb"
+  ],
+  "preview": "3d/out/sakura_white/sakura_white.webp",
+  "metrics": {
+    "near": {
+      "triangles": 7034,
+      "drawCalls": 2,
+      "megabytes": 0.44
+    },
+    "far": {
+      "triangles": 2,
+      "drawCalls": 1,
+      "megabytes": 0.33
+    }
+  },
+  "problems": []
+}

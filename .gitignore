@@ -1,8 +1,9 @@
 node_modules/
 .env
 .env.*
-generated/
 textures/
-viewer/dist/
 .gemini-team/
-assets/**/*.glb
+generated/
+assets/
+3d/.work/
+*.glb

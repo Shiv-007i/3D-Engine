@@ -1,0 +1,39 @@
+{
+  "seed": 37,
+  "trunk": {
+    "radius": 0.3,
+    "fork": 2,
+    "lean": 0.12,
+    "gnarl": 0.22,
+    "arch": 0.3
+  },
+  "crown": {
+    "centre": [0, 5.6, 0],
+    "size": [2.4, 3.1, 2.4],
+    "clouds": 34,
+    "cloud": [0.75, 1.15],
+    "flat": 0.9,
+    "lowest": -0.85
+  },
+  "leaves": {
+    "shape": "ginkgo",
+    "cards": 2600,
+    "size": 0.6,
+    "colours": [
+      [206, 140, 24],
+      [242, 188, 44],
+      [255, 222, 104]
+    ]
+  },
+  "bark": {
+    "texture": "japanese_camphor_bark",
+    "metres": 0.9,
+    "tint": [138, 112, 92],
+    "keep": 0.25,
+    "contrast": 1.1
+  },
+  "budget": {
+    "triangles": 9000,
+    "megabytes": 1.5
+  }
+}

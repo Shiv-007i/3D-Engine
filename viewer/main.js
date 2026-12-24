@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createForest, loadTree } from '../runtime/forest.js';
 
 const VIEWS = {
   front: [0, 2.4, 12],
@@ -14,6 +15,10 @@ const VIEWS = {
   threequarter: [-8, 3.6, 9.5],
   game: [2.6, 1.7, 8.2],
   roof: [-6, 8.5, 8],
+  tree: [-6, 2.6, 11],
+  under: [1.6, 1.5, 4.6],
+  stages: [0, 5, 24],
+  forest: [0, 3.2, 30],
 };
 
 const hudEl = document.getElementById('hud');
@@ -34,6 +39,8 @@ scene.fog = new THREE.FogExp2(0xffb583, 0.012);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
 const viewPos = VIEWS[params.get('view')] ?? VIEWS.threequarter;
 camera.position.set(...viewPos);
+let forest = null;
+if (import.meta.env.DEV) window.viewer = { scene, camera, renderer: null, get forest() { return forest; } };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -43,6 +50,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 document.body.appendChild(renderer.domElement);
+if (window.viewer) window.viewer.renderer = renderer;
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -132,6 +140,41 @@ function processModel(gltf) {
   return { hasBaked, hasYard };
 }
 
+async function showTrees(loader) {
+  const kind = await loadTree(loader, `/${asset}/${asset}`);
+  const view = params.get('view'), places = [{ x: 0, z: 0 }];
+  if (view === 'stages') {
+    // the three versions side by side at one distance: each tree is made to believe in another one
+    [[-9, 'near'], [0, 'middle'], [9, 'far']].forEach(([x, stage]) => {
+      const limits = { near: { full: 90, middle: 100, far: 200 }, middle: { full: 1, middle: 2, far: 60 }, far: { full: 1, middle: 2, far: 3 } }[stage];
+      const one = createForest(kind, [{ x, z: 0 }], { sky: 0x7f8fc0, ground: 0x6d5236, blend: 1, ...limits });
+      scene.add(one.group);
+      (forest ??= []).push(one);
+    });
+  } else {
+    if (view === 'forest') {
+      places.length = 0;
+      let s = 5;
+      const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      while (places.length < 900) {
+        const x = (random() - 0.5) * 300, z = 36 - random() * 260;
+        if (Math.abs(x) > 4.5 && !places.some((p) => Math.hypot(p.x - x, p.z - z) < 5.5)) places.push({ x, z, turn: random() * 6.28, size: 0.8 + random() * 0.45 });
+      }
+    }
+    forest = [createForest(kind, places, { sky: 0x7f8fc0, ground: 0x6d5236, ...(params.has('plain') && { full: 1e6, middle: 1e6, far: 1e6 }) })];
+    scene.add(forest[0].group);
+  }
+  controls.target.y = view === 'under' ? 3.6 : view === 'stages' ? 3.2 : 2.6;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshStandardMaterial({ color: 0x7d8450, roughness: 1, emissive: 0x7d8450, emissiveIntensity: 0.22 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  const wide = view === 'forest' ? 34 : view === 'stages' ? 16 : 9;
+  Object.assign(sun.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, far: 120 });
+  sun.position.multiplyScalar(view === 'forest' ? 3 : 1.6);
+  sun.shadow.camera.updateProjectionMatrix();
+}
+
 let loaded = false;
 let framesAfterLoad = 0;
 let reported = false;
@@ -143,6 +186,13 @@ async function init() {
   hudEl.textContent = asset;
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
+
+  const report = await (await fetch(`/${asset}/report.json`)).json().catch(() => ({}));
+  if (report.kind === 'trees') {
+    await showTrees(loader);
+    loaded = true;
+    return;
+  }
 
   const [nearGltf, farGltf] = await Promise.all([
     loader.loadAsync(`/${asset}/${asset}.glb`),
@@ -194,6 +244,7 @@ function animate() {
   requestAnimationFrame(animate);
   controls.update();
   if (camera.position.y < 0.15) camera.position.y = 0.15;
+  forest?.forEach((f) => f.update(camera, performance.now() / 1000));
   composer.render();
 
   if (loaded && !reported && ++framesAfterLoad === 2) {

@@ -15,10 +15,10 @@ Every picture above was taken by `node demo/pictures.mjs`, which plays written k
 | The door is the only way in | 72 directions, running and sprinting | only through the door |
 | Step, porch, door, room and back | walked in a test | works |
 | Sword | draw, three cuts in a row, guard, block, sheathe | in the right order |
-| Clips | feet, blade, loops: measured when they are made | no problems reported |
+| Clips | feet, blade, loops, and the feel of strikes: measured when they are made | no problems reported |
 | Cloth | run, stop and spin at 30 and 144 pictures a second | strips stay within 30 %, under 4.5 cm inside a leg |
 
-Run them: `node --test`. On 24 December 2026 all 23 tests passed, and three longer robot runs, 5.6 million steps together, found nothing.
+Run them: `node --test`. On 24 December 2026 all 24 tests passed, and three longer robot runs, 5.6 million steps together, found nothing.
 
 Speed on that day: 144 pictures a second, the limit of the screen; 3.6 ms for one picture at 680 x 975 on an RTX 4050 laptop.
 
@@ -30,4 +30,5 @@ Speed on that day: 144 pictures a second, the limit of the screen; 3.6 ms for on
 - Boxes stand for round things: the barrel and the stepping stones have square edges.
 - A knee may show through the front of the robe for a moment.
 - Indoors the camera comes very close.
-- There is no sound, no enemy and nothing to do yet. It is a proof of the assets, not a game.
+- The movements are technically clean, but the first version was called stiff and boring by the player. The strikes were reworked since and not judged again; walking and running are simple loops.
+- There is no sound, no slash mark, no stopped time at a hit, no enemy and nothing to do yet. It is a proof of the assets, not a game.

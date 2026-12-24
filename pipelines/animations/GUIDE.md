@@ -1,6 +1,10 @@
 # Animation pipeline
 
-Movements for the characters of the character pipeline. All 18 clips of `ronin_moves` take half a megabyte. No account, no Mixamo, no Blender.
+Movements for **people** of the character pipeline. All 20 clips of `ronin_moves` take half a megabyte. No account, no Mixamo, no Blender.
+
+**Read [How to make things move](../../docs/animation.md) first**, also when it is a car, a jet or a monster: those do not belong in this pipeline, and that page says what to do instead.
+
+**State:** the player who ordered the first version found it stiff and boring. The cuts were then reworked by measured feel; nobody has judged them since. Walking and running are still plain loops, the weakest part. For a hero, work out the stride from his speed instead.
 
 `node cli.mjs animation ronin_moves` makes them; the character named in the job must exist first.
 
@@ -17,6 +21,10 @@ Movements for the characters of the character pipeline. All 18 clips of `ronin_m
 | `rate` | 1.3 plays it 1.3 times as fast |
 | `sword`, `both` | the katana is in the right hand, in both hands |
 | `clear` | 0 leaves the arms as they are; otherwise they keep outside the robe |
+| `cuts` | a strike: its feel is measured and must pass |
+| `free` | seconds until the player may act again |
+| `step` | `[from, to, metres a second]`: how the game moves him into it |
+| `feel` | other limits for this clip, such as `{ "blade": 16 }` for a thrust |
 | `air`, `falls` | he is off the ground, he lies or rolls: the check of the feet is left out |
 
 **Made here:** `"cut_1": { "keys": [...] }`
@@ -33,12 +41,14 @@ The keys say where the *katana* goes; hands, trunk and feet follow. Metres seen 
 
 ## What makes a cut good
 
-1. Wind up slowly (0.2 s), cut fast (0.15 s), hold the end (0.15 s), come back slowly. Contact lies in the middle of the cut, not at its end.
-2. The hips turn first and furthest; the arms only follow. A step goes with every cut.
+1. Wind up (0.1 s), gather for a moment (0.05 s, going a little further back), cut in 0.1 s or less, go one picture too far, settle, hold, come back slowly.
+2. The hips turn first and furthest; the arms only follow. A step of half a metre or more goes with every cut.
 3. `edge` looks where the blade is going.
 4. Every cut starts and ends in `guard`, so that any can follow any. A combo blends into the next cut at the hold.
 
 ## The check
+
+Strikes that feel dull are reported with the reason and what to change (`feel.mjs`): blade under 35 m/s, strike over 0.13 s, landing after 0.32 s, control back after 0.5 s, less than half a metre forward.
 
 A foot more than 4 cm in the ground, feet sliding more than 0.6 m/s, the blade more than 3 cm inside body or hat, or a loop that jumps is reported. Look at the sheet as well: four pictures of each clip.
 
@@ -50,8 +60,10 @@ A foot more than 4 cm in the ground, feet sliding more than 0.6 m/s, the blade m
 const moves = await loader.loadAsync('/ronin_moves.glb');           // bones and clips, no mesh
 const mixer = new THREE.AnimationMixer(character.scene);
 const run = mixer.clipAction(moves.animations.find((a) => a.name === 'run'));
-const { speed, hit, seconds, loop } = moves.asset.extras.clips.run;  // move him by `speed`; `hit` is the moment a cut lands
+const { speed, hit, free, step, seconds, loop } = moves.asset.extras.clips.cut_1;  // `hit` is the moment a cut lands
 ```
+
+A cut of three pictures is hard to see by itself. The game must add what makes it land: a slash mark along the blade's way, stopped time, a shake, a sound. The demo has none of these.
 
 Update the mixer, move him, then update the cloth. The sword needs nothing: the clips move it from the sheath to the hand and back.
 See it: `?asset=ronin_moves&clip=guard,cut_1,cut_2,cut_3`; `&body=azure_samurai` puts it on somebody else of the same build.

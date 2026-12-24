@@ -1,7 +1,7 @@
 // The ronin: what the keys make him do, and which clip shows it. No graphics in here.
 const BODY = { radius: 0.32, height: 1.84, step: 0.46 }, LOW = { ...BODY, height: 1.05 };
 const WALK = 1.5, RUN = 4.8, SPRINT = 7, GRAVITY = 15, JUMP = 5.4;
-const COMBO = ['cut_1', 'cut_2', 'cut_3'], LINK = { cut_1: 0.5, cut_2: 0.5, cut_3: 0.78, draw: 0.95, thrust: 0.55 };
+const COMBO = ['cut_1', 'cut_2', 'cut_3'];
 const towards = (a, b, most) => a + Math.max(-most, Math.min(most, b - a));
 const turnTo = (a, b, most) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + Math.max(-most, Math.min(most, d)); };
 
@@ -37,12 +37,12 @@ export class Player {
       } else if (a.name === 'block') {
         if (input.block && a.t > 0.42) a.t = 0.42;
         if (a.t >= info.seconds) this.act = null;
-      } else if (LINK[a.name]) {
-        // a small step into the cut
-        const lunge = a.name !== 'draw' && a.t > 0.18 && a.t < 0.42 ? 1.5 : 0;
-        tx = Math.sin(this.yaw) * lunge; tz = Math.cos(this.yaw) * lunge; grip = 40;
-        if (a.t < 0.15 && go > 0.1) this.yaw = turnTo(this.yaw, heading, 9 * dt);
-        if (a.t >= LINK[a.name]) {
+      } else if (info.free) {
+        // the step into the cut comes from the clip
+        const [from, to, fast] = info.step ?? [0, 0, 0], lunge = a.t > from && a.t < to ? fast : 0;
+        tx = Math.sin(this.yaw) * lunge; tz = Math.cos(this.yaw) * lunge; grip = 160;
+        if (a.t < 0.1 && go > 0.1) this.yaw = turnTo(this.yaw, heading, 9 * dt);
+        if (a.t >= info.free) {
           const next = COMBO[(COMBO.indexOf(a.name) + 1) % 3];
           this.armed = true;
           if (want('cut')) { if (go > 0.1) this.yaw = turnTo(this.yaw, heading, 1.2); this.start(next); this.cuts++; }

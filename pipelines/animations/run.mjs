@@ -10,6 +10,7 @@ import { preview } from '../../shared/preview.mjs';
 import { ENGINE, open } from '../../shared/steps.mjs';
 import { skeleton } from '../characters/movement.mjs';
 import { act, fist, learnFist, script } from './act.mjs';
+import { dull, feel } from './feel.mjs';
 import { bladeOf, calibrate, clearArms, clip, hold, secondHand, spot, wear, wearer } from './retarget.mjs';
 
 const RATE = 30, SOURCE = path.join(ENGINE, 'clips/source');
@@ -47,7 +48,7 @@ async function make(w, fit, c) {
   const names = [c.from ?? c.base ?? 'idle-a'].flat(), sources = [];
   for (const n of names) sources.push(await clip(await fetchClip(n)));
   const line = c.keys && script(c.keys), speed = c.rate ?? 1;
-  const length = line && !c.legs ? line.length : sources.reduce((s, x) => s + x.length, 0) / speed, count = Math.max(2, Math.round(length * RATE)), frames = [];
+  const length = line && !c.legs ? line.length : sources.reduce((s, x) => s + x.length, 0) / speed, count = Math.max(2, Math.round(length * (c.cuts ? 60 : RATE))), frames = [];
   const all = [...w.rest.keys()].filter((o) => /^mixamorig/.test(o.name) || o.name === 'sword');
   const m = { slide: 0, floor: 0, blade: 0, seam: 0 }, places = [];
   for (let f = 0; f <= count; f++) {
@@ -84,10 +85,14 @@ async function make(w, fit, c) {
   pace.sort((a, b) => a - b);
   const going = c.moves ? pace[pace.length >> 1] ?? 0 : 0;
   if (c.moves) m.slide = pace.length ? pace.reduce((s, v) => s + Math.abs(v - going), 0) / pace.length : 0;
-  let hit = null, best = 4;
-  if (c.sword || line) for (let f = 1; f < places.length; f++) { const v = places[f].tip.distanceTo(places[f - 1].tip) / step; if (v > best) { best = v; hit = f * step; } }
+  // measured finer than the pictures of the clip, or a fast strike would look slow
+  if (c.cuts) {
+    const tips = [], gap = 1 / 240;
+    for (let t = 0; t <= length; t += gap) { act(w, fit, sources[0], line, t, { legs: c.legs, pace: speed }); tips.push(bladeOf(w).tip); }
+    m.feel = feel(tips, gap, c);
+  }
   const whole = length + (m.closing ?? 0);
-  return { frames, all, step, whole, info: { seconds: +whole.toFixed(3), loop: !!c.loop, speed: +(c.speed ?? going).toFixed(2), ...(hit !== null && c.cuts && { hit: +hit.toFixed(2), tip: +best.toFixed(1) }) }, m };
+  return { frames, all, step, whole, info: { seconds: +whole.toFixed(3), loop: !!c.loop, speed: +(c.speed ?? going).toFixed(2), ...(c.cuts && { hit: m.feel.lands, free: c.free, step: c.step }) }, m };
 }
 
 export async function run(project, id) {
@@ -124,6 +129,7 @@ export async function run(project, id) {
   for (const [n, m] of Object.entries(found)) {
     if (m.floor > 0.04 && !job.clips[n].falls && !job.clips[n].air) problems.push(`${n}: a foot goes ${(m.floor * 100).toFixed(1)} cm into the ground`);
     if (m.blade > 0.03) problems.push(`${n}: the blade goes ${(m.blade * 100).toFixed(1)} cm into him`);
+    if (m.feel) problems.push(...dull(m.feel, job.clips[n].feel).map((x) => `${n} feels dull: ${x}`));
     if (m.slide > 0.6) problems.push(`${n}: feet slide, ${m.slide.toFixed(2)} m/s`);
     if (m.seam > 40) problems.push(`${n}: the loop jumps by ${m.seam.toFixed(0)} degrees`);
   }

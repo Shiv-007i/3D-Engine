@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
 import { script } from '../pipelines/animations/act.mjs';
+import { dull, feel } from '../pipelines/animations/feel.mjs';
 import { reach } from '../pipelines/animations/retarget.mjs';
 
 const job = JSON.parse(fs.readFileSync('3d/animations/ronin_moves.json', 'utf8'));
@@ -39,4 +40,12 @@ test('an arm reaches its goal and keeps its length, also when the goal is too fa
   assert.ok(at(lower).y < 0.05, 'the elbow hangs down');
   reach(upper, lower, hand, new THREE.Vector3(5, 0, 0));
   assert.ok(Math.abs(at(hand).length() - (0.3 + Math.hypot(0.28, 0.02))) < 0.01);
+});
+
+test('an even swing is called dull, a sudden one is not', () => {
+  const swing = (curve) => Array.from({ length: 97 }, (_, i) => { const a = curve(i / 240) * 2.6; return new THREE.Vector3(Math.sin(a) * 1.2, 1, Math.cos(a) * 1.2); });
+  const even = feel(swing((t) => t / 0.4), 1 / 240), sudden = feel(swing((t) => 1 / (1 + Math.exp(-(t - 0.2) * 70))), 1 / 240, { free: 0.36, step: [0.12, 0.24, 8] });
+  assert.ok(dull(even).length >= 4);
+  assert.deepEqual(dull(sudden), []);
+  assert.ok(Math.abs(sudden.lands - 0.2) < 0.02 && Math.abs(sudden.step - 0.96) < 1e-9);
 });

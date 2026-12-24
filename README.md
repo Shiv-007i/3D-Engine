@@ -17,6 +17,8 @@ decisions and not on meshes. One command, one line of results, one picture to lo
 ![Clips from the animation pipeline](3d/out/ronin_moves/ronin_moves.webp)
 ![A cherry tree from the tree pipeline](3d/out/sakura_pink/sakura_pink.webp)
 
+Making something move, a person, a car or a jet? Start with [How to make things move](docs/animation.md).
+
 ## See that it works
 
 ```

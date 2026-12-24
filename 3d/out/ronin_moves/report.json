@@ -9,7 +9,7 @@
   "preview": "3d/out/ronin_moves/ronin_moves.webp",
   "metrics": {
     "clips": 20,
-    "megabytes": 0.54,
+    "megabytes": 0.56,
     "idle": {
       "seconds": 3.083,
       "loop": true,
@@ -76,39 +76,64 @@
       "speed": 4.84
     },
     "draw": {
-      "seconds": 1.4,
-      "loop": false,
-      "speed": 0,
-      "hit": 0.5,
-      "tip": 21.8
-    },
-    "cut_1": {
-      "seconds": 1,
-      "loop": false,
-      "speed": 0,
-      "hit": 0.27,
-      "tip": 19.1
-    },
-    "cut_2": {
-      "seconds": 1.05,
-      "loop": false,
-      "speed": 0,
-      "hit": 0.33,
-      "tip": 16.7
-    },
-    "cut_3": {
-      "seconds": 1.35,
-      "loop": false,
-      "speed": 0,
-      "hit": 0.4,
-      "tip": 17.6
-    },
-    "thrust": {
       "seconds": 0.95,
       "loop": false,
       "speed": 0,
-      "hit": 0.29,
-      "tip": 7.9
+      "hit": 0.21,
+      "free": 0.46,
+      "step": [
+        0.19,
+        0.31,
+        8
+      ]
+    },
+    "cut_1": {
+      "seconds": 0.92,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.17,
+      "free": 0.36,
+      "step": [
+        0.12,
+        0.24,
+        8
+      ]
+    },
+    "cut_2": {
+      "seconds": 0.95,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.23,
+      "free": 0.36,
+      "step": [
+        0.12,
+        0.24,
+        8
+      ]
+    },
+    "cut_3": {
+      "seconds": 1.12,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.23,
+      "free": 0.5,
+      "step": [
+        0.17,
+        0.31,
+        8.5
+      ]
+    },
+    "thrust": {
+      "seconds": 0.88,
+      "loop": false,
+      "speed": 0,
+      "hit": 0.17,
+      "free": 0.4,
+      "step": [
+        0.14,
+        0.25,
+        13
+      ]
     },
     "block": {
       "seconds": 0.9,

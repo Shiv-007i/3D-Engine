@@ -1,6 +1,6 @@
 ---
 name: 3d-engine
-description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light), a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth), and an animation pipeline (walking, running, rolling, katana moves; free clips and moves made from a short text). Use when a project needs a 3D building, prop, tree, forest, character or character animation made, changed or checked.
+description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light), a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth), and an animation pipeline (walking, running, rolling, katana moves; free clips and moves made from a short text). Also explains how to research and make good movement for any game: cars, jets, animals, machines. Use when a project needs a 3D building, prop, tree, forest, character or character animation made, changed or checked.
 ---
 
 # 3D engine
@@ -24,7 +24,8 @@ Choose one guide and read only that one:
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`
 - tree, forest: `{ENGINE}/pipelines/trees/GUIDE.md`
 - person: `{ENGINE}/pipelines/characters/GUIDE.md`
-- movement of a person: `{ENGINE}/pipelines/animations/GUIDE.md`
+- movement of a person: `{ENGINE}/docs/animation.md`, then `{ENGINE}/pipelines/animations/GUIDE.md`
+- movement of anything else (car, jet, animal, door, camera): `{ENGINE}/docs/animation.md`. There is no pipeline for these; it says which way to make them
 
 ## Rules that keep it cheap
 

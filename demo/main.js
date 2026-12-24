@@ -183,12 +183,12 @@ async function start() {
   // the list goes away once he moves; H brings it back
   addEventListener('keydown', (e) => { if (/^Key[WASD]$/.test(e.code)) setTimeout(() => { $('keys').hidden = true; }, 6000); }, { once: true });
 
-  // ?play=KeyW:2.2,KeyJ:0.6 holds one key after the other and stops there (KeyW+ShiftLeft:1 for two at once, -:1 to wait);
+  // ?play=KeyW:2.2,KeyJ:0.6 holds one key after the other and stops there (KeyW+ShiftLeft:1 for two at once; a + may arrive as a space, -:1 to wait);
   // &yaw= &pitch= &back= place the camera. With &shot= the picture goes to whoever asked for it
   if (params.has('play')) {
     for (const part of params.get('play').split(',')) {
       const [keys, seconds] = part.split(':');
-      for (const k of keys.split('+')) if (k !== '-') { held.add(k); pressed.add(k); if (k === 'KeyC') shown = showSolids(scene, solids, shown); }
+      for (const k of keys.split(/[+ ]/)) if (k !== '-') { held.add(k); pressed.add(k); if (k === 'KeyC') shown = showSolids(scene, solids, shown); }
       for (let t = 0; t < seconds; t += 1 / 60) step(1 / 60);
       held.clear();
     }

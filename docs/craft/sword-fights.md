@@ -35,6 +35,8 @@ attacks be cancelled, which punishes mashing ([Bycer](https://www.gamedeveloper.
 | Sekiro | 12 pictures (0.2 s) | shrinks to 4, then 0, when the key is hammered; heals after 30 pictures or one good parry; early means block ([wiki](https://sekiroshadowsdietwice.wiki.fextralife.com/Deflection)) |
 | Ghost of Tsushima | not published | three steps on one key: hold to block, tap to parry, later tap to parry perfectly ([Glitched](https://www.glitched.online/ghost-of-tsushima-stances-the-deadliness-of-the-katana-revealed/)) |
 | Nine Sols | not published | an unclean parry still stops the blow, but leaves damage that heals by itself unless you are hit again ([review](https://entertainium.co/2024/06/19/dancing-on-a-knifes-edge-in-nine-sols/)) |
+| Final Fantasy XVI | 13 pictures (0.22 s) | widened on purpose from 4 in the director's last game, so that more people succeed ([CEDEC 2023](https://www.4gamer.net/games/529/G052958/20230825068/), Japanese) |
+| Shinobi Duel (browser) | 0.30 / 0.25 / 0.20 s by difficulty | five hasty taps cut it to about half ([code](https://github.com/StarKnightt/shinobi-duel/blob/main/src/game/difficulty.ts)) |
 | Genshin, dodge | about 3 pictures to start, about 20 safe | measured by players ([KQM](https://library.keqingmains.com/evidence/combat-mechanics/frames)) |
 | A general guide | 4 to 8 pictures **at 30** (0.13 to 0.27 s) | the parry movement itself 0.2 to 0.3 s ([MoCap Online](https://mocaponline.com/blogs/mocap-news/sword-melee-animation-guide)) |
 
@@ -81,6 +83,8 @@ What to learn from the table:
 - Ayaka's last blow takes more than three times as long to land as her first, and nearly five times as long in all. That is where its weight comes from.
 - The rest after a hit is about as long as the way to it, or longer. Nearly all of it can be cut off by the next key.
 
+**When may the player go on?** Final Fantasy XVI opens the doors one after the other. One big lunge is 190 pictures long, but dodge and jump are free after 28, the next cut after 38, walking after 48, and the body begins to straighten just then, so the lock looks natural ([CEDEC 2023](https://www.4gamer.net/games/529/G052958/20230825068/)). So: **defence first, attack second, walking last.**
+
 General shape of one swing ([MoCap Online](https://mocaponline.com/blogs/mocap-news/sword-melee-animation-guide)): fastest at 60 to 70 % of the way, not at the end; a flat cut swings 30 to 60 degrees past;
 allow the next key from about 70 % of the recovery; check the blade's path between two pictures, or fast cuts jump through thin targets.
 
@@ -120,6 +124,8 @@ From Kingdoms of Amalur ([Game AI Pro, chapter 28](http://www.gameaipro.com/Game
 - Attacks have their own purse, say 10: a swing costs 3, a charge 6. An enemy must buy its attack, and gives the points back after.
 - Whoever has no place waits further out. Harder means bigger purses, not other enemies.
 - Enemies one cannot see should be held back; Devil May Cry 5 and Nier both do it ([GamesRadar](https://gamesradar.com/four-veteran-combat-designers-on-how-to-make-a-battle-system-memorable)).
+- Final Fantasy XVI uses the same purse: 2, 4 or 8 tickets by difficulty; bosses need none. An enemy out of sight must first walk into the picture (same talk).
+- One more dial: the time between one enemy's blow and the next one's. PlatinumGames usually takes about a second; Ninja Gaiden 4 took a quarter of that ([CEDEC 2026](https://www.4gamer.net/s/G087562.260730026), Japanese).
 - Tsushima lets many wind up at once, but the blows land one after another ([analysis](https://www.gamedeveloper.com/game-platforms/ghost-of-tsushima-design-analysis)). It looks like a crowd and plays like a duel.
 
 ## Real swordsmanship worth stealing
@@ -152,10 +158,12 @@ From Kingdoms of Amalur ([Game AI Pro, chapter 28](http://www.gameaipro.com/Game
 
 ## Mistakes others made for us
 
+- Building first and thinking later. For Ninja Gaiden 4 every move was played through on paper: what is it for, what does another move already do, how hard, how rewarding ([CEDEC 2026](https://www.4gamer.net/s/G087562.260730026)). The player's numbers were fixed early, only the enemies' were tuned to the end.
+- A finishing blow felt weak. They did not touch the blow; they made it harder to earn (same talk).
 - Capcom found that the old one-blow counter flashed by too quickly to enjoy, and gave it about ten versions by angle ([Game Informer](https://gameinformer.com/exclusive-feature/2026/08/05/how-capcom-reinvented-and-updated-onimushas-combat-in-way-of-the-sword)).
 - In Tsushima's early versions hammering the quick attack beat almost everyone. The answer was to change the enemies, not to slow the hero ([GamesRadar](https://www.gamesradar.com/uk/ghost-of-tsushima-combat-stances-parries-and-more-explained)).
 - For Honor: if perfect defence is free, both wait for ever ([analysis](https://gamedeveloper.com/design/rock-paper-guard-breaks-a-mechanics-deep-dive-into-for-honor)). Defence must cost or pay something.
 - Trek to Yomi is beautiful in black and white and was marked down for repeating itself ([Wikipedia](https://en.wikipedia.org/wiki/Trek_to_Yomi)). A look does not carry a fight.
 - All or nothing timing frustrates; Devil May Cry 5 gives part of the reward for part of the timing ([Kotaku](https://kotaku.com/devil-may-cry-5s-director-tells-us-how-they-made-combat-1833642299)).
 
-Next: [bosses](bosses.md), [anime movement](anime-motion.md), [effects](effects.md). More detail: [notes/sword.md](notes/sword.md), [notes/feel.md](notes/feel.md), [notes/kenjutsu.md](notes/kenjutsu.md), [notes/cinema.md](notes/cinema.md), [notes/flash.md](notes/flash.md), [notes/latest.md](notes/latest.md).
+Next: [bosses](bosses.md), [anime movement](anime-motion.md), [effects](effects.md). More detail: [notes/sword.md](notes/sword.md), [notes/feel.md](notes/feel.md), [notes/kenjutsu.md](notes/kenjutsu.md), [notes/cinema.md](notes/cinema.md), [notes/flash.md](notes/flash.md), [notes/latest.md](notes/latest.md), [notes/cedec.md](notes/cedec.md), [notes/china.md](notes/china.md).

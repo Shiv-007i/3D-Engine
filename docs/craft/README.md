@@ -8,6 +8,7 @@ How the best sword games are made, for people and AI agents who build one in a b
 |---|---|
 | attacks, parries, guards, groups of enemies | [Sword fights](sword-fights.md) |
 | a boss | [Bosses](bosses.md), with a sheet to fill in and a small working mind |
+| anything, and you want to see one that works | [Browser games to study](games-to-study.md): play Shinobi Duel first |
 | movement that looks hand-drawn | [Anime movement](anime-motion.md) |
 | cuts, sparks, trails, elements | [Effects](effects.md) |
 | a landscape, or a game that is too slow | [Worlds and speed](worlds-and-speed.md) |
@@ -30,18 +31,17 @@ How the best sword games are made, for people and AI agents who build one in a b
 
 ## How far to trust it
 
-- Collected on 25 December 2026 from 283 saved web pages: makers' talks and interviews, measured data by players, breakdowns, forum threads, repositories.
+- Collected on 25 December 2026 from about 310 saved web pages and the code of seven open games: makers' talks (English, Japanese, Chinese) and interviews, measured data by players, breakdowns, forum threads, repositories.
 - The pages in this folder were written by Claude. The main numbers and the surprising claims were looked up again in the source; **not every line was**. What is our own judgement is marked **(ours)**.
-- [`notes/`](notes/) holds 33 longer summaries written by Gemini workers from the same pages, with a link behind each fact. They were spot-checked only. Before you build on a number from there, open its link.
+- [`notes/`](notes/) holds 42 longer summaries written by Gemini workers from the same pages, with a link behind each fact. They were spot-checked only. Before you build on a number from there, open its link.
 - Where sources contradict each other, both are named.
 - **Not looked at**: videos. The best talks on this subject exist only as video, among them *Honoring the Blade* (Ghost of Tsushima, GDC) and *Boss Up* (GDC, read here in a Chinese write-up). Watching them is the best next step for a person.
 - Nothing here has been proven in this engine unless the page says so.
 
 ## What we did not find
 
-- Real lengths of the bosses' blows in Sekiro. Players have not published a trustworthy list.
-- How HoYoverse builds and animates its bosses. Only the text about Miyabi exists.
-- A free game in Three.js with bosses of this quality. That place is empty.
+- Real lengths of the bosses' blows in Sekiro. We have those of a browser game made after it instead.
+- How HoYoverse builds and animates its bosses. Its people speak only about the heroes.
 
 ## Rules for using it
 

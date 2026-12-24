@@ -16,7 +16,7 @@ Team Ninja starts a yokai with **one word** ("scary", "beautiful") and then turn
 2. **Word and story**: why is it here, what does it want?
 3. **Outline**: a black shape, tested at the real camera distance.
 4. **Five to eight attacks on paper**, each with sign, time, answer, rest.
-5. **Grey boxes**: the whole fight with a plain body in an empty test room. If it is not fun now, art will not save it.
+5. **Grey boxes, and one new blow a day**: Bayonetta 2's animators made rough moves in minutes, with a programmer beside them, and fought an undying boss for hours. If that stays fun, it is good ([CEDEC 2017](https://cgworld.jp/feature/201709-cedec2017-platinum.html), Japanese). That is: the whole fight with a plain body in an empty test room. If it is not fun now, art will not save it.
 6. **Then** the model, the movement, effects, sound, entrance and end.
 
 Capcom works like that too: document, rough temporary movement shown to the directors, tuning in the game, only then polish ([Sunbreak](https://news.capcomusa.com/2023/04/07/animating-the-monsters-of-sunbreak)).
@@ -35,6 +35,10 @@ Shadow of the Colossus went from 48 ideas to 24 models to 16 bosses; whatever wa
 | Rest | 0.5 to 1 s; after the big ones long enough for **one full combo of the player plus the way there** | this is the reward |
 
 (ladder: [GamineAI](https://gamineai.com/blog/enemy-telegraph-shape-language-top-down-boss-fights-fast-visual-consistency-audit-2026); two seconds and the full combo: [Mike Birkhead, God of War](https://gamedeveloper.com/design/opinion-boss-design---tips-from-a-combat-designer); basic times: [Godot kit](https://pixelohm.itch.io/boss-game-starter-kit/devlog/1862415/how-to-make-a-boss-fight-feel-fair-telegraph-attack-recover-godot-4))
+
+A whole boss with all its times, tuned and tested with robots: [Shinobi Duel](games-to-study.md).
+
+**A sign has two halves** ([Final Fantasy XVI, CEDEC 2023](https://www.4gamer.net/games/529/G052958/20230825068/), Japanese): first a large, exaggerated wind-up that says *what* is coming; then, at the very start of the blow, a sudden change of the outline that says *now*. With only the first half people dodge too early.
 
 **How to work out the sign**: 0.25 s to react + the time the player's own answer needs + a cushion. Make the cushion smaller later in the fight ([GDKeys](https://gdkeys.com/keys-to-combat-design-1-anatomy-of-an-attack/)).
 
@@ -80,11 +84,16 @@ Improvements worth taking:
 
 - **Choose first, then walk.** Hollow Knight's bosses looked where you stand and then chose. Silksong's choose a blow and then jump to where it works ([Team Cherry](https://www.gamesradar.com/games/platformer/compared-to-hollow-knight-silksong-reworked-how-the-bosses-pick-their-attacks-and-suddenly-i-realize-why-i-got-crushed-so-often)). It feels far more like a will.
 - **Same opening, different end.** Two or three strings share the first blow. This is how a boss stays alive after the twentieth try.
+- **Start with a fixed lesson.** The first five or six attacks always come in the same order, then the dice take over (Shinobi Duel).
+- **Little chance in the story, more in the hard modes**: with too much of it nobody can learn ([Ninja Gaiden 4, CEDEC 2026](https://www.4gamer.net/s/G087562.260730026)).
+- **Block and answer.** Genichiro lets two of your cuts hit his guard and then does one of two things: a quick cut back or a hop away. An analyst counted about nine times in ten ([Chinese translation](https://www.gcores.com/articles/164889)). A simple rule, and it feels like a person.
+- Driven into a corner, a boss should work its way back to the middle.
 - **It answers you**: parried three times in a row → jump back and change the rhythm. Left alone → come with a leap. Heals → arrow. It should *talk* to the player.
 - Behaviour trees and scoring systems are not needed for one duel. For many kinds of enemies see [behavior3js](https://github.com/behavior3/behavior3js) (MIT, no longer worked on) and [BehaviourTree-ai](https://github.com/esengine/BehaviourTree-ai) (MIT).
 
 ## Phases
 
+- What really makes later phases harder in the games whose code we read: **shorter rests** (about half), hardly shorter signs.
 - Two or three. **Each phase asks the same question in a harder way**, or turns it round. More health is not a phase.
 - What may change: a second opening to a known string, shorter signs (by 10 to 20 %, not more (ours)), one or two new blows, the floor, the light, the music.
 - Announce it: half a second of quiet, one great gesture, a blast that pushes everyone back. Give the player a breath here.
@@ -117,7 +126,8 @@ Critics disagree about how many tries are right; some call ten a fault, others l
 4. **The soft spot looks inviting**, not spiky: the tongue of the frog in Devil May Cry 4. Show it only in the rest.
 5. **The attack comes from the design.** Nioh 3's director admired in Lies of P that every boss attacks with what makes it strange ([PC Gamer](https://www.pcgamer.com/games/action/nioh-3-director-says-lies-of-p-was-a-major-source-of-inspiration-while-crafting-the-samurai-soulslikes-yokai-bosses-it-was-great-stimulation)). A boss with long sleeves fights with its sleeves.
 6. **Movement is half of the design**: how it stands, waits, turns its head. Nekki places each boss on five scales, such as power against agility and comical against menacing, so no two are alike ([Creative Bloq](https://creativebloq.com/3d/video-game-design/how-nekki-is-designing-visually-striking-boss-characters-for-video-game-spine)).
-7. **Damage shows on the body**: a broken horn, a torn sleeve, a slower leg. Better than a bar.
+7. **Waiting must look like waiting.** Raised claws at rest look like an attack, and people dodge at nothing. Three clear states: calm, threat, opening (Bayonetta 2, same talk).
+8. **Damage shows on the body**: a broken horn, a torn sleeve, a slower leg. Better than a bar.
 
 Warning shapes on the ground, three to five in the whole game: lane, fan, circle, point, moving trail. One per blow.
 
@@ -200,6 +210,8 @@ Cost: triangles, draw calls, effects at once:
 | What | Licence | Worth reading for |
 |---|---|---|
 | [The Lost Storm](https://github.com/marginsystems/the-lost-storm) (Three.js) | MIT, assets apart | the whole fight runs without graphics, so robots can test it; warning shapes on the ground in one shader |
+| **[Shinobi Duel](https://github.com/StarKnightt/shinobi-duel)** (Three.js) | MIT, people from Mixamo | the best browser boss we know; read [our page](games-to-study.md) first |
+| [Rotten Souls](https://github.com/igorjohn/rotten-souls) (Three.js, WebGPU) | MIT | a boss that fits into 12 kB |
 | [annihilate](https://github.com/gonnavis/annihilate) (Three.js) | MIT | states of fighter and enemy as diagrams; launchers and air combos. Not touched since 2023 |
 | [Unreal Melee Combat System](https://github.com/georgehuan1994/Unreal-Melee-Combat-System) | MIT, 958 MB, **read the README only** | blade traced from hilt to tip, each enemy hit once per swing |
 | [Knight's Waltz](https://github.com/saomin0317/knight-duel) (Three.js) | **GPL-3.0: do not copy code** | swords as real weights |

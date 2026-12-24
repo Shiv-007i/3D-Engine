@@ -25,12 +25,14 @@ Lines marked **(ours)** are our own judgement.
 **HoYoverse, Hoshimi Miyabi** ([official making-of](https://www.hoyolab.com/article/35641363)), the only first-hand text on their sword animation that we found:
 
 - Other 3D games allow about one useful skill a second. They want **three or four**, because it feels more direct.
-- Every sword action fits in **12 to 20 pictures**. They do not say how many of those make a second.
+- Every sword action fits in **12 to 20 pictures**. The article gives no rate, but the game is known for body movement at a full 60 pictures a second, nearly all by hand ([interview with the team, Chinese](https://www.gcores.com/articles/209117)). That would make an action 0.2 to 0.33 s, which fits their three to four skills a second.
 - The great finishing blow is prepared in **50 pictures**: slow down, stop dead, turn, draw, sheathe.
 - About **130 pieces of movement, 25 of them only endings**: drawing back, sliding in, the click, the body swaying after. They know most players will miss them, and made them all the same.
 - Her frost has 150 hand-shaped models. Pure simulation was not fluid enough, flat drawings failed from the side.
 - The frost is ice blue with magenta and indigo, and its edge is drawn like a comic, so that it is not just a recoloured flame.
 - A long skirt, long hair and a cape together multiply the work and the risk of things going through each other. They chose it all the same, for the character.
+
+**The Zenless Zone Zero team, 2026** (same interview): in the wind-up, arms and weapon leave the body's axis, so the outline shows the gathering of strength; after the blow the whole body is dragged along. Even normal cuts have their own small camera moves. A girl with a sword twice her size is *thrown about by it*, and has four different ways to stop running. A cross-legged gliding pose was thrown out because it did not fit her character.
 
 **A study in Guilty Gear's style** ([80.lv](https://80.lv/articles/animating-guilty-gear-inspired-fighting-game-combo-in-maya/)): stepped poses alone look stiff. A flowing scarf, speed lines, sparks and stops timed to the hits bring them to life.
 
@@ -59,6 +61,22 @@ Drawing a whole fast game "on twos" makes the keys feel late. Safer:
 - Never step the player's walk, run or dodge.
 - Start the first picture of a move at once, not at the next step.
 - Behind a letter curtain the picture is coarse already; compare with and without before believing either.
+
+## What a martial artist sees in our poses
+
+A former motion director of Tekken and Soulcalibur and a master of Chinese martial arts took game poses apart on stage ([CEDEC 2026](https://www.4gamer.net/games/991/G999104/20260728025/), Japanese). The most useful page on posing a blow that we found:
+
+- **Three layers: real, acted, exaggerated.** Get the first right, and exaggeration becomes easy. How much of each is a matter of taste, but decide it once for the whole game.
+- **"Lean further forward" is the classic mistake.** With the front knee beyond the foot the pose looks cramped and weak, because the hips have stayed behind. Do not push the knee; put the **foot** further out.
+- **The blow lands while the body is still falling into the step.** If the foot stands first and the arm comes after, only the arm hits, and one sees it.
+- Order of the parts: hips, shoulder, hand is right for a brawler. A master's hand starts *early* and arrives together with the push of the back foot. The difference shows even in a punch of ten-odd pictures.
+- **Heavy weapons look light when only their tip travels far.** First bring the weight close to the body, then push from the ground, let spine and shoulder blades throw it.
+- **Every movement prepares the next one.** Strings look choppy when each blow begins and ends by itself.
+- Slower, plainer steps between the blows impress more than another fast spin. What is too fast leaves no memory.
+- **All good hit poses look alike. Character lives in what comes after the hit.** Make the endings different, not the hits.
+- Animators like to lift the blade's point after a cut. It is not natural, but it works if the lift grows out of the same movement.
+- To plan a fight: write each exchange as *means, height, target, answer*. Then change the last blow first and work backwards to it. If the hero is to win at the end, press him just before.
+- One against many: walk round behind one, hold one as a shield, take a weapon away, throw one into another. That gives rhythm without anybody waiting in line.
 
 ## Smears without drawing
 
@@ -96,4 +114,4 @@ This engine came to the same mix by a longer road: recorded steps below, hand-ma
 - People and landscape are drawn separately in Genshin, so faces stay clean whatever the weather; shade of trees still falls on them (same report).
 - Never let shade on skin or leaves go to black. Set a lowest brightness.
 
-More detail: [notes/anime.md](notes/anime.md), [notes/gacha.md](notes/gacha.md), [notes/motion.md](notes/motion.md), [notes/craft.md](notes/craft.md).
+More detail: [notes/anime.md](notes/anime.md), [notes/gacha.md](notes/gacha.md), [notes/motion.md](notes/motion.md), [notes/craft.md](notes/craft.md), [notes/cedec.md](notes/cedec.md), [notes/china.md](notes/china.md).

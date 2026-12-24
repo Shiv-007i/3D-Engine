@@ -1,0 +1,36 @@
+{
+  "budget": {
+    "triangles": 45000,
+    "farTriangles": 10500,
+    "megabytes": 4,
+    "drawCalls": 14
+  },
+  "yardRadius": 14,
+  "lightmap": {
+    "size": 2048,
+    "samples": 128
+  },
+  "light": {
+    "sun": {
+      "from": [-9, -11, 6.5],
+      "colour": [1, 0.56, 0.2],
+      "strength": 4.2
+    },
+    "sky": {
+      "zenith": [0.27, 0.3, 0.46],
+      "horizon": [0.72, 0.47, 0.36],
+      "strength": 0.75
+    }
+  },
+  "materials": {
+    "wood_red": { "texture": "dark_wood", "metres": 1.8, "tint": [168, 46, 28], "keep": 0.12, "contrast": 0.75 },
+    "wood_dark": { "texture": "dark_wood", "metres": 1.6, "tint": [92, 60, 44], "keep": 0.3, "contrast": 1 },
+    "wood_deck": { "texture": "dark_wood", "metres": 1.8, "tint": [172, 122, 78], "keep": 0.15, "contrast": 0.8 },
+    "plaster": { "texture": "patterned_clay_plaster", "metres": 2.4, "tint": [232, 216, 186], "keep": 0.2, "contrast": 0.7 },
+    "stone": { "texture": "japanese_stone_wall", "metres": 2.2, "tint": [142, 140, 146], "keep": 0.25, "contrast": 0.8 },
+    "roof_bark": { "texture": "dark_wood", "metres": 2.4, "tint": [56, 92, 98], "keep": 0.1, "contrast": 0.9 },
+    "gold": { "texture": "clay_plaster", "metres": 1.2, "tint": [226, 166, 66], "keep": 0.05, "contrast": 0.6 },
+    "rope": { "texture": "clay_plaster", "metres": 0.5, "tint": [206, 178, 112], "keep": 0.1, "contrast": 1.4 },
+    "earth": { "texture": "clay_plaster", "metres": 4.5, "tint": [158, 138, 100], "keep": 0.3, "contrast": 0.9 }
+  }
+}

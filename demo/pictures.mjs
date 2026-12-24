@@ -1,15 +1,8 @@
-// node demo/pictures.mjs : plays the demo with written key presses and keeps six pictures in docs/proof/demo.webp
+// node demo/pictures.mjs [seconds of the film ...] : one sheet with moments of the film. Without seconds it renews docs/proof/demo.webp
 import path from 'node:path';
 import { preview } from '../shared/preview.mjs';
 import { ENGINE } from '../shared/steps.mjs';
 
-const shots = [
-  'play=KeyS:1.3,-:0.6&yaw=0.35&pitch=0.12&back=7',                       // before the house
-  'play=KeyS+ShiftLeft:2.3&yaw=2.2&pitch=0.1&back=5',                     // sprinting through the grove
-  'play=KeyJ:0.62&yaw=0.9&pitch=0.1&back=4.2',                            // draw and cut
-  'play=KeyW:2.2,-:0.3&yaw=0.5&pitch=0.25&back=3',                        // inside the house
-  'play=KeyC:0.1,KeyW:1.0,-:0.3&yaw=0.6&pitch=0.3&back=7',                // what is solid
-  'play=KeyA+ShiftLeft:0.9,KeyJ:1.0,KeyJ:0.36&yaw=0.5&pitch=0.08&back=4.6',  // second cut among the trees
-];
-await preview(path.join(ENGINE, '3d'), path.join(ENGINE, 'docs/proof/demo.webp'), shots, { page: 'demo', columns: 2, tile: [960, 540], window: [1280, 720] });
+const wanted = process.argv.slice(2).map(Number), times = wanted.length ? wanted : [2.4, 6, 11.2, 15.35, 16.6, 19.4, 22.6, 36];
+await preview(path.join(ENGINE, '3d'), path.join(ENGINE, wanted.length ? 'generated/film.webp' : 'docs/proof/demo.webp'), times.map((t) => `film=${t}`), { page: 'demo', columns: wanted.length ? 3 : 2, tile: wanted.length ? [640, 360] : [960, 540], window: [1280, 720] });
 process.exit();

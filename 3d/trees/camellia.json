@@ -1,0 +1,19 @@
+{
+  "seed": 5,
+  "treegen": {
+    "species": "Japanese Camellia",
+    "height": 1.5,
+    "detail": 0.1
+  },
+  "bark": {
+    "texture": "japanese_cedar_bark",
+    "metres": 0.9,
+    "tint": [96, 78, 62],
+    "keep": 0.25,
+    "contrast": 1
+  },
+  "budget": {
+    "triangles": 20000,
+    "megabytes": 2
+  }
+}

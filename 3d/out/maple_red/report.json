@@ -1,0 +1,23 @@
+{
+  "asset": "maple_red",
+  "kind": "trees",
+  "status": "ok",
+  "files": [
+    "3d/out/maple_red/maple_red.glb",
+    "3d/out/maple_red/maple_red.far.glb"
+  ],
+  "preview": "3d/out/maple_red/maple_red.webp",
+  "metrics": {
+    "near": {
+      "triangles": 23372,
+      "drawCalls": 2,
+      "megabytes": 1.61
+    },
+    "far": {
+      "triangles": 2,
+      "drawCalls": 1,
+      "megabytes": 0.38
+    }
+  },
+  "problems": []
+}

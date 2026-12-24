@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { createServer } from 'vite';
 import { ENGINE } from './steps.mjs';
 
-const BROWSERS = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+export const BROWSERS = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
 const W = 960, H = 600;
 
 export async function serve(root, port, page = 'viewer') {
@@ -19,16 +19,18 @@ export async function serve(root, port, page = 'viewer') {
 
 // shots: what stands behind the ? of the viewer's address, one for each picture.
 // The page sends its picture itself once the asset is drawn, so a slow computer gives a late picture and never an empty one.
-export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H], page = 'viewer' } = {}) {
-  const browser = BROWSERS.find((b) => fs.existsSync(b));
+export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H], page = 'viewer', path: file = '', take = null, patience = 60 } = {}) {
+  const browser = BROWSERS.find((b) => b && fs.existsSync(b));
   if (!browser) throw new Error('no Chrome or Edge found for the preview');
   const server = await serve(root, 5191, page), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
-  const address = (i) => `http://localhost:${server.config.server.port}/?${shots[i]}&shot=${i}`;
+  const address = (i) => `http://localhost:${server.config.server.port}/${file}?${shots[i]}&shot=${i}`;
   const pictures = [];
   let chrome, clock;
   try {
     await new Promise((resolve, reject) => {
-      clock = setTimeout(() => reject(new Error(`the viewer gave ${pictures.length} of ${shots.length} pictures in 60 seconds`)), 60000);
+      clock = setTimeout(() => reject(new Error(`the viewer gave ${pictures.length} of ${shots.length} pictures in ${patience} seconds`)), patience * 1000);
+      // a page may also hand over a file it made
+      if (take) server.middlewares.stack.unshift({ route: '/__file', handle: (request, response) => { const parts = []; request.on('data', (d) => parts.push(d)).on('end', () => { fs.writeFileSync(take, Buffer.concat(parts)); response.end(); }); } });
       server.middlewares.stack.unshift({ route: '/__shot', handle: (request, response) => {
         const parts = [];
         request.on('data', (d) => parts.push(d)).on('end', () => {

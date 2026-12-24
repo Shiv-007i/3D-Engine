@@ -1,6 +1,6 @@
 // Moves everything that hangs on a character of the pipeline: bones called spring_<name><strip>_<number>.
 // Strips of one name are woven together into a sheet. The sheet has weight, keeps its size, catches the air and lies on the body.
-//   const cloth = createCloth(gltf.scene);            before any animation is played
+//   const cloth = createCloth(gltf.scene, { wind });  before any animation is played; wind: the one of wind.js, or none
 //   mixer.update(seconds); cloth.update(seconds);     every frame, in this order
 //   cloth.settle();                                   after the character was put somewhere else
 import * as THREE from 'three';
@@ -17,7 +17,7 @@ const KINDS = {
   other: { hold: [0.1, 0.003], air: 5.5 },
 };
 
-export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45, kinds = {} } = {}) {
+export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45, kinds = {}, wind: blow = null } = {}) {
   root.updateWorldMatrix(true, true);
   const V = () => new THREE.Vector3(), bones = [], limb = {};
   root.traverse((o) => { if (o.isBone) { const n = o.name.match(/^spring_([A-Za-z]+?)(\d*)_(\d+)$/); if (n) bones.push({ bone: o, name: n[1], strip: +(n[2] || 0), row: +n[3] }); else limb[o.name.replace(/^mixamorig:?/, '')] = o; } });
@@ -179,7 +179,7 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
     clock += dt;
     // gusts come and go
     const gust = breeze * (1 + 0.8 * Math.sin(clock * 0.7) * Math.sin(clock * 0.31 + 1));
-    wind.set(gust, 0, 0.45 * gust);
+    if (blow) { near.setFromMatrixPosition(root.matrixWorld); const g = blow.gust(near.x, near.z), b = blow.uniforms.uBreeze.value; wind.set(b.x, 0, b.y).multiplyScalar(0.5 + g * 3.2); } else wind.set(gust, 0, 0.45 * gust);
     readWalls();
     for (const a of anchors) { a.was.copy(a.now); a.now.copy(a.bone.matrixWorld); a.step.copy(a.was).invert().premultiply(a.now); }
     for (const p of points) {

@@ -1,0 +1,58 @@
+# The story so far: what went wrong here, and what it taught
+
+For the next agent. Read this before changing a pipeline: most ideas that look new were tried. Newest at the end.
+
+| What we did first | What was wrong | What we do now | The lesson |
+|---|---|---|---|
+| Preview pictures taken after a fixed wait | empty pictures were called "ok" | the page sends its picture itself when it is ready; a missing picture is an error | a check that cannot fail is not a check |
+| Full light in every picture | flat, plastic houses | soft light baked in Blender, one live sun, no ambient light | bake what does not move |
+| Every tree with all its leaves | 900 trees: 12.8 million triangles | leaves in random order, so the first part of the list is a thinner tree; far trees are a picture from 16 sides: 0.34 million | sort once, then any amount of detail is free |
+| Clothes as separate pendulums | strips flew apart, legs came through | strips woven into a sheet, bodies as walls | the owner saw it in one second: "I don't like the cloth" |
+| Sheath close to the hip | it cut through the coat | sheath outside the clothes, tied on | look at the thing while it moves, not while it stands |
+| Free motion clips copied onto the samurai | "janky", "very boring", although every number was fine | `runtime/motion.js`: steps from real speed, cuts from hand-set keys | see below |
+| Trees, cloth and grass each with a wind of their own | things moved against each other | one field in `runtime/wind.js` | one cause, many effects |
+| No grass at all: "it is very difficult" | a painted lawn round a fine house | tiles made with ProcThreeTree, sorted like our leaves | look for a good free tool before giving up on something |
+| Outside tools added because they looked good | gigabytes, restricted licences, tools for another problem | `tools.json`: fetched by name, at one version, with a warning | a link costs nothing, a dependency does |
+
+## The big one: movement
+
+The first animation pipeline took clean, free clips, moved them to our skeleton without errors, and measured feet, loops and blade. Everything passed, and the owner found it boring. The older game, whose samurai has no clips at all, felt alive. We measured both:
+
+| | clips (first) | the old game's system |
+|---|---|---|
+| a cut lands after | 0.33 s | 0.21 s |
+| he steps into it | 0.36 m | 0.9 m |
+| speed of the blade | 22 m/s | 45 to 54 m/s |
+| moves | 7 | 44 |
+| feet while running | one loop, played faster or slower | stride follows the real speed |
+
+So the old system was put on the new skeleton. What makes it feel good, in order of worth:
+
+1. **Long coil, strike of two or three pictures, then stillness.** Not an even speed.
+2. **A move starts with the speed the last one ended with.** That is why combos flow.
+3. **Hips first, blade last,** and the spine swings past like a whip.
+4. **Feet stay where they stand** and step only when the body has moved on.
+5. **Time stops for 0.045 s when a cut lands.**
+
+Clips are still right for people who walk about and do everyday things. Fighters get `motion.js`.
+
+## Mistakes in the way of working
+
+- **Numbers instead of eyes.** A green check says that nothing is broken. It never says that something is good. Make a film strip (`viewer/strip.html?do=slant`) or a contact sheet (`node demo/pictures.mjs 3 6 9`) and look.
+- **Unfair comparisons.** A UV tool seemed five times better than ours until the whole house was measured together: 70 % against 61 %.
+- **Slow helper loops.** Posing cost 5 ms because every turn also moved 100 cloth bones. Taking them out of the way for that moment: 0.12 ms.
+- **Working alone too long.** The owner's eye found in seconds what tests did not: boring cuts, a sword in the coat, hands in the clothes. Show early.
+- **Stopping a tool halfway** left a cut-off file that looked finished. Check a file after an interruption.
+
+## Looked at and left out
+
+- **Virtual geometry (Nanite, CLOD), voxels for far things, hybrid GI.** For millions of triangles on strong cards. The shrine has 10,000. Worth another look when a scene still has millions of triangles after thinning, and WebGPU can be required.
+- **Proxies without instance data for the horizon.** Our far trees already cost two triangles each. Worth it for tens of thousands of trees.
+- **Teya Conceptor.** A drawing tool for artists; OBJ without UVs, no way to run it from a script, no licence on its page.
+
+## Still open
+
+- Villagers: the open face is too heavy for a crowd, and there is one face shape.
+- One set of textures for a whole village instead of one for each house.
+- Water, height fog, sound.
+- A weak laptop and a phone were never tried.

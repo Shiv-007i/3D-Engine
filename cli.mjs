@@ -5,16 +5,20 @@ import os from 'node:os';
 import path from 'node:path';
 import { ENGINE, slashes } from './shared/steps.mjs';
 
-const KINDS = { building: 'buildings', tree: 'trees', character: 'characters', animation: 'animations' };
+const KINDS = { building: 'buildings', tree: 'trees', grass: 'grass', character: 'characters', animation: 'animations' };
 const HELP = `3d engine. Run from the project's folder:
   building <id>              make 3d/buildings/<id>.json (shape: <id>.sculta)
   tree <id>                  make 3d/trees/<id>.json
+  grass <id>                 make 3d/grass/<id>.json
   character <id>             make 3d/characters/<id>.json
   animation <id>             make 3d/animations/<id>.json (needs its character)
-  new building|tree|character|animation <id> [from]   start a new one from an example
+  new building|tree|grass|character|animation <id> [from]   start a new one from an example
   list                       examples to start from
   view [id]                  walk round the finished assets in the browser
   demo                       play the proof: house, trees and ronin together
+  hair <head.glb> [cards]    realistic projects: hair cards from sculpted hair (needs the tool mesh-2-hair)
+  check                      what works on this computer, and what is missing
+  tools [add <id>]           outside tools: what each is for, its size and its warnings
   install                    let Claude Code use the engine in every project`;
 
 const [command, ...rest] = process.argv.slice(2), project = process.cwd();
@@ -49,6 +53,9 @@ async function main() {
     const server = await serve(path.join(ENGINE, '3d'), 5200, 'demo');
     return console.log(`http://localhost:${server.config.server.port}/`);
   }
+  if (command === 'hair') return (await import('./pipelines/hair/run.mjs')).run(project, rest[0], rest[1]);
+  if (command === 'check') return (await import('./shared/check.mjs')).check();
+  if (command === 'tools') return (await import('./shared/tools.mjs')).tools(rest);
   if (command === 'install') {
     const dir = path.join(os.homedir(), '.claude/skills/3d-engine');
     fs.mkdirSync(dir, { recursive: true });

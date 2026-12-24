@@ -1,0 +1,97 @@
+# shrine_01: small shrine hall, its front roof flowing down over the steps. Front looks to -Y (glTF +Z). Metres, stands on 0.
+def m_red(p) = mat(p, "wood_red", color=(0.62, 0.13, 0.07), roughness=0.6)
+def m_dark(p) = mat(p, "wood_dark", color=(0.2, 0.11, 0.08), roughness=0.75)
+def m_deck(p) = mat(p, "wood_deck", color=(0.55, 0.36, 0.2), roughness=0.7)
+def m_plaster(p) = mat(p, "plaster", color=(0.9, 0.86, 0.76), roughness=0.95)
+def m_roof(p) = mat(p, "roof_bark", color=(0.16, 0.27, 0.28), roughness=0.75)
+def m_gold(p) = mat(p, "gold", color=(0.86, 0.6, 0.2), roughness=0.35, metallic=0.2)
+def m_stone(p) = mat(p, "stone", color=(0.5, 0.49, 0.47), roughness=0.9)
+def m_paper(p) = mat(p, "paper", color=(1, 0.88, 0.66), roughness=0.9, emissive=(0.75, 0.42, 0.15))
+def m_rope(p) = mat(p, "rope", color=(0.78, 0.66, 0.4), roughness=0.95)
+def m_white(p) = mat(p, "shide", color=(0.95, 0.94, 0.9), roughness=0.95, double_sided=true)
+def fz(u, x) = 3.32 + 2.4 * (1 - u) ** 1.75 + 0.24 * (x / 3.6) ** 4 * u
+def bz(u, x) = 3.5 + 2.22 * (1 - u) ** 1.75 + 0.24 * (x / 3.6) ** 4 * u
+
+# base and floor
+base = box(6.7, 6.1, 0.24, at=(0, 0.35, 0.12)) | bevel(top_rim, 0.05) | m_stone()
+_fx = [-2.7, -0.9, 0.9, 2.7]
+stilts = [box(0.2, 0.2, 0.52, at=(x, y, 0.5)) for x in _fx for y in [-2.3, -0.4, 1.4, 2.9]] | m_dark()
+deck = [box(0.29, 5.7, 0.08, at=(-2.85 + 0.3 * i, 0.3, 0.8)) for i in range(20)] | m_deck()
+deck_rim = [box(6.1, 0.12, 0.2, at=(0, y, 0.7)) for y in [-2.55, 3.15]] | m_red()
+deck_rim2 = [box(0.12, 5.7, 0.2, at=(x, 0.3, 0.7)) for x in [-3.0, 3.0]] | m_red()
+steps = [box(2.5, 0.36, 0.09, at=(0, -2.78 - 0.32 * i, 0.68 - 0.17 * i)) for i in range(4)] | m_deck()
+strings = [sweep(rect2d(0.1, 0.24), [(x, -2.56, 0.66), (x, -3.92, 0.13)], up=(0, 0, 1)) for x in [-1.28, 1.28]] | m_red()
+
+# frame and walls
+_px = [-2.3, -0.85, 0.85, 2.3]
+posts = [cyl(0.12, 2.75, segs=12, at=(x, y, 2.2)) for x in _px for y in [-1.4, 2.3]] | m_red()
+posts_side = [cyl(0.12, 3.6, segs=12, at=(x, 0.5, 2.6)) for x in [-2.3, 2.3]] | m_red()
+rail_low = [box(4.8, 0.14, 0.18, at=(0, y, 0.95)) for y in [-1.4, 2.3]] | m_red()
+rail_mid = [box(4.9, 0.12, 0.14, at=(0, y, 3.0)) for y in [-1.4, 2.3]] | m_red()
+rail_top = [box(5.4, 0.2, 0.22, at=(0, y, 3.5)) for y in [-1.4, 2.3]] | m_red()
+rail_side = [box(0.14, 3.8, 0.18, at=(x, 0.45, z)) for x in [-2.3, 2.3] for z in [0.95, 2.0, 3.0, 3.5]] | m_red()
+wall_back = box(4.5, 0.08, 2.6, at=(0, 2.3, 2.2)) | m_plaster()
+wall_side = [box(0.08, 3.6, 2.6, at=(x, 0.45, 2.2)) for x in [-2.3, 2.3]] | m_plaster()
+wall_front = [box(1.35, 0.08, 1.0, at=(x, -1.4, 1.45)) for x in [-1.58, 1.58]] | m_plaster()
+wall_high = box(4.5, 0.08, 0.36, at=(0, -1.4, 3.25)) | m_plaster()
+gable = [extrude2d([(-1.35, 3.5), (2.25, 3.5), (1.35, 4.45), (0.6, 5.5), (-0.2, 4.6)], -0.04, 0.04) | rot(90, 0, 90) | move(x, 0, 0) for x in [-2.3, 2.3]] | m_plaster()
+gable_king = [box(0.16, 0.16, 1.9, at=(x, 0.6, 4.4)) for x in [-2.35, 2.35]] | m_red()
+gable_tie = [box(0.18, 2.4, 0.16, at=(x, 0.6, 4.1)) for x in [-2.35, 2.35]] | m_red()
+
+# lattice windows beside the open middle, folded doors and a glow from inside
+win_paper = [box(1.3, 0.03, 0.9, at=(x, -1.38, 2.5)) for x in [-1.58, 1.58]] | m_paper()
+win_bars = [box(0.045, 0.07, 0.95, at=(x + 0.15 * k, -1.44, 2.5)) for x in [-1.58, 1.58] for k in [-4, -3, -2, -1, 0, 1, 2, 3, 4]] | m_dark()
+win_sill = [box(1.4, 0.14, 0.09, at=(x, -1.44, z)) for x in [-1.58, 1.58] for z in [1.98, 3.02]] | m_red()
+door = [box(0.07, 0.72, 2.0, at=(s * 0.93, -1.78, 1.94)) for s in [-1, 1]] | m_dark()
+door_gold = [box(0.09, 0.5, 0.1, at=(s * 0.93, -1.8, z)) for s in [-1, 1] for z in [1.2, 1.95, 2.7]] | m_gold()
+glow = box(1.6, 0.05, 2.0, at=(0, 1.1, 1.9)) | m_paper()
+altar = [box(1.5 - 0.35 * i, 0.5 - 0.1 * i, 0.32, at=(0, 0.7, 1.0 + 0.32 * i)) for i in range(3)] | m_red()
+mirror = cyl(0.24, 0.05, segs=24, axis="y", at=(0, 0.5, 2.15)) | m_gold()
+
+# railing round the floor
+rail_post = [box(0.1, 0.1, 0.85, at=(x, y, 1.2)) for (x, y) in [(-2.95, -2.5), (-1.4, -2.5), (1.4, -2.5), (2.95, -2.5), (-2.95, -0.6), (2.95, -0.6), (-2.95, 1.3), (2.95, 1.3), (-2.95, 3.1), (2.95, 3.1)]] | m_red()
+rail_knob = [sphere(0.075, segs=10, rings=7, at=(x, -2.5, 1.7)) for x in [-2.95, -1.4, 1.4, 2.95]] | m_gold()
+rail_bars = [box(1.7, 0.06, 0.07, at=(s * 2.2, -2.5, z)) for s in [-1, 1] for z in [1.12, 1.5]] | m_red()
+rail_bars2 = [box(0.06, 5.7, 0.07, at=(x, 0.3, z)) for x in [-2.95, 2.95] for z in [1.12, 1.5]] | m_red()
+
+# front posts that carry the long roof
+porch_post = [box(0.2, 0.2, 3.05, at=(x, -3.75, 1.55)) for x in [-1.75, 1.75]] | bevel(vertical, 0.03) | m_red()
+porch_foot = [box(0.4, 0.4, 0.16, at=(x, -3.75, 0.08)) for x in [-1.75, 1.75]] | m_stone()
+porch_beam = box(4.3, 0.2, 0.26, at=(0, -3.75, 2.98)) | m_red()
+porch_beam2 = box(5.6, 0.16, 0.18, at=(0, -3.75, 3.2)) | m_red()
+porch_tie = [sweep(rect2d(0.13, 0.2), [(x, -3.75, 2.95), (x, -2.6, 3.22), (x, -1.4, 3.3)], up=(0, 0, 1)) for x in [-1.75, 1.75]] | m_red()
+porch_gold = [box(0.24, 0.24, 0.12, at=(x, -3.75, z)) for x in [-1.75, 1.75] for z in [0.3, 2.78]] | m_gold()
+
+# roof: one thick sheet each side, raised seams, rafters under the edge
+_n = 24
+_gx = [-3.6 + 0.3 * i for i in range(25)]
+_uf = [j / 14 for j in range(15)]
+_ub = [j / 10 for j in range(11)]
+roof_f = sheet([[(x, -4.35 + 4.95 * (1 - u), fz(u, x)) for x in _gx] for u in [_uf[14 - j] for j in range(15)]], t=0.15) | m_roof()
+roof_b = sheet([[(x, 0.6 + 2.95 * u, bz(u, x)) for x in _gx] for u in _ub], t=0.15) | m_roof()
+seam_f = [sweep(rect2d(0.05, 0.07), [(x, 0.6 - 4.95 * u, fz(u, x) + 0.1) for u in [0, 0.15, 0.3, 0.5, 0.75, 1]], up=(0, 0, 1)) for x in [-3.45 + 0.46 * i for i in range(16)]] | m_roof()
+seam_b = [sweep(rect2d(0.05, 0.07), [(x, 0.6 + 2.95 * u, bz(u, x) + 0.1) for u in [0, 0.2, 0.45, 0.75, 1]], up=(0, 0, 1)) for x in [-3.45 + 0.46 * i for i in range(16)]] | m_roof()
+edge_f = [sweep(rect2d(0.12, 0.1), [(-3.62 + 0.4525 * i, -4.36, fz(1, -3.62 + 0.4525 * i) - 0.1) for i in range(17)], up=(0, 0, 1))] | m_red()
+rafters = [sweep(rect2d(0.08, 0.11), [(x, 0.6 - 4.95 * u, fz(u, x) - 0.15) for u in [0.97, 0.8, 0.6, 0.42]], up=(0, 0, 1)) for x in [-3.3 + 0.41 * i for i in range(17)]] | m_red()
+rafter_tip = [box(0.1, 0.03, 0.13, at=(-3.3 + 0.41 * i, -4.24, fz(0.977, -3.3 + 0.41 * i) - 0.15)) for i in range(17)] | m_gold()
+rafters_b = [sweep(rect2d(0.08, 0.11), [(x, 0.6 + 2.95 * u, bz(u, x) - 0.15) for u in [0.96, 0.75, 0.5]], up=(0, 0, 1)) for x in [-3.3 + 0.41 * i for i in range(17)]] | m_red()
+barge_f = [sweep(rect2d(0.1, 0.28), [(x, 0.6 - 4.95 * u, fz(u, x) - 0.08) for u in [0, 0.12, 0.25, 0.4, 0.6, 0.8, 1]], up=(0, 0, 1)) for x in [-3.66, 3.66]] | m_red()
+barge_b = [sweep(rect2d(0.1, 0.28), [(x, 0.6 + 2.95 * u, bz(u, x) - 0.08) for u in [0, 0.15, 0.3, 0.5, 0.75, 1]], up=(0, 0, 1)) for x in [-3.66, 3.66]] | m_red()
+
+# ridge with crossed beams and logs
+ridge = box(7.5, 0.4, 0.3, at=(0, 0.6, 5.85)) | m_roof()
+ridge_top = box(7.7, 0.52, 0.08, at=(0, 0.6, 6.03)) | m_dark()
+logs = [cyl(0.11, 1.1, segs=10, axis="y", at=(-2.2 + 1.1 * i, 0.6, 6.18)) for i in range(5)] | m_dark()
+log_gold = [cyl(0.115, 0.05, segs=10, axis="y", at=(-2.2 + 1.1 * i, 0.6 + s * 0.55, 6.18)) for i in range(5) for s in [-1, 1]] | m_gold()
+chigi = [sweep(rect2d(0.09, 0.17), [(x, 0.6 - s * 0.75, 5.35), (x, 0.6 + s * 0.85, 7.05)], up=(0, 0, 1)) for x in [-3.3, 3.3] for s in [-1, 1]] | m_red()
+
+# rope with paper, bell, box for coins, lanterns
+rope = [sweep(circle2d(0.075 - 0.02 * abs(k) / 6, segs=8), [(k * 0.29, -3.92, 2.66 + 0.0045 * k * k), (k * 0.29 + 0.31, -3.92, 2.66 + 0.0045 * (k + 1) * (k + 1))], up=(0, 0, 1)) for k in [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]] | m_rope()
+shide = [sheet([[(-1.2 + 0.8 * i + 0.05 * (j % 2) + 0.1 * a, -3.96, 2.6 - 0.12 * j) for a in range(2)] for j in range(5)], t=0.008) for i in range(4)] | m_white()
+bell_rope = cyl(0.035, 1.6, segs=8, at=(0, -2.9, 2.3)) | m_rope()
+bell = sphere(0.13, segs=14, rings=9, at=(0, -2.9, 3.05)) | m_gold()
+coins = box(1.1, 0.5, 0.5, at=(0, -2.1, 1.08)) | bevel(vertical, 0.02) | m_dark()
+coins_bars = [box(0.05, 0.46, 0.04, at=(-0.45 + 0.1 * i, -2.1, 1.35)) for i in range(10)] | m_red()
+lamps = [revolve([(0, 0), (0.1, 0), (0.19, 0.1), (0.21, 0.26), (0.19, 0.42), (0.1, 0.52), (0, 0.52)], segs=14) | move(x, y, 2.35) for (x, y) in [(-2.55, -3.6), (2.55, -3.6)]] | m_paper()
+lamp_caps = [cyl(0.12, 0.05, segs=12, at=(x, -3.6, z)) for x in [-2.55, 2.55] for z in [2.34, 2.89]] | m_dark()
+lamp_cord = [cyl(0.012, 0.34, segs=5, at=(x, -3.6, 3.08)) for x in [-2.55, 2.55]] | m_dark()

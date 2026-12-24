@@ -1,0 +1,25 @@
+{
+  "asset": "shrine_01",
+  "kind": "buildings",
+  "status": "ok",
+  "files": [
+    "3d/out/shrine_01/shrine_01.glb",
+    "3d/out/shrine_01/shrine_01.far.glb"
+  ],
+  "preview": "3d/out/shrine_01/shrine_01.webp",
+  "metrics": {
+    "near": {
+      "triangles": 10092,
+      "drawCalls": 11,
+      "megabytes": 1.31,
+      "height": 7.11
+    },
+    "far": {
+      "triangles": 9833,
+      "drawCalls": 11,
+      "megabytes": 0.51,
+      "height": 7.11
+    }
+  },
+  "problems": []
+}

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Hair</title><style>body{margin:0;overflow:hidden}#t{position:fixed;left:8px;top:6px;font:13px monospace}</style><div id="t">working, about half a minute</div>
+<script type="module">
+// Runs mesh-2-hair on a head with sculpted hair: /hair.html?head=/work/head.glb&cards=180&strands=4000 . Made by pipelines/hair/run.mjs, not opened by hand
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as H from '../tools/mesh-2-hair/packages/plugin-mesh2hair/src/mesh2hair/index.ts';
+const q = new URLSearchParams(location.search), loader = new GLTFLoader(), send = (to, type, body) => fetch(to, { method: 'POST', headers: { 'content-type': type }, body });
+try {
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+  const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(28, innerWidth / innerHeight, 0.01, 50), d = new THREE.DirectionalLight(0xffffff, 2.5); s.background = new THREE.Color(0xd9d4cc); d.position.set(2, 4, 5); s.add(d, new THREE.HemisphereLight(0xffffff, 0x888877, 2.4));
+  const put = (o, x) => { const g = new THREE.Group(); g.add(o); const b = new THREE.Box3().setFromObject(o), z = b.getSize(new THREE.Vector3()); o.position.sub(b.getCenter(new THREE.Vector3())); g.scale.setScalar(1 / z.y); g.position.x = x; s.add(g); };
+  const head = (await loader.loadAsync(q.get('head'))).scene, made = H.convertMeshToHair(head, { trace: { strandCount: +(q.get('strands') ?? 4000) } });
+  const cards = H.exportHairCardsGlb(made.strands, H.buildUnifiedGroomExportPayload(made.strands, { volume: made.volume, allowedGroups: H.createGroomExportFilter('scalpOnly') }), { config: { targetCardCount: +(q.get('cards') ?? 180), lengthSegments: 6, atlasSize: 1024 } });
+  const bytes = cards.glbBytes.slice(), hair = (await loader.parseAsync(bytes.buffer, '')).scene; hair.traverse((o) => { if (o.isMesh) o.material.side = THREE.DoubleSide; });
+  await send('/__file', 'model/gltf-binary', bytes); put(head, -0.7); put(hair, 0.7); c.position.z = 3.2; r.render(s, c);
+  document.getElementById('t').textContent = `${cards.metrics.cardCount} cards, ${cards.metrics.triangleCount} triangles`;
+  r.domElement.toBlob((b) => send('/__shot', 'image/png', b));
+} catch (e) { send('/__shot', 'text/plain', e.message); }
+</script>

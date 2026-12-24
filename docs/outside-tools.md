@@ -1,16 +1,18 @@
 # Outside tools: what to use, what to skip, and why
 
-Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 4050 laptop; "read" means only its code, documents and licence were read. None of them is wired into the pipelines yet.
+Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 4050 laptop; "read" means only its code, documents and licence were read. Sizes, versions and warnings are in `tools.json`; `node cli.mjs tools` prints them. **Take a tool only if your project needs it.**
 
 | Tool | Verdict | Licence | How far it was tested |
 |---|---|---|---|
-| [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) | **Use for grass, bamboo, bushes, maple** | MIT | tried |
-| [Humanoit](https://github.com/azakhary/humanoit), anime head only | **Use for open faces and two haircuts** | MIT (this part) | tried |
+| [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) | **In use:** [grass](../pipelines/grass/GUIDE.md), maple, camellia | MIT | tried |
+| [Humanoit](https://github.com/azakhary/humanoit), anime head only | **In use:** `runtime/face.js` | MIT (this part) | tried |
 | [FashionCraft](https://github.com/opopina/fashioncraft) | **Use for one large simple garment**, not a whole outfit | MIT, bodies CC0 | tried |
 | [foil](https://github.com/codepawl/foil) | **Worth using for light maps**, a small gain | MIT | tried |
-| [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | Skip for now | MIT | tried |
-| [RGBMocap](https://github.com/toyxyz/toyxyz_RGBMocap) | Best lead for new movement, needs a real test | code MIT, each AI model has its own | read |
-| [ml-Inbetweener](https://github.com/lopezmauro/ml-Inbetweener) | Skip | code GPL-3.0, weights CC BY-NC 4.0 | read |
+| [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | **For realistic projects:** `node cli.mjs hair <head.glb>` | MIT | tried |
+| [RGBMocap](https://github.com/toyxyz/toyxyz_RGBMocap) | Link only. **About 20 GB: never fetch it without the owner's yes** | code MIT, each AI model has its own | read |
+| [ml-Inbetweener](https://github.com/lopezmauro/ml-Inbetweener) | Link only. **Not for projects that earn money** | code GPL-3.0, weights CC BY-NC 4.0 | read |
+| [NeDO for Blender](https://github.com/Ni-zav/nedo-blender) | For films: baked layered cloth. Too slow for live cloth | add-on GPL-3.0 | read |
+| [Teya Conceptor](https://teyaconceptor.com/) | Skip: drawn by hand, OBJ without UVs, no scripts, no licence stated | not stated | read |
 | [NeXus](https://insydium.ltd/products/nexus/) | Skip | paid, needs internet to run | read |
 
 ![Left: our body and clothes with the anime face. Right: outside tools only.](proof/two-characters.webp)
@@ -36,10 +38,10 @@ Left: our ronin with Humanoit's face. Right: FashionCraft's body and clothes wit
 **foil.** On all of house_01 (16,710 triangles, 1.8 s) it filled 70 % of the light map against our 61 %, with 768 islands against 1,380.
 - Do measure all parts that share a map together. Measured apart, our map looked five times worse than it is.
 
-## Skip
+## Only in special cases
 
-- **mesh-2-hair** turns hair that is already sculpted on a head into strands or cards. It doesn't invent hair. Its sample took 24 s; the strands were 1.5 million triangles, and 90 cards (3,552 triangles, 5.1 MB) looked thin. Look again if we ever have sculpted heads.
-- **ml-Inbetweener** learned from walking and running, not from swords, and its trained weights are for non-commercial use.
+- **mesh-2-hair** turns hair that is already sculpted on a head into strands or cards. It doesn't invent hair. Its sample took 24 s; the strands were 1.5 million triangles, and 90 cards (3,552 triangles, 5.1 MB) looked thin. With 180 cards and a head from Tripo, Meshy or ZBrush it is the right tool for a realistic project.
+- **ml-Inbetweener** learned from walking and running, not from swords, and its trained weights are for non-commercial use. A free project may use it; before it earns money every animation made with it has to go.
 - **NeXus** runs inside Blender or Cinema 4D (GBP 140), not in a browser. Water for the web is a shader.
 
 ## Not decided: RGBMocap
@@ -64,7 +66,7 @@ Pearl Abyss explained at G-CON 2026 how Crimson Desert was built ([Inven Global]
 | Judge from the eye height of the player, not from above | All preview pictures at 1.6 m |
 | Far trees are pictures chosen by view angle | Have it: `runtime/forest.js` |
 | Several steps of detail, streaming in the background | Have it for trees, houses have one far model |
-| One wind moves plants, cloth, fog and dust | **Missing:** forest and cloth each have their own wind |
+| One wind moves plants, cloth, fog and dust | Have it: `runtime/wind.js` |
 | Water simulated near the player, baked flow far away | **Missing:** a flow-map shader would do for a stream or waterfall |
 | Height fog separates near from far | **Missing** in the runtime |
 

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Faces</title><style>body{margin:0;overflow:hidden}</style>
+<script type="module">
+// The anime face with its expressions: /face.html
+import * as THREE from 'three';
+import { createFace } from '../runtime/face.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), q = new URLSearchParams(location.search); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.01, 50), d = new THREE.DirectionalLight(0xffffff, 2); s.background = new THREE.Color(0xd9d4cc); d.position.set(2, 4, 5); s.add(d, new THREE.HemisphereLight(0xffffff, 0x998877, 2));
+const looks = [['bun', '#1b1718', {}, 0], ['crop', '#7a4a2a', { smile: 1 }, 0.5], ['bun', '#23263a', { blinkLeft: 1, blinkRight: 1, smile: 0.4 }, -0.4], ['crop', '#c9c4c0', { jawOpen: 0.8, browLeft: 1, browRight: 1 }, -0.8]];
+looks.forEach(([hair, colour, show, turn], i) => { const f = createFace({ hair, colour }); f.show(show); f.group.position.set((i - 1.5) * 0.33, 0, 0); f.group.rotation.y = turn; s.add(f.group); }); c.position.set(0, 0.14, 1.25); c.lookAt(0, 0.14, 0); r.render(s, c); r.render(s, c);
+if (q.has('shot')) r.domElement.toBlob(async (b) => { await fetch('/__shot', { method: 'POST', headers: { 'content-type': 'image/png' }, body: b }); });
+</script>

@@ -1,0 +1,14 @@
+{
+  "asset": "meadow",
+  "kind": "grass",
+  "status": "ok",
+  "files": [
+    "3d/out/meadow/meadow.glb"
+  ],
+  "preview": "3d/out/meadow/meadow.webp",
+  "metrics": {
+    "triangles": 12774,
+    "megabytes": 0.62
+  },
+  "problems": []
+}

@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { script } from '../pipelines/animations/act.mjs';
 import { dull, feel } from '../pipelines/animations/feel.mjs';
-import { reach } from '../pipelines/animations/retarget.mjs';
+import { reach } from '../runtime/skeleton.js';
 
 const job = JSON.parse(fs.readFileSync('3d/animations/ronin_moves.json', 'utf8'));
 const at = (o) => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);

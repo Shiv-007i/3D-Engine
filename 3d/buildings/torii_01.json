@@ -1,0 +1,32 @@
+{
+  "budget": {
+    "triangles": 12000,
+    "farTriangles": 4000,
+    "megabytes": 2.5,
+    "drawCalls": 9
+  },
+  "yardRadius": 6,
+  "lightmap": {
+    "size": 1024,
+    "samples": 96
+  },
+  "light": {
+    "sun": {
+      "from": [-9, -11, 6.5],
+      "colour": [1, 0.56, 0.2],
+      "strength": 4.2
+    },
+    "sky": {
+      "zenith": [0.27, 0.3, 0.46],
+      "horizon": [0.72, 0.47, 0.36],
+      "strength": 0.75
+    }
+  },
+  "materials": {
+    "wood_red": { "texture": "dark_wood", "metres": 1.8, "tint": [168, 46, 28], "keep": 0.12, "contrast": 0.75 },
+    "wood_dark": { "texture": "dark_wood", "metres": 1.6, "tint": [44, 34, 38], "keep": 0.3, "contrast": 1 },
+    "gold": { "texture": "clay_plaster", "metres": 1.2, "tint": [226, 166, 66], "keep": 0.05, "contrast": 0.6 },
+    "rope": { "texture": "clay_plaster", "metres": 0.5, "tint": [206, 178, 112], "keep": 0.1, "contrast": 1.4 },
+    "earth": { "texture": "clay_plaster", "metres": 4.5, "tint": [158, 138, 100], "keep": 0.3, "contrast": 0.9 }
+  }
+}

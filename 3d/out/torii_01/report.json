@@ -1,0 +1,25 @@
+{
+  "asset": "torii_01",
+  "kind": "buildings",
+  "status": "ok",
+  "files": [
+    "3d/out/torii_01/torii_01.glb",
+    "3d/out/torii_01/torii_01.far.glb"
+  ],
+  "preview": "3d/out/torii_01/torii_01.webp",
+  "metrics": {
+    "near": {
+      "triangles": 1700,
+      "drawCalls": 6,
+      "megabytes": 0.21,
+      "height": 5.14
+    },
+    "far": {
+      "triangles": 1640,
+      "drawCalls": 6,
+      "megabytes": 0.1,
+      "height": 5.14
+    }
+  },
+  "problems": []
+}

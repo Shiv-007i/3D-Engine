@@ -1,6 +1,6 @@
 // What one can bump into: a box round every single piece of the raw model, in metres, Y up.
 // Beams, posts, walls and boards are boxes anyway. A piece that fills its box badly (a slanting rafter) is cut into short boxes.
-// Roof and cloth are kept apart: they stop a camera, not a person.
+// Roof, cloth, rope and paper strips (shide) are kept apart: they stop a camera, not a person.
 import { gltf } from '../../shared/gltf.mjs';
 
 const SLICE = 0.25;
@@ -56,7 +56,7 @@ export async function solid(file) {
       for (let i = 0; i < count; i += 3) { const a = find(corner(i)); group[find(corner(i + 1))] = a; group[find(corner(i + 2))] = find(a); }
       const pieces = new Map();
       for (let i = 0; i < count; i += 3) { const g = find(corner(i)); if (!pieces.has(g)) pieces.set(g, []); pieces.get(g).push([0, 1, 2].map((k) => at[corner(i + k)])); }
-      for (const triangles of pieces.values()) for (const b of boxesOf(triangles)) if (Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]) > 0.1) (/roof|cloth/.test(name) ? roof : boxes).push(b.map((v) => +v.toFixed(3)));
+      for (const triangles of pieces.values()) for (const b of boxesOf(triangles)) if (Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]) > 0.1) (/roof|cloth|rope|shide/.test(name) ? roof : boxes).push(b.map((v) => +v.toFixed(3)));
     }
   }
   return { boxes, roof };

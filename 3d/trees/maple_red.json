@@ -1,0 +1,26 @@
+{
+  "seed": 7,
+  "treegen": {
+    "species": "Japanese Maple",
+    "height": 5.2,
+    "detail": 0.13
+  },
+  "leaves": {
+    "colours": [
+      [150, 22, 20],
+      [206, 44, 26],
+      [236, 92, 38]
+    ]
+  },
+  "bark": {
+    "texture": "japanese_cedar_bark",
+    "metres": 0.9,
+    "tint": [104, 84, 72],
+    "keep": 0.25,
+    "contrast": 1
+  },
+  "budget": {
+    "triangles": 26000,
+    "megabytes": 2.5
+  }
+}

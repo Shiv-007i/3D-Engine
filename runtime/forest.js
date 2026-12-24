@@ -5,6 +5,7 @@
 // Usage: const kind = await loadTree(loader, '/sakura_pink/sakura_pink');
 //        const forest = createForest(kind, places, { sky, ground }); scene.add(forest.group); each frame: forest.update(camera, seconds);
 import * as THREE from 'three';
+import { WIND_GLSL, wind } from './wind.js';
 
 const MIDDLE = 0.4;     // part of the leaves that the middle version has
 const NOISE = 'float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}';
@@ -16,9 +17,9 @@ export async function loadTree(loader, base) {
 }
 
 // places: [{ x, y, z, turn, size }]
-export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, full = 14, middle = 30, far = 62, blend = 7, wind = 1 } = {}) {
+export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, full = 14, middle = 30, far = 62, blend = 7, sway = 1 } = {}) {
   const uniforms = {
-    uEye: { value: new THREE.Vector3(1e9, 0, 0) }, uTime: { value: 0 }, uWind: { value: wind },
+    uEye: { value: new THREE.Vector3(1e9, 0, 0) }, uTime: { value: 0 }, uWind: { value: sway }, ...wind.uniforms,
     uSky: { value: new THREE.Color(sky) }, uGround: { value: new THREE.Color(ground) },
     uFull: { value: full }, uMiddle: { value: middle }, uFar: { value: far }, uBlend: { value: blend },
   };
@@ -28,12 +29,14 @@ export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, 
     float away=distance(foot,uEye);
     vLeave=clamp((away-uFar+uBlend)/uBlend,0.,1.);`;
   const SWAY = `
-    float gust=sin(uTime*.9+foot.x*.13+foot.z*.09)*.6+sin(uTime*2.1+foot.x*.31)*.25;
-    transformed.xz+=vec2(.05,.03)*gust*uWind*transformed.y*transformed.y*.06;`;
+    float gust=gustAt(foot.xz);
+    vec2 pushed=uBreeze.xy*(gust*.9+.16*sin(uTime*1.6+foot.x)*(.4+gust))*uWind*transformed.y*transformed.y*.0052;
+    // the wind blows across the world, not across the tree
+    transformed.xz+=vec2(dot(pushed,instanceMatrix[0].xz),dot(pushed,instanceMatrix[2].xz))/dot(instanceMatrix[0].xz,instanceMatrix[0].xz);`;
   const THIN = `
     float keep=away<uMiddle?mix(1.,${MIDDLE.toFixed(2)},smoothstep(uFull,uMiddle,away)):mix(${MIDDLE.toFixed(2)},.2,smoothstep(uMiddle,uFar,away));
     float stay=clamp((keep*1.06-_card.w)/.06,0.,1.);
-    float flutter=sin(uTime*3.1+_card.w*91.+_card.x*2.)*.035*uWind;
+    float flutter=sin(uTime*3.1+_card.w*91.+_card.x*2.)*(.02+.05*gustAt(foot.xz))*uWind;
     transformed=_card.xyz+(position-_card.xyz)*stay/sqrt(keep)+normal*flutter;`;
   const LEAVE = `if(grain(gl_FragCoord.xy)<vLeave)discard;`;
   // soft light from the sky above and the ground below; the crown's own shade is in the vertex colours
@@ -53,7 +56,7 @@ export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, 
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${DECLARE}${leaf ? 'attribute vec4 _card;' : ''}`)
+        .replace('#include <common>', `#include <common>\n${DECLARE}${WIND_GLSL}${leaf ? 'attribute vec4 _card;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>${PLACE}${leaf ? THIN : ''}${SWAY}`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${DECLARE}uniform vec3 uSky,uGround;${NOISE}`)

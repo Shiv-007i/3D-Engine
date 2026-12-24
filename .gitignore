@@ -10,3 +10,5 @@ assets/
 # the finished examples stay in the repo, so that the demo runs right after a clone
 !3d/out/*/*.glb
 clips/source/
+# outside tools are fetched only when asked for: node cli.mjs tools
+tools/

@@ -9,9 +9,10 @@ import { gltf, standardErrors } from '../../shared/gltf.mjs';
 import { preview } from '../../shared/preview.mjs';
 import { ENGINE, open } from '../../shared/steps.mjs';
 import { skeleton } from '../characters/movement.mjs';
-import { act, fist, learnFist, script } from './act.mjs';
+import { act, script } from './act.mjs';
 import { dull, feel } from './feel.mjs';
-import { bladeOf, calibrate, clearArms, clip, hold, secondHand, spot, wear, wearer } from './retarget.mjs';
+import { bladeOf, clearArms, fist, hold, learnFist, secondHand, spot, wearer } from '../../runtime/skeleton.js';
+import { calibrate, clip, wear } from './retarget.mjs';
 
 const RATE = 30, SOURCE = path.join(ENGINE, 'clips/source');
 const ORIGIN = 'https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations';

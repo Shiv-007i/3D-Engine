@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { grow } from '../pipelines/trees/grow.mjs';
 import { createForest } from '../runtime/forest.js';
 
-const jobs = fs.readdirSync('3d/trees').map((f) => [f, JSON.parse(fs.readFileSync(`3d/trees/${f}`, 'utf8'))]);
+const jobs = fs.readdirSync('3d/trees').map((f) => [f, JSON.parse(fs.readFileSync(`3d/trees/${f}`, 'utf8'))]).filter(([, job]) => !job.treegen);      // plants of an outside tool need that tool
 
 for (const [name, job] of jobs) test(`${name} grows whole and the same every time`, () => {
   const tree = grow(job);

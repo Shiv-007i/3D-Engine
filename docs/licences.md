@@ -9,5 +9,8 @@
 | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) human clips, commit 342da14 | walk, run, roll and other copied movements; made by Quaternius and others | CC0 |
 | MPFB 2.0.18 | body, bones and skin weights; not shipped with the game | the add-on GPL-3.0-or-later, [exported models CC0](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) |
 | Blender 5.1 | baking and building, not shipped with the game | GPL |
+| [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) at 88284c2 | meadow, maple_red, camellia; the tool itself is not in the repo | MIT, what it makes too |
+| [Humanoit](https://github.com/azakhary/humanoit) at 31ebd49, anime head and hair only | `runtime/vendor/anime-face.js`, licence inside the file | MIT |
+| sword moves, combos and the way he walks | from the owner's own game KAGE | own work |
 | three 0.188.0, @gltf-transform 4.5.1, meshoptimizer 1.3.0, vite 8.4.6 | viewer and packing | MIT |
 | sharp 0.35.6, gltf-validator 2.0.0-dev.3.10 | pictures and checking | Apache-2.0 |

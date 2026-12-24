@@ -1,6 +1,6 @@
 ---
 name: 3d-engine
-description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light), a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth), and an animation pipeline (walking, running, rolling, katana moves; free clips and moves made from a short text). Also explains how to research and make good movement for any game: cars, jets, animals, machines. Use when a project needs a 3D building, prop, tree, forest, character or character animation made, changed or checked.
+description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light), a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth), and a grass pipeline (meadows that bend in the wind), a motion system for sword fighters (44 hand-made moves, combos, steps from real speed), clips for everyday movement, open anime faces, and one wind for everything. Also explains how to research and make good movement for any game: cars, jets, animals, machines. Use when a project needs a 3D building, prop, tree, forest, character or character animation made, changed or checked.
 ---
 
 # 3D engine
@@ -13,20 +13,27 @@ node "{ENGINE}/cli.mjs" new tree my_tree ginkgo_gold  copy an example into this 
 node "{ENGINE}/cli.mjs" tree my_tree                  make it
 node "{ENGINE}/cli.mjs" building my_house             make it
 node "{ENGINE}/cli.mjs" character my_hero             make it
+node "{ENGINE}/cli.mjs" grass my_field                make it
 node "{ENGINE}/cli.mjs" animation my_moves            make it
+node "{ENGINE}/cli.mjs" check                         what works on this computer
+node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes and warnings
 node "{ENGINE}/cli.mjs" view my_tree                  walk round it in the browser
 ```
 
 `node "{ENGINE}/cli.mjs" demo` plays a small world made of the examples; `demo/` in the engine is the pattern for collision, player, camera and light in a real game.
+
+Before changing a pipeline read `{ENGINE}/docs/story.md`: what was tried and why it was changed.
 
 Choose one guide and read only that one:
 
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`
 - tree, forest: `{ENGINE}/pipelines/trees/GUIDE.md`
 - person: `{ENGINE}/pipelines/characters/GUIDE.md`
-- movement of a person: `{ENGINE}/docs/animation.md`, then `{ENGINE}/pipelines/animations/GUIDE.md`
+- grass, meadow: `{ENGINE}/pipelines/grass/GUIDE.md`
+- a fighter with a sword: the head of `{ENGINE}/runtime/motion.js`; `{ENGINE}/demo/hero.js` shows it in use. An open face: the head of `{ENGINE}/runtime/face.js`
+- movement of a person who does not fight: `{ENGINE}/docs/animation.md`, then `{ENGINE}/pipelines/animations/GUIDE.md`
 - movement of anything else (car, jet, animal, door, camera): `{ENGINE}/docs/animation.md`. There is no pipeline for these; it says which way to make them
-- grass, open faces, simulated garments, or any outside tool, and lessons for big worlds: `{ENGINE}/docs/outside-tools.md` (what was tried, what to skip, licence traps)
+- simulated garments, realistic hair, or any outside tool, and lessons for big worlds: `{ENGINE}/docs/outside-tools.md` (what was tried, what to skip, licence traps)
 
 ## Rules that keep it cheap
 
@@ -34,4 +41,5 @@ Choose one guide and read only that one:
 2. List every fault in it, fix them together, run again. After two failed rounds change the approach or ask for a reference picture.
 3. Steps whose input has not changed are skipped. Read a log in `3d/.work/<id>/` only when a step fails.
 4. Never print mesh data. Start from the nearest example, not from nothing.
-5. Record every outside texture or model with its licence.
+5. **Outside tools only if this project needs them.** Read the tool's warning in `cli.mjs tools` first. Never fetch RGBMocap (about 20 GB) or use ml-Inbetweener (not for projects that earn money) without a clear yes from the owner.
+6. Record every outside texture or model with its licence.

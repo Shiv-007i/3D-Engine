@@ -12,7 +12,7 @@ export const slashes = (file) => file.replaceAll('\\', '/');
 
 export function open(project, kind, id) {
   const root = path.join(project, '3d'), jobFile = path.join(root, kind, `${id}.json`);
-  if (!fs.existsSync(jobFile)) throw new Error(`${slashes(jobFile)} does not exist. Make it with: new ${kind.slice(0, -1)} ${id}`);
+  if (!fs.existsSync(jobFile)) throw new Error(`${slashes(jobFile)} does not exist. Make it with: new ${kind.replace(/([^s])s$/, '$1')} ${id}`);
   const work = path.join(root, '.work', id), out = path.join(root, 'out', id);
   fs.mkdirSync(work, { recursive: true });
   fs.mkdirSync(out, { recursive: true });

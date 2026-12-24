@@ -1,7 +1,8 @@
 // Sword moves made here: the job says where the katana goes, and hands, trunk and feet follow it.
 // Places in metres, seen from the character: x to his left, y up, z forward. Turns in degrees.
 import * as THREE from 'three';
-import { bladeOf, clearArms, facing, hold, placeSword, reach, setWorld, spot, wear } from './retarget.mjs';
+import { bladeOf, clearArms, facing, fist, grasp, hold, placeSword, reach, setWorld, spin, spot } from '../../runtime/skeleton.js';
+import { wear } from './retarget.mjs';
 
 const V = (a) => new THREE.Vector3(...a), D = Math.PI / 180, UP = new THREE.Vector3(0, 1, 0), RIGHT = new THREE.Vector3(1, 0, 0);
 const START = { hips: [0, 0, 0], yaw: 0, lean: 0, twist: 0, look: 0, left: [0.13, 0], right: [-0.13, 0], liftL: 0, liftR: 0, toeL: 12, toeR: -12, both: 1, grip: 1, sheath: 0 };
@@ -31,43 +32,6 @@ export function script(keys) {
       return out;
     },
   };
-}
-
-// one hand closes round the handle, `low` metres from the guard
-export function grasp(w, S, low, amount = 1) {
-  if (amount < 0.002) return;
-  const { guard, dir, edge } = bladeOf(w), hand = w.bones[`${S}Hand`], g = w.grips[S], k = S === 'Left' ? 1 : -1;
-  const frame = (y, e) => { const z = e.clone().addScaledVector(y, -e.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); };
-  const turn = facing(hand).slerp(frame(dir, edge).multiply(frame(g.blade, g.edge).invert()), amount);
-  const goal = guard.clone().addScaledVector(dir, -low).sub(g.at.clone().applyQuaternion(turn));
-  const shoulder = spot(w.bones[`${S}Arm`]), yaw = new THREE.Quaternion().setFromAxisAngle(UP, w.yaw ?? 0);
-  // elbows hang down and a little out
-  const pole = new THREE.Vector3(0.55 * k, -1, -0.25).applyQuaternion(yaw).multiplyScalar(0.5 * amount).add(spot(w.bones[`${S}ForeArm`]).sub(shoulder).multiplyScalar(1 - amount));
-  reach(w.bones[`${S}Arm`], w.bones[`${S}ForeArm`], hand, spot(hand).lerp(goal, amount), pole);
-  setWorld(hand, turn);
-}
-
-const spin = (o, axis, degrees) => setWorld(o, new THREE.Quaternion().setFromAxisAngle(axis, degrees * D).multiply(facing(o)));
-
-const FIST = ['Index', 'Middle', 'Ring', 'Pinky'].flatMap((f) => [1, 2, 3].map((k) => [`${f}${k}`, [62, 78, 48][k - 1]]));
-export function fist(w, S, amount) {
-  if (amount < 0.01) return;
-  const across = w.across(S), k = S === 'Left' ? 1 : -1;
-  for (const [n, degrees] of FIST) {
-    const o = w.bones[`${S}Hand${n}`];
-    o.quaternion.slerp(w.rest.get(o).q, amount); o.updateWorldMatrix(false, true);
-    spin(o, w.palmTurn[S] > 0 ? across : across.clone().negate(), degrees * amount * 0.92);
-  }
-  for (const [n, degrees] of [['Thumb2', 28], ['Thumb3', 34]]) { const o = w.bones[`${S}Hand${n}`]; o.quaternion.slerp(w.rest.get(o).q, amount); o.updateWorldMatrix(false, true); spin(o, across, degrees * k * amount * 0.6); }
-}
-export function learnFist(w) {
-  w.palmTurn = {};
-  for (const S of ['Left', 'Right']) {
-    // which way round the fingers close: towards the palm
-    const palm = new THREE.Vector3().crossVectors(w.along(S), w.across(S)), thumb = spot(w.bones[`${S}HandThumb2`]).sub(spot(w.bones[`${S}Hand`]));
-    if (thumb.dot(palm) < 0) palm.negate();
-    w.palmTurn[S] = new THREE.Vector3().crossVectors(w.across(S), w.along(S)).dot(palm);
-  }
 }
 
 // base: a clip that gives breath and carriage. legs true: hips and feet come from it too

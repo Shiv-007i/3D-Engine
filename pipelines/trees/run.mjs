@@ -10,6 +10,7 @@ import { grow } from './grow.mjs';
 import { leafCard } from './leaves.mjs';
 import { pack } from './pack.mjs';
 import { photograph } from './photograph.mjs';
+import { treegen } from './treegen.mjs';
 
 const here = (name) => path.join(ENGINE, 'pipelines/trees', name);
 
@@ -33,9 +34,9 @@ export async function run(project, id) {
   const { job, root, file, out, step, finish } = open(project, 'trees', id);
   const paint = file('textures'), files = [`${out}.glb`, `${out}.far.glb`];
   await step('textures', [path.join(ENGINE, 'shared/textures.mjs')], job.bark, [paint], () => textures({ bark: job.bark }, paint));
-  const scripts = ['grow.mjs', 'leaves.mjs', 'photograph.mjs', 'pack.mjs'].map(here), bark = path.join(paint, 'bark.colour.webp');
-  await step('tree', [...scripts, bark], [job.seed, job.trunk, job.crown, job.leaves, job.bark.metres], files, async () => {
-    const tree = grow(job), leaf = await (await leafCard(job.leaves.shape, job.seed)).png().toBuffer();
+  const scripts = ['grow.mjs', 'treegen.mjs', 'leaves.mjs', 'photograph.mjs', 'pack.mjs'].map(here), bark = path.join(paint, 'bark.colour.webp');
+  await step('tree', [...scripts, bark], [job.seed, job.trunk, job.crown, job.leaves, job.bark.metres, job.treegen], files, async () => {
+    const tree = job.treegen ? await treegen(job) : grow(job), leaf = tree.leaf ?? await (await leafCard(job.leaves.shape, job.seed)).png().toBuffer();
     const small = await sharp(bark).resize(512).webp({ quality: 82 }).toBuffer();
     const far = await photograph([{ mesh: tree.trunk, picture: sharp(small) }, { mesh: tree.leaves, picture: sharp(leaf), cut: true }]);
     await pack({ tree, far, out, bark: small, barkRelief: fs.readFileSync(path.join(paint, 'bark.normal.webp')), leaf: await sharp(leaf).webp({ quality: 88, alphaQuality: 95 }).toBuffer() });

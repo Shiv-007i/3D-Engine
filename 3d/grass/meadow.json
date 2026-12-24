@@ -1,0 +1,17 @@
+{
+  "tile": {
+    "preset": "meadow",
+    "size": 4,
+    "seed": 42,
+    "height": 0.32,
+    "density": 140
+  },
+  "colours": {
+    "root": [52, 74, 26],
+    "tip": [178, 184, 70],
+    "dry": [226, 182, 96]
+  },
+  "budget": {
+    "triangles": 22000
+  }
+}

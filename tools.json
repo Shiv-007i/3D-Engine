@@ -1,0 +1,59 @@
+{
+  "procthreetree": {
+    "name": "ProcThreeTree", "how": "add", "url": "https://github.com/SamG-Coder/ProcThreeTree.git", "commit": "88284c2655d9c1bbea7af0dd06e4b0f7d23d9922", "paths": ["/src/", "/docs/phenology/", "/package.json", "/LICENSE"],
+    "megabytes": 5, "licence": "MIT",
+    "use": "grass (3d/grass) and plants (trees with a \"treegen\" recipe): maple, bamboo, bushes, 2,137 kinds",
+    "avoid": "sakura, ginkgo and pine: our own have 8 times fewer triangles"
+  },
+  "humanoit": {
+    "name": "Humanoit, anime head only", "how": "add", "url": "https://github.com/azakhary/humanoit.git", "commit": "31ebd492d41543327421d4ff33850549b15a675b", "paths": ["/src/portrait/", "/src/studio/", "/src/math/", "/src/hair-studio/", "/src/head/", "/src/state/", "/src/character/", "/src/lips/", "/package.json", "/LICENSE", "/LICENSES.md"],
+    "megabytes": 6, "licence": "MIT for this part",
+    "use": "open anime faces with eyes, blink, smile and talking mouth (3d/faces)",
+    "avoid": "its bodies and realistic faces",
+    "warning": "its bodies and realistic faces download Epic's MetaHuman files. That agreement brings a 5 % royalty above $1 million, legal duties, and rights for Epic over changes you publish. Only the owner of a project can accept it."
+  },
+  "mesh-2-hair": {
+    "name": "mesh-2-hair", "how": "add", "url": "https://github.com/vibegameengine/mesh-2-hair.git", "commit": "7024f0399b3382e0c490a2a0fcf12e113f9886e9",
+    "megabytes": 22, "licence": "MIT",
+    "use": "realistic projects: turns hair that is already sculpted on a head (Tripo, Meshy, ZBrush; skin painted green) into strands or hair cards: node cli.mjs hair <head.glb>",
+    "avoid": "cartoon characters, and heads without sculpted hair: it does not invent hair"
+  },
+  "foil": {
+    "name": "foil", "how": "add", "url": "https://github.com/codepawl/foil.git", "commit": "3a525785a23092b85a918e7f5a3b9a31217c319a",
+    "megabytes": 10, "licence": "MIT",
+    "use": "UV unwrapping of a scanned or generated mesh that has none, or tighter light maps (70 % of the picture used on house_01, ours 61 %)",
+    "avoid": "models of our own pipelines: they come with UVs",
+    "after": "npm install @codepawlhq/foil in your project, or its Blender add-on"
+  },
+  "fashioncraft": {
+    "name": "FashionCraft", "how": "add", "url": "https://github.com/opopina/fashioncraft.git", "commit": "92852a2a01f63c01eba02dfe46b0102b6d896970",
+    "megabytes": 71, "licence": "MIT, its bodies CC0",
+    "use": "one simple garment with real folds: long coat, skirt, trousers, cape. 2 to 4 minutes each",
+    "avoid": "whole layered outfits, kimono sleeves; the result has no bones yet",
+    "after": "the program itself is on its release page (65 MB); run fashioncraft-cli mcp --headless"
+  },
+  "nedo-blender": {
+    "name": "NeDO cloth for Blender", "how": "add", "url": "https://github.com/Ni-zav/nedo-blender.git", "commit": "9097170fa7b22d9a9189c5b7cbcad29dd0d556ca",
+    "megabytes": 10, "licence": "GPL-3.0-or-later (the add-on, not what you make with it)",
+    "use": "films and cut scenes: layered cloth simulated in Blender and baked. Read, not tried here",
+    "avoid": "cloth that must answer to a player: runtime/cloth.js moves live in 0.4 ms, this needs 100 to 500 ms a picture on Windows by its own figures"
+  },
+  "rgbmocap": {
+    "name": "RGBMocap", "how": "link", "url": "https://github.com/toyxyz/toyxyz_RGBMocap", "megabytes": 20000, "licence": "code MIT, every AI model its own",
+    "use": "realistic human movement from a video you filmed yourself",
+    "avoid": "sword fights and anime timing: runtime/motion.js is better at both",
+    "warning": "DO NOT DOWNLOAD THIS BY YOURSELF. It takes roughly 20 GB of disk and an NVIDIA card. Only if the project cannot do without it AND its owner said yes to the size. Some of its models are for non-commercial use, some need an account. Movement copied from somebody else's video is not yours."
+  },
+  "ml-inbetweener": {
+    "name": "ml-Inbetweener", "how": "link", "url": "https://github.com/lopezmauro/ml-Inbetweener", "megabytes": 82, "licence": "code GPL-3.0, trained model CC BY-NC 4.0",
+    "use": "free projects that need walking or running between two poses",
+    "avoid": "anything that earns money, now or later; sword moves, which it never learned",
+    "warning": "NOT FOR PROJECTS THAT EARN MONEY. The trained model is licensed for non-commercial use only, because it learned from recordings with the same rule. Animations made with it would have to be replaced before a game is sold. Ask the owner first."
+  },
+  "nexus": {
+    "name": "INSYDIUM NeXus", "how": "link", "url": "https://insydium.ltd/products/nexus/", "megabytes": 0, "licence": "paid, GBP 140",
+    "use": "studios that already own it: particles and fluids inside Blender or Cinema 4D",
+    "avoid": "web games: it does not run in a browser",
+    "warning": "PAID, and it needs the internet to run. Water and particles for the web are shaders."
+  }
+}

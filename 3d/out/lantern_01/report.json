@@ -1,0 +1,25 @@
+{
+  "asset": "lantern_01",
+  "kind": "buildings",
+  "status": "ok",
+  "files": [
+    "3d/out/lantern_01/lantern_01.glb",
+    "3d/out/lantern_01/lantern_01.far.glb"
+  ],
+  "preview": "3d/out/lantern_01/lantern_01.webp",
+  "metrics": {
+    "near": {
+      "triangles": 296,
+      "drawCalls": 4,
+      "megabytes": 0.11,
+      "height": 1.96
+    },
+    "far": {
+      "triangles": 270,
+      "drawCalls": 4,
+      "megabytes": 0.04,
+      "height": 1.96
+    }
+  },
+  "problems": []
+}

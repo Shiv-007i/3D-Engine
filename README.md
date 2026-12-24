@@ -45,7 +45,7 @@ Finished `.glb` files are not in this repo; run the examples to make them.
 cli.mjs               the one way in
 pipelines/<kind>/     one folder for each pipeline, with its GUIDE.md
 shared/               steps, textures, preview, glTF
-runtime/              for the game: forests, anime shading, moving cloth
+runtime/              for the game: forests, anime shading, cloth, test movements
 viewer/               the page that shows finished assets
 3d/                   the examples
 docs/licences.md      where everything comes from

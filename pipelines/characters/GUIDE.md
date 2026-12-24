@@ -8,7 +8,8 @@ For people with clothes, bones and moving cloth. About 10 seconds a character. E
 | clothes | `outfits/<outfit>.py` | about 60 pieces, each measured against the body so that it never cuts into it |
 | paint | `paint.mjs` | one 2048 picture; every piece has its field in `regions.json` |
 | pack, check | `pack.mjs`, `run.mjs` | one `.glb`, one draw call and one for the outline |
-| preview | `viewer/character.js` | front, side, back, portrait, and two poses that bend every joint |
+| movement | `movement.mjs` | he runs, stops and spins without a browser; the cloth is measured |
+| preview | `viewer/character.js` | front, side, back, portrait, running from two sides, spinning, a wide stance |
 
 Needs the free MPFB add-on once: `blender --online-mode --command extension install -s -e mpfb`
 
@@ -33,18 +34,32 @@ Look at the plain shape before the colours. A new field in `regions.json` must n
 
 ```js
 import { anime } from '<engine>/runtime/anime.js';
-import { createSprings } from '<engine>/runtime/springs.js';
+import { createCloth } from '<engine>/runtime/cloth.js';
 anime(gltf.scene, { sky, ground });            // no ambient light needed
-const springs = createSprings(gltf.scene);     // before any animation is played
-mixer.update(seconds); springs.update(seconds); // every frame, in this order
-springs.settle();                               // after the character was put somewhere else
+const cloth = createCloth(gltf.scene);         // before any animation is played
+mixer.update(seconds); cloth.update(seconds);  // every frame, in this order, after he was moved
+cloth.settle();                                // after the character was put somewhere else
 ```
 
 The sword has a bone of its own, `sword`, inside `sheath`; give it to the right hand to draw it.
+
+## Cloth
+
+The game must really move the character through the world: cloth feels speed, and an animation on the spot has none.
+
+- Strips of bones with one name (`cape0` to `cape5`) are woven into a sheet. It has weight, keeps its size, catches air on its flat side and lies on legs, trunk and arms.
+- `KINDS` in `runtime/cloth.js`: `hold` is how much of the built shape stays (top, free end), `air` how strongly the wind takes it. More `hold` is stiffer, more `air` floats more.
+- `createCloth(root, { breeze, follow, gravity, kinds })`: `breeze` in metres a second, `follow` how much of the body's movement the cloth gets for free (0 wild, 1 glued on).
+- Judge it moving, never standing: `?asset=<id>&view=body&move=1&turn=125`. `&at=3.8` stops the picture there.
+- New hanging cloth needs at least 3 strips and 4 links, or it swings like a board.
+
+The check fails when strips come more than 30 % apart, cloth goes more than 4.5 cm into a leg, or it trembles more than 1 mm at rest, at 30 and at 144 pictures a second.
+The first version (every strip a pendulum of its own) had 327 %, 9.3 cm and 3.5 mm.
 
 ## Limits today
 
 - No animations yet. The bones have Mixamo's names, but no Mixamo clip has been tried.
 - Faces are covered. Hair, open faces and expressions are not made yet.
 - No simple version for far away. 33,000 triangles are fine for a few heroes, not for a crowd.
-- Cloth keeps out of legs and trunk, not out of arms, sword or other cloth.
+- Cloth does not feel the sword or other cloth: the sheath may cut through the coat.
+- About 0.4 ms a frame for one character at 60 pictures a second; leave it out for people far away.

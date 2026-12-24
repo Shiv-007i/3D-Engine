@@ -1,7 +1,8 @@
 // Shows a character: anime shading, moving cloth, and test poses that bend every joint the clothes must follow.
 import * as THREE from 'three';
 import { anime } from '../runtime/anime.js';
-import { createSprings } from '../runtime/springs.js';
+import { createCloth } from '../runtime/cloth.js';
+import { createMoves } from '../runtime/moves.js';
 
 // bone: turns in degrees round the world's axes, as seen by the character: x forward bend, y turn, z tilt
 const POSES = {
@@ -18,8 +19,8 @@ export function showCharacter({ gltf, scene, sun, camera, controls, params }) {
   anime(root, { sky: 0x9294b4, ground: 0x6f5340 });
   root.traverse((o) => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
   root.updateWorldMatrix(true, true);
-  const springs = createSprings(root), turn = new THREE.Quaternion(), old = new THREE.Quaternion(), above = new THREE.Quaternion();
-  for (const [name, [x, y, z]] of Object.entries(POSES[params.get('pose') ?? 'stand'] ?? {})) {
+  const cloth = createCloth(root), moves = params.has('move') ? createMoves(root) : null, turn = new THREE.Quaternion(), old = new THREE.Quaternion(), above = new THREE.Quaternion();
+  for (const [name, [x, y, z]] of Object.entries((!moves && POSES[params.get('pose') ?? 'stand']) || {})) {
     const bone = bones[name];
     bone.getWorldQuaternion(old);
     bone.parent.getWorldQuaternion(above).invert();
@@ -31,7 +32,9 @@ export function showCharacter({ gltf, scene, sun, camera, controls, params }) {
   root.position.y -= Math.min(...feet) - 0.045;
   const portrait = params.get('view') === 'portrait';
   turntable.rotation.y = THREE.MathUtils.degToRad(-(params.get('turn') ?? (portrait ? 24 : 20)));
-  springs.settle();
+    const facing = turntable.rotation.y, heading = new THREE.Vector3(Math.sin(facing), 0, Math.cos(facing));
+  moves?.update(0);
+  cloth.settle();
   camera.fov = portrait ? 24 : 30;
   camera.position.set(0, portrait ? 1.5 : 1.12, portrait ? 2.4 : 3.95);
   camera.updateProjectionMatrix();
@@ -47,6 +50,22 @@ export function showCharacter({ gltf, scene, sun, camera, controls, params }) {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
-  let last;
-  return { update(camera, seconds) { springs.update(last === undefined ? 0 : seconds - last); last = seconds; if (params.has('spin')) turntable.rotation.y += 0.006; }, bones, springs, root };
+  let last, gone = 0;
+  // the whole stage travels with him, so that he stays in the picture while the cloth feels the speed
+  const stage = [camera.position, controls.target, sun.position, sun.target.position, floor.position];
+  scene.add(sun.target);
+  const go = (seconds) => {
+    if (moves) {
+      moves.update(seconds);
+      const way = moves.state.travel - gone;
+      gone = moves.state.travel;
+      for (const p of [turntable.position, ...stage]) p.addScaledVector(heading, way);
+      turntable.rotation.y = facing + moves.state.turn;
+    }
+    cloth.update(seconds);
+  };
+  // ?at=4.2 shows the movement after that many seconds and stops there
+  const at = params.get('at');
+  for (let t = 0; t < (at ?? 0); t += 1 / 60) go(1 / 60);
+  return { update(camera, seconds) { if (at === null) go(last === undefined ? 0 : Math.min(0.1, seconds - last)); last = seconds; if (params.has('spin')) turntable.rotation.y += 0.006; }, bones, cloth, root };
 }

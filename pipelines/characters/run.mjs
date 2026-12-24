@@ -4,6 +4,8 @@ import path from 'node:path';
 import { drawCalls, gltf, standardErrors, triangles } from '../../shared/gltf.mjs';
 import { preview } from '../../shared/preview.mjs';
 import { BLENDER, ENGINE, open } from '../../shared/steps.mjs';
+import { createCloth } from '../../runtime/cloth.js';
+import { movement } from './movement.mjs';
 import { pack } from './pack.mjs';
 import { paint } from './paint.mjs';
 
@@ -25,6 +27,14 @@ export async function check(job, file) {
   if (metrics.triangles > b.triangles) problems.push(`${metrics.triangles} triangles, budget ${b.triangles}`);
   if (metrics.megabytes > b.megabytes) problems.push(`${metrics.megabytes} MB, budget ${b.megabytes}`);
   if (metrics.bones > b.bones) problems.push(`${metrics.bones} bones, budget ${b.bones}`);
+  // he runs, stops and spins, on a slow and on a fast screen
+  for (const rate of [30, 144]) {
+    const cloth = await movement(file, (r) => { const c = createCloth(r); c.settle(); return c; }, rate);
+    metrics[`cloth${rate}`] = cloth;
+    if (cloth.apart > 30) problems.push(`cloth: strips come ${cloth.apart} % apart at ${rate} pictures a second`);
+    if (cloth.inLegsCm > 4.5) problems.push(`cloth: ${cloth.inLegsCm} cm inside the legs at ${rate} pictures a second`);
+    if (cloth.shakeMm > 1) problems.push(`cloth: trembles ${cloth.shakeMm} mm at rest at ${rate} pictures a second`);
+  }
   return { metrics, problems };
 }
 
@@ -36,7 +46,7 @@ export async function run(project, id) {
   await step('paint', [here('paint.mjs'), here('regions.json')], [job.colours, job.crest], [picture], () => paint(job, picture));
   await step('pack', [model, picture, here('pack.mjs')], 0, [done], () => pack({ model, picture, out: done }));
   const result = await check(job, done);
-  await step('preview', [done, ...['viewer/main.js', 'viewer/character.js', 'runtime/anime.js', 'runtime/springs.js', 'shared/preview.mjs'].map((f) => path.join(ENGINE, f))], 0, [`${out}.webp`],
-    () => preview(root, `${out}.webp`, ['view=body&turn=0', 'view=body&turn=90', 'view=body&turn=180', 'view=portrait', 'view=body&turn=-35&pose=run', 'view=body&turn=35&pose=guard'].map((v) => `asset=${id}&${v}`)));
+  await step('preview', [done, ...['viewer/main.js', 'viewer/character.js', 'runtime/anime.js', 'runtime/cloth.js', 'runtime/moves.js', 'shared/preview.mjs'].map((f) => path.join(ENGINE, f))], 0, [`${out}.webp`],
+    () => preview(root, `${out}.webp`, ['view=body&turn=0', 'view=body&turn=90', 'view=body&turn=180', 'view=portrait', 'view=body&turn=90&move=1&at=3.8', 'view=body&turn=150&move=1&at=3.8', 'view=body&turn=90&move=1&at=6.6', 'view=body&turn=35&pose=guard'].map((v) => `asset=${id}&${v}`)));
   finish({ files: [done], ...result });
 }

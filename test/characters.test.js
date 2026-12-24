@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createSprings } from '../runtime/springs.js';
+import { createCloth } from '../runtime/cloth.js';
 
 test('no two pieces of clothing share a place on the picture', () => {
   const fields = Object.entries(JSON.parse(fs.readFileSync('pipelines/characters/regions.json', 'utf8')));
@@ -13,39 +13,36 @@ test('no two pieces of clothing share a place on the picture', () => {
 });
 
 function cape() {
-  const root = new THREE.Group(), hips = new THREE.Bone(), chain = [];
+  const root = new THREE.Group(), hips = new THREE.Bone();
   hips.name = 'mixamorigHips';
   hips.position.y = 1.5;
   root.add(hips);
-  for (let i = 0; i < 4; i++) {
+  for (let strip = 0; strip < 3; strip++) for (let i = 0, above = hips; i < 4; i++) {
     const b = new THREE.Bone();
-    b.name = `spring_cape0_${i}`;
-    b.position.y = i ? 0.2 : 0;
-    if (!i) b.rotation.x = Math.PI * 0.95;
-    (chain.at(-1) ?? hips).add(b);
-    chain.push(b);
+    b.name = `spring_cape${strip}_${i}`;
+    if (i) b.position.y = 0.2; else { b.position.x = strip * 0.15; b.rotation.x = Math.PI * 0.95; }
+    above.add(b);
+    above = b;
   }
-  return { root, springs: createSprings(root), chain };
+  return { root, cloth: createCloth(root, { breeze: 0 }) };
 }
-const tip = (s) => s.links.at(-1).tip;
+const ends = (c) => [...c.strips.values()].map((s) => s.points.at(-1).x);
 
-test('hanging cloth lags behind, comes to rest and keeps its length', () => {
-  const { root, springs } = cape();
-  springs.settle();
-  const still = tip(springs).clone();
-  root.position.x = 0.5;
-  springs.update(1 / 60);
-  assert.ok(tip(springs).x < 0.45, 'it lags behind');
-  for (let i = 0; i < 400; i++) springs.update(1 / 60);
-  assert.ok(tip(springs).distanceTo(still.clone().setX(still.x + 0.5)) < 0.02, 'it comes to rest');
-  assert.ok(Math.abs(springs.links[1].tip.distanceTo(springs.links[0].tip) - 0.2) < 1e-4);
+for (const rate of [24, 60, 144]) test(`cloth lags behind, comes to rest and stays whole at ${rate} pictures a second`, () => {
+  const { root, cloth } = cape();
+  cloth.settle();
+  const still = ends(cloth).map((p) => p.clone());
+  for (let i = 0; i < rate / 2; i++) { root.position.z += 3 / rate; cloth.update(1 / rate); }
+  assert.ok(ends(cloth).every((p, i) => p.z < still[i].z + root.position.z - 0.03), 'it lags behind');
+  for (let i = 0; i < rate * 8; i++) cloth.update(1 / rate);
+  ends(cloth).forEach((p, i) => assert.ok(p.distanceTo(still[i].clone().add(root.position)) < 0.03, 'it comes to rest'));
+  for (const s of cloth.strips.values()) s.points.slice(1).forEach((p, i) => assert.ok(Math.abs(p.x.distanceTo(s.points[i].x) - 0.2) < 0.01, 'it keeps its length'));
 });
 
 test('a long pause or a jump does not tear the cloth', () => {
-  const { root, springs } = cape();
+  const { root, cloth } = cape();
+  cloth.settle();
   root.position.set(40, 3, -9);
-  springs.update(30);
-  for (let i = 0; i < 300; i++) springs.update(1 / 20);
-  assert.ok(springs.links.every((l) => l.tip.toArray().every(Number.isFinite)));
-  assert.ok(Math.abs(tip(springs).x - 40) < 0.1);
+  cloth.update(30);
+  assert.ok(ends(cloth).every((p) => Math.abs(p.x - 40) < 0.6 && Math.abs(p.z + 9) < 0.8));
 });

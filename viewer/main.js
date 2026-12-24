@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createForest, loadTree } from '../runtime/forest.js';
+import { showCharacter } from './character.js';
 
 const VIEWS = {
   front: [0, 2.4, 12],
@@ -39,8 +40,8 @@ scene.fog = new THREE.FogExp2(0xffb583, 0.012);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
 const viewPos = VIEWS[params.get('view')] ?? VIEWS.threequarter;
 camera.position.set(...viewPos);
-let forest = null;
-if (import.meta.env.DEV) window.viewer = { scene, camera, renderer: null, get forest() { return forest; } };
+let moving = null;
+if (import.meta.env.DEV) window.viewer = { scene, camera, renderer: null, get moving() { return moving; } };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -149,7 +150,7 @@ async function showTrees(loader) {
       const limits = { near: { full: 90, middle: 100, far: 200 }, middle: { full: 1, middle: 2, far: 60 }, far: { full: 1, middle: 2, far: 3 } }[stage];
       const one = createForest(kind, [{ x, z: 0 }], { sky: 0x7f8fc0, ground: 0x6d5236, blend: 1, ...limits });
       scene.add(one.group);
-      (forest ??= []).push(one);
+      (moving ??= []).push(one);
     });
   } else {
     if (view === 'forest') {
@@ -161,8 +162,8 @@ async function showTrees(loader) {
         if (Math.abs(x) > 4.5 && !places.some((p) => Math.hypot(p.x - x, p.z - z) < 5.5)) places.push({ x, z, turn: random() * 6.28, size: 0.8 + random() * 0.45 });
       }
     }
-    forest = [createForest(kind, places, { sky: 0x7f8fc0, ground: 0x6d5236, ...(params.has('plain') && { full: 1e6, middle: 1e6, far: 1e6 }) })];
-    scene.add(forest[0].group);
+    moving = [createForest(kind, places, { sky: 0x7f8fc0, ground: 0x6d5236, ...(params.has('plain') && { full: 1e6, middle: 1e6, far: 1e6 }) })];
+    scene.add(moving[0].group);
   }
   controls.target.y = view === 'under' ? 3.6 : view === 'stages' ? 3.2 : 2.6;
   const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshStandardMaterial({ color: 0x7d8450, roughness: 1, emissive: 0x7d8450, emissiveIntensity: 0.22 }));
@@ -195,6 +196,12 @@ async function init() {
   const report = await (await fetch(`/${asset}/report.json`)).json().catch(() => ({}));
   if (report.kind === 'trees') {
     await showTrees(loader);
+    loaded = true;
+    return;
+  }
+
+  if (report.kind === 'characters') {
+    moving = [showCharacter({ gltf: await loader.loadAsync(`/${asset}/${asset}.glb`), scene, sun, camera, controls, params })];
     loaded = true;
     return;
   }
@@ -249,7 +256,7 @@ function animate() {
   requestAnimationFrame(animate);
   controls.update();
   if (camera.position.y < 0.15) camera.position.y = 0.15;
-  forest?.forEach((f) => f.update(camera, performance.now() / 1000));
+  moving?.forEach((f) => f.update(camera, performance.now() / 1000));
   composer.render();
 
   if (loaded && !reported && ++framesAfterLoad === 2) {

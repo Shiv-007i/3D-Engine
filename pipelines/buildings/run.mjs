@@ -2,12 +2,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { preview } from '../../shared/preview.mjs';
-import { ENGINE, open } from '../../shared/steps.mjs';
+import { BLENDER, ENGINE, open } from '../../shared/steps.mjs';
 import { textures } from '../../shared/textures.mjs';
 import { check } from './check.mjs';
 import { pack } from './pack.mjs';
 
-const BLENDER = process.env.BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe';
 const here = (name) => path.join(ENGINE, 'pipelines/buildings', name), shared = (name) => path.join(ENGINE, 'shared', name);
 
 export async function run(project, id) {

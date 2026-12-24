@@ -1,0 +1,17 @@
+{
+  "asset": "crimson_ronin",
+  "kind": "characters",
+  "status": "ok",
+  "files": [
+    "3d/out/crimson_ronin/crimson_ronin.glb"
+  ],
+  "preview": "3d/out/crimson_ronin/crimson_ronin.webp",
+  "metrics": {
+    "triangles": 32981,
+    "drawCalls": 1,
+    "megabytes": 0.68,
+    "bones": 116,
+    "chains": 19
+  },
+  "problems": []
+}

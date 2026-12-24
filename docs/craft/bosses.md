@@ -155,6 +155,19 @@ Warning shapes on the ground, three to five in the whole game: lane, fan, circle
 - Music in three parts, one for each phase, changing on a bar line; more in [sound](sound.md).
 - **The end belongs to the feeling, not to the reward.** Shadow of the Colossus plays mourning music when you win, and the team first took it for a mistake ([Ueda](https://gamedeveloper.com/design/fumito-ueda-on-weaving-empathy-into-victory-in-i-shadow-of-the-colossus-i-)).
 
+## Staging a duel, as in Ghost of Tsushima
+
+Their director splits every duel in two: the calm before, and the fight ([interview](https://comicbook.com/gaming/news/ghost-of-tsushima-nate-fox-interview-duels)).
+
+1. You see the other one waiting, alone, in a ring that nature has drawn.
+2. A few words. Then nobody speaks. Then both draw, slowly.
+3. **At certain points the blades lock**, face to face, and one says why they are fighting. It was built for the story; that one can breathe is a gift.
+4. No tricks and no tools, only the sword.
+5. **One strong picture for each duel**: red spider lilies, autumn leaves, falling water, floating lanterns, snow. One plant or one weather, never five.
+6. Mist, empty space and a sound of its own before anything happens.
+
+It costs little and does more for a boss than another attack.
+
 ## Famous fights and what to take from each
 
 | Fight | Question | Take this |
@@ -170,9 +183,15 @@ Warning shapes on the ground, three to five in the whole game: lane, fan, circle
 | Signora | cold or hot? | the phase turns the danger round; lamps in the arena cure it |
 | Maguu Kenki | which one is real? | a ghost repeats the blow; second sword appears in phase two |
 | Ganryu, Rasho-gan (Onimusha 2026) | which answer fits? | long circling before the first cut; shoot what it is holding |
+| Mantis Lords (Hollow Knight) | do you *really* know these three moves? | first one, then two together, with the same three moves. A new fight for free ([wiki](https://hollowknight.wiki.fextralife.com/Mantis+Lords)) |
+| Pontiff Sulyvahn (Dark Souls 3) | can you read two? | his ghost makes every move half a beat *before* him: twice the danger, and also a warning |
+| Rellana (Elden Ring) | when is it my turn? | quick blows mean more will come, a slow one means it is over. One rule for the whole fight |
+| Lady Maria (Bloodborne) | the same dance, wider | same moves in all phases, first steel, then blood, then fire behind the blade |
+| Kasha (Nioh 2) | where can I still stand? | its wheels leave fire; the boss redraws the floor |
+| Malenia (Elden Ring) | can you avoid *everything*? | heals herself when she hits, even on a shield. Exciting, and the most hated rule of all |
 | Takezo (Ghost of Yotei) | are you ready for the whole game? | a hidden, optional, nearly impossible one |
 
-Full tables with every blow, sign and answer: [notes/bossfights.md](notes/bossfights.md), [notes/extra.md](notes/extra.md), [notes/latest.md](notes/latest.md).
+Full tables with every blow, sign and answer: [notes/bossfights.md](notes/bossfights.md), [notes/bosses3.md](notes/bosses3.md), [notes/bosses4.md](notes/bosses4.md), [notes/extra.md](notes/extra.md), [notes/latest.md](notes/latest.md).
 Learn what they teach. **Never copy a boss, its moves in order, its music or its look.**
 
 ## Boss sheet, to fill in

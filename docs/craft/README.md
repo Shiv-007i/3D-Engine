@@ -31,9 +31,9 @@ How the best sword games are made, for people and AI agents who build one in a b
 
 ## How far to trust it
 
-- Collected on 25 December 2026 from about 310 saved web pages and the code of seven open games: makers' talks (English, Japanese, Chinese) and interviews, measured data by players, breakdowns, forum threads, repositories.
+- Collected on 25 December 2026 from about 330 saved web pages and the code of seven open games: makers' talks (English, Japanese, Chinese) and interviews, measured data by players, breakdowns, forum threads, repositories.
 - The pages in this folder were written by Claude. The main numbers and the surprising claims were looked up again in the source; **not every line was**. What is our own judgement is marked **(ours)**.
-- [`notes/`](notes/) holds 42 longer summaries written by Gemini workers from the same pages, with a link behind each fact. They were spot-checked only. Before you build on a number from there, open its link.
+- [`notes/`](notes/) holds 44 longer summaries written by Gemini workers from the same pages, with a link behind each fact. They were spot-checked only. Before you build on a number from there, open its link.
 - Where sources contradict each other, both are named.
 - **Not looked at**: videos. The best talks on this subject exist only as video, among them *Honoring the Blade* (Ghost of Tsushima, GDC) and *Boss Up* (GDC, read here in a Chinese write-up). Watching them is the best next step for a person.
 - Nothing here has been proven in this engine unless the page says so.

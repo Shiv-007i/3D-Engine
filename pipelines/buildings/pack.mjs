@@ -8,9 +8,9 @@ import { dedup, meshopt, prune, simplify, weld } from '@gltf-transform/functions
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { gltf } from '../../shared/gltf.mjs';
 
-async function build(io, { baked, textures, light, lightScale, out, far }) {
+async function build(io, { baked, textures, light, lightScale, solids, out, far }) {
   const doc = await io.read(baked), root = doc.getRoot();
-  root.getAsset().extras = { lightScale };
+  root.getAsset().extras = far ? { lightScale } : { lightScale, solid: solids };
   doc.createExtension(EXTTextureWebP).setRequired(true);
   const picture = async (name, file, size) => doc.createTexture(name).setMimeType('image/webp')
     .setImage(await sharp(file).resize(size, size, { withoutEnlargement: true }).webp({ quality: 84 }).toBuffer());

@@ -7,4 +7,6 @@ generated/
 assets/
 3d/.work/
 *.glb
+# the finished examples stay in the repo, so that the demo runs right after a clone
+!3d/out/*/*.glb
 clips/source/

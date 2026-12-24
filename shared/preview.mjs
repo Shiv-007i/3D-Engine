@@ -11,18 +11,18 @@ import { ENGINE } from './steps.mjs';
 const BROWSERS = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
 const W = 960, H = 600;
 
-export async function serve(root, port) {
-  const server = await createServer({ configFile: false, root: path.join(ENGINE, 'viewer'), publicDir: path.join(root, 'out'), cacheDir: path.join(ENGINE, 'node_modules/.vite'), logLevel: 'silent', server: { port, fs: { allow: [ENGINE, root] } } });
+export async function serve(root, port, page = 'viewer') {
+  const server = await createServer({ configFile: false, root: path.join(ENGINE, page), publicDir: path.join(root, 'out'), cacheDir: path.join(ENGINE, 'node_modules/.vite'), logLevel: 'silent', server: { port, fs: { allow: [ENGINE, root] } } });
   await server.listen();
   return server;
 }
 
 // shots: what stands behind the ? of the viewer's address, one for each picture.
 // The page sends its picture itself once the asset is drawn, so a slow computer gives a late picture and never an empty one.
-export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H] } = {}) {
+export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H], page = 'viewer' } = {}) {
   const browser = BROWSERS.find((b) => fs.existsSync(b));
   if (!browser) throw new Error('no Chrome or Edge found for the preview');
-  const server = await serve(root, 5191), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
+  const server = await serve(root, 5191, page), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
   const address = (i) => `http://localhost:${server.config.server.port}/?${shots[i]}&shot=${i}`;
   const pictures = [];
   let chrome, clock;

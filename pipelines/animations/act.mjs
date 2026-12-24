@@ -71,12 +71,14 @@ export function learnFist(w) {
 }
 
 // base: a clip that gives breath and carriage. legs true: hips and feet come from it too
-export function act(w, fit, base, line, t, { legs = false } = {}) {
-  base.pose(base.length ? t % base.length : 0);
+export function act(w, fit, base, line, t, { legs = false, pace = 1 } = {}) {
+  base.pose(base.length ? Math.min(t * pace, legs ? base.length : Infinity) % (base.length + 1e-6) : 0);
   wear(w, fit, base);
   const k = line.at(t), b = w.bones, feet = ['Left', 'Right'];
   w.yaw = k.yaw * D;
   const inHips = { p: b.sheath.position.clone(), q: b.sheath.quaternion.clone() };
+  // on the move the sword goes along with the hips
+  const along = legs ? spot(b.Hips).sub(w.rest.get(b.Hips).at) : new THREE.Vector3();
   if (!legs) {
     const stand = spot(b.Hips), rest = w.rest.get(b.Hips).at;
     b.Hips.position.copy(b.Hips.parent.worldToLocal(new THREE.Vector3(k.hips[0], rest.y + k.hips[1] + (stand.y - rest.y) * 0.4, k.hips[2] + rest.z)));
@@ -101,7 +103,7 @@ export function act(w, fit, base, line, t, { legs = false } = {}) {
   const home = bladeOf(w), from = { guard: home.guard.clone().addScaledVector(home.dir, -(k.out ?? 0)), dir: home.dir, edge: home.edge };
   if (k.guard) {
     const s = THREE.MathUtils.clamp(k.sheath, 0, 1), dir = V(k.blade).normalize(), edge = V(k.edge).normalize();
-    placeSword(w, V(k.guard).lerp(from.guard, s), dir.lerp(from.dir, s), edge.lerp(from.edge, s));
+    placeSword(w, V(k.guard).add(along).lerp(from.guard, s), dir.lerp(from.dir, s), edge.lerp(from.edge, s));
   } else placeSword(w, from.guard, from.dir, from.edge);
   for (const S of feet) clearArms(w, S, 1 - (S === 'Right' ? k.grip : Math.max(k.both, k.mouth ?? 0)));
   grasp(w, 'Right', 0.05, k.grip);

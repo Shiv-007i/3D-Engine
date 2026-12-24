@@ -47,12 +47,12 @@ async function make(w, fit, c) {
   const names = [c.from ?? c.base ?? 'idle-a'].flat(), sources = [];
   for (const n of names) sources.push(await clip(await fetchClip(n)));
   const line = c.keys && script(c.keys), speed = c.rate ?? 1;
-  const length = line ? line.length : sources.reduce((s, x) => s + x.length, 0) / speed, count = Math.max(2, Math.round(length * RATE)), frames = [];
+  const length = line && !c.legs ? line.length : sources.reduce((s, x) => s + x.length, 0) / speed, count = Math.max(2, Math.round(length * RATE)), frames = [];
   const all = [...w.rest.keys()].filter((o) => /^mixamorig/.test(o.name) || o.name === 'sword');
   const m = { slide: 0, floor: 0, blade: 0, seam: 0 }, places = [];
   for (let f = 0; f <= count; f++) {
     let t = (f / count) * length;
-    if (line) act(w, fit, sources[0], line, c.loop ? Math.min(t, length) : t, { legs: c.legs });
+    if (line) act(w, fit, sources[0], line, c.loop ? Math.min(t, length) : t, { legs: c.legs, pace: speed });
     else {
       t *= speed;
       let i = 0; while (i < sources.length - 1 && t > sources[i].length) t -= sources[i++].length;

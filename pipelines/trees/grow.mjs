@@ -163,5 +163,7 @@ function foliage(puffs, { crown, leaves }, random) {
 
 export function grow(job) {
   const random = chance(job.seed), puffs = clouds(job.crown, random), nodes = skeleton(job, puffs, random);
-  return { trunk: wood(nodes, job, 1), trunkSimple: wood(nodes, job, 0.5), leaves: foliage(puffs, job, random) };
+  // what one can bump into: thick wood within reach of a person, as balls [x, y, z, radius]
+  const solid = nodes.filter((n) => n.p[1] > 0 && n.p[1] < 2.4 && n.r > 0.045).map((n) => [...n.p, n.r].map((v) => +v.toFixed(3)));
+  return { trunk: wood(nodes, job, 1), trunkSimple: wood(nodes, job, 0.5), leaves: foliage(puffs, job, random), solid };
 }

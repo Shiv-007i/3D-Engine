@@ -11,7 +11,7 @@
     "near": {
       "triangles": 16710,
       "drawCalls": 11,
-      "megabytes": 1.01,
+      "megabytes": 1.03,
       "height": 5.53
     },
     "far": {

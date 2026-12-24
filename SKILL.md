@@ -17,6 +17,8 @@ node "{ENGINE}/cli.mjs" animation my_moves            make it
 node "{ENGINE}/cli.mjs" view my_tree                  walk round it in the browser
 ```
 
+`node "{ENGINE}/cli.mjs" demo` plays a small world made of the examples; `demo/` in the engine is the pattern for collision, player, camera and light in a real game.
+
 Choose one guide and read only that one:
 
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`

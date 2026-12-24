@@ -14,6 +14,7 @@ const HELP = `3d engine. Run from the project's folder:
   new building|tree|character|animation <id> [from]   start a new one from an example
   list                       examples to start from
   view [id]                  walk round the finished assets in the browser
+  demo                       play the proof: house, trees and ronin together
   install                    let Claude Code use the engine in every project`;
 
 const [command, ...rest] = process.argv.slice(2), project = process.cwd();
@@ -42,6 +43,11 @@ async function main() {
     const { serve } = await import('./shared/preview.mjs');
     const server = await serve(path.join(project, '3d'), 5190);
     return console.log(`http://localhost:${server.config.server.port}/?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`);
+  }
+  if (command === 'demo') {
+    const { serve } = await import('./shared/preview.mjs');
+    const server = await serve(path.join(ENGINE, '3d'), 5200, 'demo');
+    return console.log(`http://localhost:${server.config.server.port}/`);
   }
   if (command === 'install') {
     const dir = path.join(os.homedir(), '.claude/skills/3d-engine');

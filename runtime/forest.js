@@ -12,7 +12,7 @@ const NOISE = 'float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.067
 export async function loadTree(loader, base) {
   const [near, far] = await Promise.all([loader.loadAsync(`${base}.glb`), loader.loadAsync(`${base}.far.glb`)]);
   const part = (name) => near.scene.getObjectByName(name);
-  return { trunk: part('trunk'), simple: part('trunk_simple'), leaves: part('leaves'), far: far.scene.getObjectByName('far') };
+  return { trunk: part('trunk'), simple: part('trunk_simple'), leaves: part('leaves'), far: far.scene.getObjectByName('far'), solid: near.asset.extras?.solid ?? [] };
 }
 
 // places: [{ x, y, z, turn, size }]

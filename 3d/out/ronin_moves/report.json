@@ -8,8 +8,8 @@
   ],
   "preview": "3d/out/ronin_moves/ronin_moves.webp",
   "metrics": {
-    "clips": 18,
-    "megabytes": 0.51,
+    "clips": 20,
+    "megabytes": 0.54,
     "idle": {
       "seconds": 3.083,
       "loop": true,
@@ -64,6 +64,16 @@
       "seconds": 3,
       "loop": true,
       "speed": 0
+    },
+    "armed_walk": {
+      "seconds": 1.292,
+      "loop": true,
+      "speed": 1.05
+    },
+    "armed_run": {
+      "seconds": 1.167,
+      "loop": true,
+      "speed": 4.84
     },
     "draw": {
       "seconds": 1.4,

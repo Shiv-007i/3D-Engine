@@ -44,6 +44,8 @@ A foot more than 4 cm in the ground, feet sliding more than 0.6 m/s, the blade m
 
 ## In the game
 
+`demo/player.js` is a complete example: which clip when, combos, rolling, jumping, blending in step.
+
 ```js
 const moves = await loader.loadAsync('/ronin_moves.glb');           // bones and clips, no mesh
 const mixer = new THREE.AnimationMixer(character.scene);

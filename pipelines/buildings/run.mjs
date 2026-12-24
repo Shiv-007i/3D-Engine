@@ -6,6 +6,7 @@ import { BLENDER, ENGINE, open } from '../../shared/steps.mjs';
 import { textures } from '../../shared/textures.mjs';
 import { check } from './check.mjs';
 import { pack } from './pack.mjs';
+import { solid } from './solid.mjs';
 
 const here = (name) => path.join(ENGINE, 'pipelines/buildings', name), shared = (name) => path.join(ENGINE, 'shared', name);
 
@@ -22,8 +23,8 @@ export async function run(project, id) {
   });
   const { lightScale } = JSON.parse(fs.readFileSync(file('bake.json'), 'utf8'));
   const files = [`${out}.glb`, `${out}.far.glb`];
-  await step('pack', [baked, `${light}.png`, here('pack.mjs'), ...fs.readdirSync(paint).map((f) => path.join(paint, f))], 0, files,
-    () => pack({ baked, textures: paint, light: `${light}.png`, lightScale, out }));
+  await step('pack', [raw, here('solid.mjs'), baked, `${light}.png`, here('pack.mjs'), ...fs.readdirSync(paint).map((f) => path.join(paint, f))], 0, files,
+    async () => pack({ baked, textures: paint, light: `${light}.png`, lightScale, solids: await solid(raw), out }));
   const result = await check(job, out);
   await step('preview', [files[0], path.join(ENGINE, 'viewer/main.js'), shared('preview.mjs')], 0, [`${out}.webp`],
     () => preview(root, `${out}.webp`, ['threequarter', 'front', 'roof', 'game'].map((v) => `asset=${id}&view=${v}`)));

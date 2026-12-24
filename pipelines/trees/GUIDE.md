@@ -47,6 +47,8 @@ forest.update(camera, seconds);                                         // every
 One forest for each kind of tree. It brings its own soft light (`sky`, `ground`), so no ambient light is needed.
 `full`, `middle`, `far` and `blend` are the distances in metres; make them smaller for weak machines.
 
+`kind.solid` holds the trunk as balls `[x, y, z, radius]`, thick wood below 2.4 m only.
+
 ## Limits today
 
 - Leaves do not receive shadows from houses. Far trees throw none.

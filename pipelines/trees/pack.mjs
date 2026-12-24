@@ -18,6 +18,7 @@ export async function pack({ tree, bark, barkRelief, leaf, far, out }) {
   const io = await gltf(), near = start(), { doc, scene, accessor } = near;
   const wood = doc.createMaterial('bark').setMetallicFactor(0).setRoughnessFactor(0.95).setBaseColorTexture(near.picture('bark', bark)).setNormalTexture(near.picture('bark relief', barkRelief));
   const green = doc.createMaterial('leaves').setMetallicFactor(0).setRoughnessFactor(0.9).setBaseColorTexture(near.picture('leaves', leaf)).setAlphaMode('MASK').setAlphaCutoff(0.45).setDoubleSided(true);
+  doc.getRoot().getAsset().extras = { solid: tree.solid };
   for (const [name, m, material] of [['trunk', tree.trunk, wood], ['trunk_simple', tree.trunkSimple, wood], ['leaves', tree.leaves, green]]) {
     const part = doc.createPrimitive().setMaterial(material)
       .setIndices(accessor('SCALAR', m.position.length / 3 > 65535 ? new Uint32Array(m.index) : new Uint16Array(m.index)))

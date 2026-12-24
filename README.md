@@ -1,5 +1,7 @@
 # 3D engine
 
+![The playable proof](docs/proof/demo.webp)
+
 Makes 3D assets for browser games from short text files, so that an AI coding agent spends its tokens on
 decisions and not on meshes. One command, one line of results, one picture to look at.
 
@@ -14,6 +16,16 @@ decisions and not on meshes. One command, one line of results, one picture to lo
 ![A samurai from the character pipeline](3d/out/crimson_ronin/crimson_ronin.webp)
 ![Clips from the animation pipeline](3d/out/ronin_moves/ronin_moves.webp)
 ![A cherry tree from the tree pipeline](3d/out/sakura_pink/sakura_pink.webp)
+
+## See that it works
+
+```
+npm ci --ignore-scripts
+node cli.mjs demo      # http://localhost:5200: play it with the keyboard
+node --test            # robots walk, jump, roll and fight through the same world
+```
+
+Everything in the demo was made by the four pipelines. What was checked, and what was not: [docs/proof](docs/proof/README.md).
 
 ## Set up
 
@@ -38,7 +50,7 @@ node <engine>/cli.mjs view my_tree
 ```
 
 The project keeps its own `3d/` folder: jobs in `3d/buildings`, `3d/trees`, `3d/characters` and `3d/animations`, finished files in `3d/out`.
-Finished `.glb` files are not in this repo; run the examples to make them.
+The finished examples are in this repo, about 6 MB, so the demo runs without Blender.
 
 ## What is where
 
@@ -49,6 +61,7 @@ shared/               steps, textures, preview, glTF
 runtime/              for the game: forests, anime shading, cloth, test movements
 viewer/               the page that shows finished assets
 3d/                   the examples
+demo/                 the playable proof: physics, player, camera
 docs/licences.md      where everything comes from
 ```
 

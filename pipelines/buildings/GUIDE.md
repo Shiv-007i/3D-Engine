@@ -36,6 +36,10 @@ material.lightMapIntensity = gltf.asset.extras.lightScale;
 Give baked things one sun with shadows and no ambient or hemisphere light. The sun's direction and colour
 must be those of the job, or shadows and baked light disagree.
 
+`gltf.asset.extras.solid` holds what one can bump into: `boxes` for people, `roof` (roof and cloth) for cameras only, each
+`[x0, y0, z0, x1, y1, z1]` in metres. `demo/physics.js` shows how to walk among them. People need 1.9 m under every beam they
+should pass, hat included: `house_01` was built a little low and stands at 1.25 times its size in the demo.
+
 ## Limits today
 
 - Each building carries its own textures. A village needs one shared set.

@@ -10,7 +10,9 @@ const jobs = fs.readdirSync('3d/trees').map((f) => [f, JSON.parse(fs.readFileSyn
 for (const [name, job] of jobs) test(`${name} grows whole and the same every time`, () => {
   const tree = grow(job);
   assert.deepEqual(tree, grow(job));
-  for (const m of Object.values(tree)) {
+  const { solid, ...meshes } = tree;
+  assert.ok(solid.length > 5 && solid.every(([, y, , r]) => y > 0 && r > 0.04));
+  for (const m of Object.values(meshes)) {
     const points = m.position.length / 3;
     assert.ok([...m.position, ...m.normal, ...m.uv, ...m.colour].every(Number.isFinite));
     assert.ok(m.index.every((i) => i < points) && m.normal.length === m.position.length && m.uv.length === points * 2);

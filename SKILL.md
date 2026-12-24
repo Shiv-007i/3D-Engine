@@ -26,6 +26,7 @@ Choose one guide and read only that one:
 - person: `{ENGINE}/pipelines/characters/GUIDE.md`
 - movement of a person: `{ENGINE}/docs/animation.md`, then `{ENGINE}/pipelines/animations/GUIDE.md`
 - movement of anything else (car, jet, animal, door, camera): `{ENGINE}/docs/animation.md`. There is no pipeline for these; it says which way to make them
+- grass, open faces, simulated garments, or any outside tool, and lessons for big worlds: `{ENGINE}/docs/outside-tools.md` (what was tried, what to skip, licence traps)
 
 ## Rules that keep it cheap
 

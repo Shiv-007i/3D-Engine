@@ -19,6 +19,8 @@ decisions and not on meshes. One command, one line of results, one picture to lo
 
 Making something move, a person, a car or a jet? Start with [How to make things move](docs/animation.md).
 
+Thinking of adding another tool, or building a big world? Read [Outside tools: what to use, what to skip](docs/outside-tools.md) first.
+
 ## See that it works
 
 ```

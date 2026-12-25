@@ -9,7 +9,8 @@ The engine gives you what is hard and always the same: water, cups, broken piece
 1. Read only the comment at the head of a file. It is the whole manual of that file.
 2. Use it plainly first, with its own settings. Look at the picture. Only then change one thing at a time.
 3. Do not lay your own copy over ours (a second moon, a second wake, a second fog). Two halves fight each other. If ours is too weak, change its settings.
-4. Steer through the functions, not through `uniforms`. One number moves everything together: `ocean.mood('night', part)` changes sky, water, foam, haze and light at once, so they always fit.
+4. The first version is a sketch. Look, name what a visitor would dislike, repair the weakest, again: [craft/rounds.md](craft/rounds.md).
+5. Steer through the functions, not through `uniforms`. One number moves everything together: `ocean.mood('night', part)` changes sky, water, foam, haze and light at once, so they always fit.
 
 ## What it can do, and what it cannot
 

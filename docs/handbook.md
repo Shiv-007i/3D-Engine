@@ -12,6 +12,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **things to throw and break**, on a page or in a small game | [Physics on a page](web/page.md#physics-on-a-page) | `node cli.mjs site play` |
 | **pixel textures painted on 3D things** | [Painted pixels on 3D](look/surfaces.md#painted-pixels-on-3d) | `runtime/paint.js` |
 | **how to think with this engine** (first of all) | [hints.md](hints.md) | - |
+| **it runs, but it is not good yet** | [Better round by round](craft/rounds.md) | `node cli.mjs judge <address>` |
 | **no freezes** | the head of [`warm.js`](../runtime/warm.js) | `runtime/warm.js` |
 | **see all moments on one sheet** | - | `node cli.mjs judge <address>` |
 | **hulls, rocks, islands, railings, ropes; smoke and spray** | the heads of [`parts.js`](../runtime/parts.js) and [`drift.js`](../runtime/drift.js) | `runtime/parts.js` |

@@ -2,10 +2,10 @@
 name: 3d-engine
 description: >-
   Make 3D websites, browser games and game-ready 3D assets from short text files with one command, in any project folder.
-  Websites whose 3D picture moves with scrolling; buildings, trees, forests, grass, anime characters with moving cloth, sword fighting, animation, wind;
+  Websites whose 3D picture moves with scrolling; loading pages, motion graphics, product films and trailers from code; the sea, ships, shoals of fish, flocks; buildings, trees, forests, grass, anime characters with moving cloth, sword fighting, animation, wind;
   the same 3D as pixel art, as a painting, as an ink drawing, or as sprite sheets for 2D games.
   Has a handbook on taste, light, shadow, colour, UV, cloth, pixel art, speed, prices, sword fights, bosses and movement of anything, and one list of outside repos: what to install, what not, how heavy.
-  Use when a project needs a 3D or premium scroll website, a 3D or 2D-looking browser game, sprites, or a 3D building, prop, tree, character, animation, fight or boss, or when 3D looks flat, cheap or slow.
+  Use when a project needs a 3D or premium scroll website, a 3D or 2D-looking browser game, a loading page, a launch film or trailer, sprites, or a 3D building, prop, tree, character, animation, fight or boss, or when 3D looks flat, cheap or slow.
 ---
 
 # 3D engine
@@ -26,6 +26,11 @@ node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes 
 node "{ENGINE}/cli.mjs" new site my_shop              a whole 3D website for one thing, in its own folder; put any .glb in its place
 node "{ENGINE}/cli.mjs" new site my_hero wanderer     the same for a figure in moving clothes
 node "{ENGINE}/cli.mjs" new site my_machine watch      the same for a machine of many parts that opens and closes; runtime/cut.js cuts gears, plates, rings, screws
+node "{ENGINE}/cli.mjs" new game my_game              a whole small game: loading page, title, pause, end, keys, mouse, touch
+node "{ENGINE}/cli.mjs" model my_lamp.js             a 3D model written in code, seen from every side, with its faults
+node "{ENGINE}/cli.mjs" judge <address>              all moments of a site or game on one sheet, errors, cost of a picture, freezes: your eyes
+node "{ENGINE}/cli.mjs" monkey <address>             an impatient child plays it: keys, pause, window sizes, swipes
+node "{ENGINE}/cli.mjs" film <address> out.mp4       a real video of any page, game or film scene; blur=8 for the final one
 node "{ENGINE}/cli.mjs" poster my_shop                its still first picture, again after every change of the first scene
 node "{ENGINE}/cli.mjs" visit <address>               tests a website: weight, speed, phone, no motion, no 3D
 node "{ENGINE}/cli.mjs" photo <address> [phone]       a picture of any page, and its errors
@@ -37,6 +42,8 @@ node "{ENGINE}/cli.mjs" view my_tree                  walk round it in the brows
 
 Before changing a pipeline read `{ENGINE}/docs/story.md`: what was tried and why it was changed.
 
+**Making a website, a game or a film? Read `{ENGINE}/docs/hints.md` first:** two minutes on how to think with this engine, and what it can and cannot do. Then work in rounds, `{ENGINE}/docs/craft/rounds.md`: look, name the weakest thing, repair, again.
+
 Choose one guide and read only that one:
 
 - **not sure which page:** `{ENGINE}/docs/handbook.md`, one line for each question
@@ -45,6 +52,10 @@ Choose one guide and read only that one:
 - **flat, washed out, plastic, flickering; light, shadow, colour:** `{ENGINE}/docs/look/light.md`
 - **things that fall, are thrown, break or hang together:** the head of `{ENGINE}/runtime/play.js` for websites and small games, of `physics.js` for large ones; `new site my_stall play` shows both with painted pixel textures
 - **sea, ships, lighthouse, sky:** the head of `{ENGINE}/runtime/ocean.js`. Do not write water yourself
+- **a 3D model written in code** (lamp, machine, boat, prop): `{ENGINE}/docs/look/models.md`, and look with `model <file.js>`
+- **hulls, rocks, islands, rails, ropes; joining parts; smoke, spray; fish, birds:** the heads of `{ENGINE}/runtime/parts.js`, `merge.js`, `drift.js`, `life.js`
+- **a loading page, animated type, transitions, a film or trailer:** `{ENGINE}/docs/look/motion.md`; the heads of `{ENGINE}/runtime/curtain.js` and `timeline.js`
+- **the shell of a small game:** the head of `{ENGINE}/runtime/game.js`; `{ENGINE}/sites/shoal/main.js` shows it in use
 - **Japanese cups, kintsugi, glazes:** the head of `{ENGINE}/runtime/cup.js`
 - **hundreds or thousands of falling things:** the head of `{ENGINE}/runtime/solid.js` (Box3D)
 - **pixel textures painted on 3D things:** the head of `{ENGINE}/runtime/paint.js`, and `{ENGINE}/docs/look/surfaces.md`

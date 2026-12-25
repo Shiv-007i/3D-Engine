@@ -9,6 +9,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **a website with 3D** that a client pays for | [The idea and the taste](web/idea.md), then [the page](web/page.md) | `node cli.mjs new site my_shop` |
 | **a product configurator** (what clients ask for most) | the head of [`configure.js`](../runtime/configure.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
 | **anything cut from paper: theatre, board games, posters with depth** | the head of [`paper.js`](../runtime/paper.js) | draw on a canvas, it is cut out, gets a white edge, thickness and shadows |
+| **a pop-up book: pages turn, cards stand up and fold away** | the head of [`popup.js`](../runtime/popup.js) | the cards are cuts of `paper.js` |
 | **bottles, glasses, liquids** | the head of [`glass.js`](../runtime/glass.js) | with `createStudio`, mood `jewel`, `sharp: 512` |
 | **the deep sea that glows: jellyfish, coral** | the head of [`reef.js`](../runtime/reef.js) | dark water only |
 | **the page itself: index.html and style.css from a short text** | the head of [`shared/page.mjs`](../shared/page.mjs) | `node cli.mjs page my_site` |

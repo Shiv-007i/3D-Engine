@@ -178,7 +178,7 @@ Threads, woven patterns, stitched seams, laced armour and lacquer are drawn by t
 
 ![Six samurai find their way round a shrine and knock barrels over](docs/proof/crowd.webp)
 
-**Eyes for agents.** An agent cannot see what it writes. Three commands show it: `model lamp.js` (a model from every side, with its faults), `judge <address>` (all moments of a site or game on one sheet, with the true cost of a picture and every freeze), `monkey <address>` (an impatient child plays it: all keys, pause, window sizes, swipes).
+**Eyes for agents.** An agent cannot see what it writes. Three commands show it: `model lamp.js` (a model from every side, with its faults), `judge <address>` (all moments of a site or game on one sheet, with the true cost of a picture, every freeze, and every text that cannot be read against the 3D picture behind it), `monkey <address>` (an impatient child plays it: all keys, pause, window sizes, swipes).
 
 ![A lantern written in code, seen from every side](docs/proof/model.webp)
 

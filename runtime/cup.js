@@ -33,8 +33,8 @@ function facing(p, inside) {
 // Every piece is the part of the plate that lies nearest to its own point. The blow came from one side: small pieces there
 const BLOW = [cos(0.5) * 0.72, sin(0.5) * 0.72];
 function plate(seed, count) {
-  const next = dice(seed), points = [];
-  while (points.length < count) { const near = points.length < 5, a = near ? 0.5 + (next() - 0.5) * 1.5 : next() * PI * 2, r = near ? 0.45 + next() * 0.5 : Math.sqrt(next()) * 0.86, p = [cos(a) * r, sin(a) * r]; if (points.every((q) => hypot(p[0] - q[0], p[1] - q[1]) > (near ? 0.24 : 0.42))) points.push(p); }
+  const next = dice(seed), points = []; let room = 1, misses = 0;      // when no place is left the pieces may lie closer, or many pieces would search for ever
+  while (points.length < count) { const near = points.length < 5, a = near ? 0.5 + (next() - 0.5) * 1.5 : next() * PI * 2, r = near ? 0.45 + next() * 0.5 : Math.sqrt(next()) * 0.86, p = [cos(a) * r, sin(a) * r]; if (points.every((q) => hypot(p[0] - q[0], p[1] - q[1]) > (near ? 0.24 : 0.42) * room)) { points.push(p); misses = 0; } else if (++misses > 80) { room *= 0.94; misses = 0; } }
   return points.map((p) => {
     let shape = Array.from({ length: 120 }, (_, i) => ({ at: [cos(i / 60 * PI), sin(i / 60 * PI)], rim: true }));      // rim: the side from this corner to the next is the edge of the bowl
     for (const q of points) if (q !== p) {

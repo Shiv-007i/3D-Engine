@@ -34,3 +34,32 @@ For agents that make websites, games and films. Learn the reasons, then invent y
 ## A proper website
 - The next section always shows a little of itself, so people go on. Links and buttons have hover, focus and pressed states. The form tells what is missing and thanks by name of the thing, not of the person.
 - Title, description, a drawn favicon (data address, SVG), theme colour, language, a footer that closes the story.
+
+## A film that people want to see again
+
+What a launch film or trailer of 15 to 40 seconds needs, and how to make it with `createFilm` and `node cli.mjs film`.
+
+**The course, for 20 seconds** (ours, from the film in [`films/kintsugi`](../../films/kintsugi/main.js))
+
+| Seconds | What | Shot |
+|---|---|---|
+| 0 to 2 | a question: very near, part of the thing, movement from the first picture on | near, lens 22 to 28 |
+| 2 to 4 | the answer: the whole thing, calm, first words | wide |
+| 4 to 8 | the trouble or the wonder: something breaks, opens, flies | wide lens, near, quick |
+| 8 to 14 | how it works: two or three steps, one word each | near, light passes by |
+| 14 to 17 | the climax: the nearest shot, the brightest moment | very near, moving |
+| 17 to 20 | rest: drawn back, one sentence, the name; hold the last picture for 1.5 s | wide |
+
+- **Shots of 1.5 to 3 seconds;** never two of the same size after each other. Advertising in 2022 cut about every 1.4 seconds on average, slower for calm things ([overview of ad formats](https://evolveamz.com/?p=13273), a trade blog, not measured by us). Cut while something moves.
+- **Words:** two to six a shot. They must stand as long as it takes to read them aloud at an easy pace, plus one second when something moves behind them ([Biteable](https://biteable.com/blog/video-scene-length/)). They get their own empty ground: move the thing aside with `camera.setViewOffset`.
+- **Motion blur is what makes it a film.** Perfectly sharp, even movement is the first sign of a film made by code ([how people recognise it](https://reavideo.ai/en/guides/remotion-code-rendered-video/)). Use `blur=8` for the final version, without it while you work.
+- Other signs that give it away: everything fades up by 20 pixels; a headline in the middle of a purple gradient; zooms without a reason; all moves of equal length; no silence. Do none of it.
+- **One light story:** begin dark or plain, one brightest moment, end warm. Change the background with the shot, not in the middle of it.
+- Always the same picture for the same second: no `Math.random()` inside `update`, use a seed.
+
+**How to work**
+
+1. Write the table above for your thing. Six to eight shots, one idea each.
+2. `node cli.mjs film http://localhost:5173/ draft.mp4 fps=12 size=1280x720` takes about ten seconds for a film of sixteen. Look at the sheet of twelve moments: would you know what happens without words? Is any shot like the one before? Do words stand on the thing?
+3. Repair, again, at least three times. Look at the first and last picture alone: the first is the preview on every page, the last is what stays.
+4. Final: `fps=60 size=1920x1080 blur=8` (some minutes). Sound with `music=file.mp3`, only music you may use.

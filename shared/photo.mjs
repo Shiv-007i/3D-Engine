@@ -27,7 +27,7 @@ export async function openEye() {
       if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !/favicon\.ico/.test(m.params.entry.url)) errors.push(`${m.params.entry.text} ${m.params.entry.url ?? ''}`.slice(0, 300));
       if (m.method === 'Network.loadingFinished') bytes += m.params.encodedDataLength;
     };
-    const say = (method, params = {}) => new Promise((r, j) => { waiting.set(++n, [r, j]); ws.send(JSON.stringify({ id: n, method, params })); }), run = async (expression) => { const r = await say('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+    const say = (method, params = {}) => new Promise((r, j) => { waiting.set(++n, [r, j]); ws.send(JSON.stringify({ id: n, method, params })); }), run = async (expression, most = 150) => { let late; const r = await Promise.race([say('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }), new Promise((_, j) => { late = setTimeout(() => j(new Error(`the page does not answer for ${most} s: an endless loop?`)), most * 1000); })]).finally(() => clearTimeout(late)); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
     const close = async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`).catch(() => {}); };
     try {
       await Promise.all(['Page', 'Runtime', 'Log', 'Network'].map((d) => say(`${d}.enable`)));
@@ -37,7 +37,7 @@ export async function openEye() {
       // slow: { megabits, delay, cpu }, a phone on the move instead of this computer
       if (slow) { await say('Network.setCacheDisabled', { cacheDisabled: true }); await say('Network.emulateNetworkConditions', { offline: false, latency: slow.delay, downloadThroughput: slow.megabits * 125000, uploadThroughput: slow.megabits * 60000 }); await say('Emulation.setCPUThrottlingRate', { rate: slow.cpu }); }
       const begin = Date.now(); await say('Page.navigate', { url }); let ok = false;
-      while (!ok && Date.now() - begin < patience * 1000) { await wait(120); ok = await run(`!!(${ready})`).catch(() => false); }
+      while (!ok && Date.now() - begin < patience * 1000) { await wait(120); ok = await run(`!!(${ready})`, 12).catch((e) => { if (/endless loop/.test(e.message)) throw e; return false; }); }
       const seconds = (Date.now() - begin) / 1000; if (!ok) errors.unshift(`not ready after ${patience} s`);
       return { say, run, errors, close, seconds, size: () => +(bytes / 1e6).toFixed(2) };
     } catch (e) { await close(); throw e; }

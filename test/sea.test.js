@@ -6,6 +6,7 @@ import { createOcean } from '../runtime/ocean.js';
 import { createSolid } from '../runtime/solid.js';
 
 const eye = new THREE.PerspectiveCamera(), bytes = fs.readFileSync('runtime/vendor/box3d/box3d.wasm');
+import { createCup } from '../runtime/cup.js';
 test('ocean: the height is that of the drop really above the place, and the sea is level on the whole', () => {
   const o = createOcean({ wind: 12 }); o.update(eye, 7.3); let sum = 0, worst = 0, n = 0;
   for (let x = -120; x < 120; x += 7) for (let z = -120; z < 120; z += 7) { const h = o.height(x, z); sum += h; n++; const a = (x + 0.05), slope = Math.abs(o.height(a, z) - h) / 0.05; worst = Math.max(worst, slope); }
@@ -22,4 +23,8 @@ test('ocean: a ship steered straight at a rock slides round it and is never held
 test('solid: falls as it should, reports the blow, holds a tower, and worlds do not mix', async () => {
   const a = await createSolid({ bytes }), b = await createSolid({ bytes, gravity: 1.62 }), floor = { size: [50, 2, 50], at: [0, -1, 0], still: true }; let hard = 0; for (const w of [a, b]) w.add(floor); const x = a.add({ at: [0, 5.5, 0] }), y = b.add({ at: [0, 5.5, 0] }); for (let i = 0; i < 66; i++) { for (const h of a.step()) hard = Math.max(hard, h.speed); b.step(); } assert.ok(Math.abs(hard - 9.9) < 0.4, `${hard} m/s`); assert.ok(a.where(x)[1] < 0.6 && b.where(y)[1] > 4); a.take(x);
   const tower = Array.from({ length: 12 }, (_, i) => a.add({ size: [0.5, 0.5, 0.5], at: [4, 0.25 + i * 0.5, 0] })); for (let i = 0; i < 300; i++) a.step(); assert.ok(Math.abs(a.where(tower[11])[1] - 5.75) < 0.1); const pile = Array.from({ length: 300 }, (_, i) => a.add({ size: [0.4, 0.4, 0.4], at: [-6 + (i % 5) * 0.5, 0.3 + Math.floor(i / 25) * 0.5, (Math.floor(i / 5) % 5) * 0.5] })); for (let i = 0; i < 200; i++) a.step(); assert.ok(pile.every((i) => a.where(i)[1] > 0.1), 'nothing sinks'); await assert.rejects(async () => a.add({ shape: 'cone' }), /shape is box/);
+});
+
+test('cup: every seed and every number of pieces comes to an end, with that many whole pieces', { timeout: 60000 }, async () => {
+  for (const pieces of [3, 8, 15, 28]) for (const seed of [1, 19, 77]) { const cup = await createCup({ seed, pieces }); assert.equal(cup.pieces.length, pieces); for (const p of cup.pieces) assert.ok((p.mesh ?? p).geometry.attributes.position.array.every(Number.isFinite), `${seed} ${pieces}`); }
 });

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { NodeIO } from '@gltf-transform/core';
+import { Logger, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import validator from 'gltf-validator';
@@ -7,6 +7,7 @@ import validator from 'gltf-validator';
 export async function gltf() {
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier.ready]);
   return new NodeIO()
+    .setLogger(new Logger(Logger.Verbosity.ERROR)) // its chatter would hide our one line; faults are looked for by ourselves
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 }

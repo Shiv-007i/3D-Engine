@@ -5,12 +5,12 @@ What the building blocks look like. Everything here is made by the engine; the n
 | | |
 |---|---|
 | ![Twelve building blocks](images/parts-wall.webp) | **Many parts:** [layers](../runtime/layers.js), [popup](../runtime/popup.js), [reef](../runtime/reef.js), [glass](../runtime/glass.js), [town](../runtime/town.js), [letters](../runtime/letters.js), [cut](../runtime/cut.js), [play](../runtime/play.js), [flowers](../runtime/flowers.js), [rooms](../runtime/rooms.js), [cup](../runtime/cup.js), [paper](../runtime/paper.js) |
-| ![Dusk, night and storm](images/sea.webp) | **Sea** with sky, foam, floating ships and a lighthouse, in four moods: [ocean](../runtime/ocean.js) |
+| ![A trawler and a lighthouse at dusk, noon, night and in a storm](images/sea.webp) | **Sea** with sky, foam, floating ships and a lighthouse, in four moods: [ocean](../runtime/ocean.js). The ship is made of [parts](../runtime/parts.js) |
 | ![A trawler, a dinghy and a freighter](images/parts.webp) | **Hulls, rocks, islands, rails, ropes** from a few numbers: [parts](../runtime/parts.js) |
 | ![Whole, cracked, broken, lacquer, gold](images/cups.webp) | **Bowls** that break and are mended with gold: [cup](../runtime/cup.js) |
 | ![A bowl on a page, laptop and phone](images/bowl.webp) | The template `product` |
 | ![A watch that comes apart](images/watch.webp) | The template `machine`: 193 parts, all cut by code |
-| ![A stall where everything breaks](images/play.webp) | The template `playground` (an earlier look) |
+| ![A stall where everything breaks](images/play.webp) | The template `playground` |
 | ![A page with a figure](images/site.webp) | The template `character` |
 | ![Six samurai find their way](images/crowd.webp) | **Finding the way** and knocking things over: [paths](../runtime/paths.js), [physics](../runtime/physics.js) |
 | ![Open faces](images/faces.webp) | **Anime faces** that blink and talk: [face](../runtime/face.js) |

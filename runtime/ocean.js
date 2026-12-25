@@ -3,7 +3,9 @@
 //   ocean.update(camera, seconds);                                                                       every frame
 //   const boat = ocean.float(ship, { long: 24, wide: 7, deep: 1.2 });  boat.update(seconds, { gas: 1, helm: 0.2 });      it rides the waves, leaves foam behind, and can be steered
 //   const lamp = ocean.lighthouse({ at: [80, 32, -140], every: 9 });                                     its light sweeps over water and haze
+//   ocean.shore(x, z, radius)   rocks: a ship that touches them is pushed aside and slides along; boat.state.touch tells
 //   ocean.height(x, z)   where the surface is now, at that very place
+// Sun, moon and stars are in the sky already (at uniforms.uSunWay): do not add a second disc. Foam, bow wave and wake come from float(): do not add meshes for them.
 // Moods: noon, dusk, night, storm; ocean.mood('night', 0.5) walks there halfway. Add ocean.lights to the scene for everything else.
 // Waves after Gerstner: every drop goes in a circle, so crests are sharp and troughs flat. After GPU Gems 1, ch. 1, and measured seas; code is our own.
 import * as THREE from 'three';
@@ -59,8 +61,11 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         vec2 fp=vFlat*.55;float net=1.-abs(n2(fp+w*.12)*2.-1.),fine=n2(vFlat*2.6-w*.3),lace=smoothstep(.35,.95,net*.62+fine*.5);float white=smoothstep(.82-.012*uWind,.3,J+fine*.12)*lace*1.3+smoothstep(.42,.0,J)*.7+smoothstep(.62,1.,crest+fine*.16-.05)*lace*smoothstep(8.,14.,uWind)*.95*mid;
         float streak=smoothstep(.72,.95,n2(vec2(dot(vFlat,uDrift)*.05,dot(vFlat,vec2(-uDrift.y,uDrift.x))*.42)))*smoothstep(7.,15.,uWind)*.22*lace;white+=streak*mid;
         if(uHullOn>.5){vec2 d=vFlat-uHull.xy,q=vec2(dot(d,uHullWay),dot(d,vec2(-uHullWay.y,uHullWay.x)));float e=length(q/vec2(uHull.z*.56,uHull.w*.62));white+=(1.-smoothstep(.86,1.34,e+fine*.24-.12))*.9*lace*min(1.,.35+uHullOn-1.);
+          // the bow wave: two arms that open behind the bow, thick at the hull, torn and thin further out
+          float back=uHull.z*.5-q.x;if(back>0.){float go=uHullOn-1.,arm=uHull.w*.5*smoothstep(0.,uHull.z*.3,back)+back*.17,thick=.35+back*.045,off=(abs(q.y)-arm)/thick;white+=exp(-off*off)*exp(-back/(uHull.z*1.1))*go*(.3+1.1*lace)*smoothstep(0.,1.5,back);}
           for(int i=0;i<${TRAIL}-1;i++){vec4 a=uTrail[i],b=uTrail[i+1];if(a.w<=0.||b.w<=0.)continue;vec2 k=b.xy-a.xy,o=vFlat-a.xy;float t=clamp(dot(o,k)/max(dot(k,k),1e-4),0.,1.),dd=length(o-k*t),wd=mix(a.z,b.z,t),st=mix(a.w,b.w,t);float edge=exp(-pow((dd-wd)/(wd*.2+.35),2.))*.95,core=(1.-smoothstep(wd*.2,wd*.95,dd))*.42;white=max(white,(edge+core)*st*(.25+lace));}}
-        white=clamp(white,0.,1.);vec3 foam=(mix(uLow,uTop,.4)*.72+uSunColour*uPower*.17*(.55+.45*max(dot(n,uSunWay),0.)));
+        white=clamp(white,0.,1.);vec3 foam=mix(uLow,uTop,.4)*.72+uSunColour*uPower*.17*(.55+.45*max(dot(n,uSunWay),0.));foam=mix(foam,vec3(dot(foam,vec3(.3,.5,.2))),.55)*1.45;      // paler and brighter than the sky, or it vanishes in the mirror at dusk
+
         // the lamp: a cone that lies on the water and glitters towards the eye
         vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(lg*1.6+.035);foam+=lamp*.4;
         c=mix(c,foam,white*.9);float hz=1.-exp(-pow(vFar*uHaze,1.35));vec3 away=normalize(vec3(-v.x,.012,-v.z));c=mix(c,sky(away,0.),hz);gl_FragColor=vec4(c,1.);
@@ -84,22 +89,24 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
   const shift = (x, z, out) => { let ox = 0, oy = 0, oz = 0; const t = U.uTime.value, calm = U.uCalm.value; for (const w of waves) { const a = w.k * (w.x * x + w.z * z) - w.w * t + w.phase, h = w.high * calm; oy += h * sin(a); const c = w.steep * h * cos(a); ox += w.x * c; oz += w.z * c; } out[0] = ox; out[1] = oy; out[2] = oz; return out; }, tmp = [0, 0, 0];
   const height = (x, z) => { let px = x, pz = z; for (let i = 0; i < 4; i++) { shift(px, pz, tmp); px = x - tmp[0]; pz = z - tmp[2]; } return shift(px, pz, tmp)[1]; };
 
-  let boat = null, lamp = null;
-  function float(ship, { long = 20, wide = 6, deep = 1, speed = 9, turn = 0.42 } = {}) {      // long, wide in metres, the bow looks along +x. deep: how far it sinks in. speed: m/s at full gas
+  let boat = null, lamp = null; const rocks = [];
+  const shore = (x, z, radius) => { rocks.push({ x, z, radius }); return ocean; };      // a ship slides along it, it is never held
+  function float(ship, { long = 20, wide = 6, deep = 0, speed = 9, turn = 0.42 } = {}) {      // long, wide in metres, the bow looks along +x. deep: metres it sinks in, if the waterline of the model is not at y = 0. speed: m/s at full gas
     const trail = [], state = { x: ship.position.x, z: ship.position.z, y: height(ship.position.x, ship.position.z), vy: 0, way: -ship.rotation.y, pitch: 0, vp: 0, roll: 0, vr: 0, speed: 0, helm: 0 }; let since = 0;
     boat = { object: ship, state, long, wide, update(dt, { gas = 0, helm = 0 } = {}) { dt = min(dt, 0.05); const s = state, k = (r) => 1 - exp(-dt * r);
-      s.speed += (gas * speed - s.speed) * k(gas ? 0.35 : 0.22); s.helm += (helm - s.helm) * k(1.6); s.way += s.helm * turn * (s.speed / speed) * dt; const cx = cos(s.way), cz = sin(s.way); s.x += cx * s.speed * dt; s.z += cz * s.speed * dt;
+      s.speed += (gas * speed - s.speed) * k(gas ? 0.35 : 0.22); s.helm += (helm - s.helm) * k(1.6); s.way += s.helm * turn * (s.speed / speed) * dt; const cx = cos(s.way), cz = sin(s.way); s.x += cx * s.speed * dt; s.z += cz * s.speed * dt; s.touch = false;
+      for (const r of rocks) { const dx = s.x - r.x, dz = s.z - r.z, d = hypot(dx, dz) || 1, keep = r.radius + wide * 0.5 + long * 0.32 * Math.abs((cx * dx + cz * dz) / d); if (d < keep) { s.touch = true; s.x = r.x + dx / d * keep; s.z = r.z + dz / d * keep; const head = -(cx * dx + cz * dz) / d; if (head > 0) { s.way += (cx * dz - cz * dx > 0 ? 1 : -1) * head * 1.1 * dt; s.speed *= exp(-head * 0.9 * dt); } } }
       // the sea is felt at bow, stern and both sides; the hull is heavy, so it follows late and swings on
       const L = long * 0.42, W = wide * 0.45, bow = height(s.x + cx * L, s.z + cz * L), stern = height(s.x - cx * L, s.z - cz * L), left = height(s.x + cz * W, s.z - cx * W), right = height(s.x - cz * W, s.z + cx * W), middle = height(s.x, s.z), want = (bow + stern + left + right + middle * 2) / 6, heavy = sqrt(20 / max(4, long));
       s.vy += ((want - s.y) * 7.5 * heavy - s.vy * 2.7 * heavy) * dt; s.y += s.vy * dt; const tp = atan2(bow - stern, L * 2) + s.speed / speed * 0.02, tr = atan2(right - left, W * 2) * 0.62 + s.helm * s.speed / speed * 0.13; s.vp += ((tp - s.pitch) * 5.5 * heavy - s.vp * 2.2 * heavy) * dt; s.pitch += s.vp * dt; s.vr += ((tr - s.roll) * 3.8 * heavy - s.vr * 1.15 * heavy) * dt; s.roll += s.vr * dt;
-      ship.position.set(s.x, s.y - deep * 0.0, s.z); ship.rotation.set(s.roll, -s.way, s.pitch, 'YZX');
+      ship.position.set(s.x, s.y - deep, s.z); ship.rotation.set(s.roll, -s.way, s.pitch, 'YZX');
       since += dt * max(0.3, s.speed); for (const q of trail) { q.age += dt; q.wide += dt * (0.55 + q.force * 0.9); } if (since > long * 0.16) { since = 0; trail.unshift({ x: s.x - cx * long * 0.44, z: s.z - cz * long * 0.44, wide: wide * 0.42, age: 0, force: min(1, s.speed / speed) }); if (trail.length > TRAIL - 1) trail.pop(); }
       const list = U.uTrail.value; list[0].set(s.x - cx * long * 0.3, s.z - cz * long * 0.3, wide * 0.4, min(1, s.speed / speed)); for (let i = 1; i < TRAIL; i++) { const q = trail[i - 1]; if (q) list[i].set(q.x, q.z, q.wide, max(0, q.force * exp(-q.age * 0.075) * (1 - i / TRAIL))); else list[i].w = 0; }
       U.uHull.value.set(s.x, s.z, long, wide); U.uHullWay.value.set(cx, cz); U.uHullOn.value = 1 + min(1, s.speed / speed); sun.target.position.set(s.x, 0, s.z); sun.position.copy(sun.target.position).addScaledVector(U.uSunWay.value, 120); return s; } }; return boat;
   }
   function lighthouse({ at = [60, 30, -120], every = 9, colour = '#ffe2a8', power = 5, far = 420, wide = 0.05 } = {}) {      // at: the lamp itself. every: seconds for one turn
     const beam = new THREE.Group(), cone = new THREE.CylinderGeometry(far * wide, 0.5, far, 40, 1, true).translate(0, far / 2, 0).rotateZ(-PI / 2), m = new THREE.ShaderMaterial({ uniforms: { uColour: { value: C(colour) }, uFar: { value: far }, uTime: U.uTime, uStrong: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 vP,vN,vV;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 vP,vN,vV;uniform vec3 uColour;uniform float uFar,uTime,uStrong;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-        void main(){float t=vP.x/uFar,edge=pow(abs(dot(normalize(vN),normalize(vV))),2.4),a=edge*pow(1.-t,1.7)*smoothstep(0.,.012,t);a*=.72+.5*n(vec2(vP.x*.05-uTime*.6,vP.y*.12));gl_FragColor=vec4(uColour*a*.34*uStrong,1.);}` });
+        void main(){float t=vP.x/uFar,edge=pow(abs(dot(normalize(vN),normalize(vV))),2.4),a=edge*pow(max(1.-t,0.),1.7)*smoothstep(0.,.012,t);a*=.72+.5*n(vec2(vP.x*.05-uTime*.6,vP.y*.12));gl_FragColor=vec4(uColour*a*.34*uStrong,1.);}` });
     for (const s of [0, PI]) { const c = new THREE.Mesh(cone, m); c.rotation.y = s; c.frustumCulled = false; beam.add(c); } beam.position.set(...at); const glow = new THREE.PointLight(colour, 900, 90, 2); glow.position.set(...at); const flare = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({ color: C(colour).multiplyScalar(3) })); flare.position.set(...at); object.add(beam, glow, flare);
     lamp = { beam, glow, flare, every, power, strong(v) { m.uniforms.uStrong.value = v; lamp.power = power * v; } }; U.uLampAt.value.set(...at); U.uLampColour.value.copy(C(colour)); return lamp;
   }
@@ -107,6 +114,6 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
     U.uTime.value += dt; sea.position.set(camera.position.x, 0, camera.position.z);
     if (lamp) { const a = U.uTime.value / lamp.every * 2 * PI; lamp.beam.rotation.y = -a; U.uLampWay.value.set(cos(a), 0, sin(a)); const to = V().subVectors(camera.position, lamp.beam.position).setY(0).normalize(), hit = Math.abs(to.dot(U.uLampWay.value)); if (to.dot(U.uLampWay.value) < 0) U.uLampWay.value.negate(); U.uLampColour.value.copy(lamp.flare.material.color).multiplyScalar(lamp.power / 3); lamp.flare.scale.setScalar(1 + 2.6 * hit ** 90); }
   }
-  const ocean = { object, sea, dome, sun, air, lights, waves, uniforms: U, height, float, lighthouse, update, mood: setMood, moods: Object.keys(MOODS), calm(k) { U.uCalm.value = k; }, get time() { return U.uTime.value; } };
+  const ocean = { object, sea, dome, sun, air, lights, waves, uniforms: U, height, float, shore, lighthouse, update, mood: setMood, moods: Object.keys(MOODS), calm(k) { U.uCalm.value = k; }, get time() { return U.uTime.value; } };
   return setMood(mood);
 }

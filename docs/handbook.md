@@ -11,6 +11,9 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | prices, what juries count, what to hand over | [Selling](web/selling.md) | |
 | **things to throw and break**, on a page or in a small game | [Physics on a page](web/page.md#physics-on-a-page) | `node cli.mjs site play` |
 | **pixel textures painted on 3D things** | [Painted pixels on 3D](look/surfaces.md#painted-pixels-on-3d) | `runtime/paint.js` |
+| **how to think with this engine** (first of all) | [hints.md](hints.md) | - |
+| **no freezes** | the head of [`warm.js`](../runtime/warm.js) | `runtime/warm.js` |
+| **see all moments on one sheet** | - | `node cli.mjs judge <address>` |
 | **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js) | `runtime/ocean.js` |
 | **cups, bowls, glaze, gold in the cracks** | the head of [`cup.js`](../runtime/cup.js) | `runtime/cup.js` |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |

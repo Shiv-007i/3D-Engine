@@ -5,8 +5,10 @@
 //   await stage.start(scene);
 // shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via: points the camera passes on its way here
 //        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ...
+// only   stage.only(object, 'gallery', 'contact'): the object is drawn only near these pictures, so it never stands in the background of another one
 // rest   0 to 0.45: the part of the way at each end where the camera stands still, so that people can read
 import * as THREE from 'three';
+import { warm } from './warm.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10), own = new Set(['eye', 'look', 'lens', 'side', 'via']);
 const read = (v) => (typeof v === 'string' && v[0] === '#' ? new THREE.Color(v) : Array.isArray(v) ? [...v] : v), mix = (a, b, t) => (a?.isColor ? a.clone().lerp(b, t) : Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * t) : typeof a === 'number' ? a + (b - a) * t : t < 0.5 ? a : b);
@@ -55,8 +57,10 @@ export function createStage({ canvas, shots, update = () => {}, draw = null, ren
       p.el.style.transform = `translate3d(${((spot.x * 0.5 + 0.5) * width).toFixed(1)}px,${((0.5 - spot.y * 0.5) * height).toFixed(1)}px,0)`; p.el.classList.toggle('seen', seen);
     }
   }
+  const guests = [];
+  function only(thing, ...where) { const at = where.map((n) => names.indexOf(n)); if (at.includes(-1)) throw new Error(`stage: only() knows ${names.join(', ')}, not ${where.join(', ')}`); guests.push({ thing, at }); return thing; }
   function picture(dt) {
-    const now = aim(at, dt); update(dt, now, camera); if (draw) draw(camera, dt); else renderer.render(scene, camera); pinned();
+    const now = aim(at, dt); for (const o of guests) o.thing.visible = o.at.some((n) => Math.abs(at - n) < 0.97); update(dt, now, camera); if (draw) draw(camera, dt); else renderer.render(scene, camera); pinned();
     const n = Math.round(at); if (n !== here && Math.abs(at - n) < 0.45) { here = n; parts.forEach((p, i) => p.classList.toggle('here', i === n)); root.dataset.at = names[n]; }
   }
   // a slow computer gets fewer pixels instead of fewer pictures
@@ -80,21 +84,21 @@ export function createStage({ canvas, shots, update = () => {}, draw = null, ren
     setTimeout(() => { goal.scrollIntoView({ behavior: 'instant', block: 'start' }); history.replaceState(null, '', link.hash); at = place(centres, scrollY + height / 2, rest); if (renderer) picture(0); goal.setAttribute('tabindex', '-1'); goal.focus({ preventScroll: true }); veil.style.opacity = 0; }, still.matches ? 0 : 290);
   }
 
-  const stage = {
+  const stage = { only,
     camera, shots: list, use(r) { renderer = r; return stage; }, get at() { return at; }, get ratio() { return ratio; }, get renderer() { return renderer; }, onsize: null,
     // opens the curtain when the first picture is ready. Until then, and if there is no 3D at all, the page shows its poster
     async start(what) {
       scene = what; document.body.append(veil); document.addEventListener('click', jump);
       try { renderer ??= new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { root.classList.add('flat'); measure(); return false; }
       ratio = Math.min(devicePixelRatio, most, innerWidth < 700 ? 1.5 : most); measure(); at = target = place(centres, scrollY + height / 2, rest); aim(at, 0);
-      if (scene && renderer.compileAsync) await renderer.compileAsync(scene, camera);
+      if (scene) await warm(renderer, scene, camera, draw ? () => draw(camera, 0) : undefined);
       addEventListener('resize', measure); new ResizeObserver(measure).observe(document.body); addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / width * 2 - 1; pointer.y = e.clientY / height * 2 - 1; } });
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage.stop(); root.classList.add('flat'); });
       document.addEventListener('visibilitychange', () => (document.hidden ? stage.stop() : stage.go())); picture(0); root.classList.add('live'); stage.go(); return true;
     },
     go() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }, stop() { running = false; },
     // one picture, for tests and posters: still('close') or still(1.5)
-    still(f, warm = 0) { stage.stop(); frozen = typeof f === 'string' ? names.indexOf(f) : f; at = frozen; for (let i = 0; i < warm * 60; i++) update(1 / 60, aim(at, 1 / 60), camera); picture(0); },
+    still(f, settle = 0) { stage.stop(); frozen = typeof f === 'string' ? names.indexOf(f) : f; at = frozen; for (let i = 0; i < settle * 60; i++) update(1 / 60, aim(at, 1 / 60), camera); picture(0); },
   };
   return stage;
 }

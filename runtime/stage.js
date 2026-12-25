@@ -4,13 +4,14 @@
 //   const stage = createStage({ canvas, shots: { hero: { eye: [0, 1.4, 4], look: [0, 1, 0], lens: 30, side: 'left' } }, update(dt, now) {} , draw() {} });
 //   await stage.start(scene);
 // shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via: points the camera passes on its way here
+//        tall: { eye, look, lens, via } other values for phones and other tall screens. A wide thing needs them
 //        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ... Missing in a shot: it keeps the value of the shot before
 // only   stage.only(object, 'gallery', 'contact'): the object is drawn only near these pictures, so it never stands in the background of another one
 // rest   0 to 0.45: the part of the way at each end where the camera stands still, so that people can read
 import * as THREE from 'three';
 import { warm } from './warm.js';
 
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10), own = new Set(['eye', 'look', 'lens', 'side', 'via']);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10), own = new Set(['eye', 'look', 'lens', 'side', 'via', 'tall']);
 const read = (v) => (typeof v === 'string' && v[0] === '#' ? new THREE.Color(v) : Array.isArray(v) ? [...v] : v), mix = (a, b, t) => (a?.isColor ? a.clone().lerp(b, t) : Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * t) : typeof a === 'number' ? a + (b - a) * t : t < 0.5 ? a : b);
 
 // how far down the story a page is: 2.3 is a bit after the third picture. centres: where the middle of each section lies
@@ -27,7 +28,7 @@ export function createStage({ canvas, shots, update = () => {}, draw = null, ren
   const list = names.map((n) => ({ lens: 32, side: 'middle', ...shots[n] })), extra = [...new Set(list.flatMap(Object.keys))].filter((k) => !own.has(k));
   // a number that is missing in a shot stays as it was in the one before; before its first shot it already has the first value
   for (const k of extra) { let last = list.find((s) => k in s)[k]; for (const s of list) { if (k in s) last = s[k]; else s[k] = last; } }
-  const V = (a) => new THREE.Vector3(...a), ways = list.slice(1).map((s, i) => { const p = [V(list[i].eye), ...(s.via ?? []).map(V), V(s.eye)]; return p.length > 2 ? new THREE.CatmullRomCurve3(p, false, 'centripetal') : new THREE.LineCurve3(...p); });
+  const V = (a) => new THREE.Vector3(...a), way = (of) => of.slice(1).map((s, i) => { const p = [V(of[i].eye), ...(s.via ?? []).map(V), V(s.eye)]; return p.length > 2 ? new THREE.CatmullRomCurve3(p, false, 'centripetal') : new THREE.LineCurve3(...p); }), wideList = list, wideWays = way(list), tallList = list.map((s) => ({ ...s, ...s.tall })), tallWays = way(tallList);
   const values = list.map((s) => Object.fromEntries(extra.map((k) => [k, read(s[k])])));
 
   let renderer = given; const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 400), still = matchMedia('(prefers-reduced-motion: reduce)'), pointer = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -41,6 +42,7 @@ export function createStage({ canvas, shots, update = () => {}, draw = null, ren
     if (!renderer) return; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); camera.aspect = width / height; stage.onsize?.(width, height, ratio);
   }
   function aim(f, dt) {
+    const phone = camera.aspect < 0.9, list = phone ? tallList : wideList, ways = phone ? tallWays : wideWays;
     const i = Math.min(list.length - 2, Math.floor(f)), one = list.length < 2, t = one ? 0 : clamp(f - i), a = list[one ? 0 : i], b = list[one ? 0 : i + 1], tall = clamp((1.25 - camera.aspect) / 0.6);
     if (one) eye.set(...a.eye); else ways[i].getPoint(t, eye); look.set(...a.look).lerp(side.set(...b.look), t);
     // a narrow phone sees as much of the subject as a wide screen: the lens opens until it does

@@ -32,6 +32,10 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![A stall where everything can be broken](docs/proof/play.webp)
 
+**The page clients ask for most, a product configurator:** `node cli.mjs site keys`. A keyboard of 68 keys, true to size. Type on your own keyboard and this one types along, look at its seven layers, choose keycaps, case and switches, save a picture, send the link. The choices, the price, the link and the picture come from [`configure.js`](runtime/configure.js).
+
+![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
+
 **A whole small game:** `node cli.mjs site shoal`. Five hundred fish follow your hand out of the deep, up to the moon. Loading page, title, pause, end, keys, mouse, touch and gamepad come from the engine; the game itself is [a hundred lines](sites/shoal/main.js). `node cli.mjs new game my_game` copies it for you.
 
 ![Shoal: out of the dark, past the hunter, into the moonlight](docs/proof/shoal.webp)
@@ -255,7 +259,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

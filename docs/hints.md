@@ -34,7 +34,9 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - One shot, one thought. Vary them like a film: wide, close, wide, very close at the climax, wide and calm at the end. `lens` 24 to 30 for calm pictures of things, `via` for a way round.
 - Things of other scenes: `stage.only(object, 'gallery')` draws them only there. A neighbour looking into the wrong picture is the most common ugly surprise.
 - `createStudio` is the photographer: start with `soft`, and give the page a background with a tone between the cup and the light. `night` and `jewel` are nearly black; take them only for a dark page.
-- On phones the words need plain ground: leave the lower 45 percent of the shot empty.
+- On phones the words need plain ground: leave the lower 45 percent of the shot empty. A wide thing needs its own phone camera: `tall: { eye, look, lens }` in the shot.
+- Metal shows what stands round it. A side that is black mirrors nothing: give the studio a glowing wall there, `more: [[[0, 1, 7], 9, 3, 2.5, 0xffffff]]`.
+- A thing to choose and put together: `createChoices` (`configure.js`) gives real radio buttons, one state, the price, a link that carries the choice and a large picture to save. Let everything answer a choice at once: the thing, the colour of the page, a small movement.
 
 ## A cup that breaks and is mended
 

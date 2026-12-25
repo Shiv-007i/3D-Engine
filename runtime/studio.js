@@ -2,6 +2,7 @@
 // Nothing is downloaded: the surroundings are built from a few glowing boxes and blurred once, some milliseconds at the start.
 //   const studio = createStudio(renderer, scene, { mood: 'soft', size: 2 });      size: metres, how large the thing is
 //   studio.key, studio.rim: the lights; studio.ground(0.4): how dark the shadow on the floor is; studio.follow(x, z)
+// more: own glowing boxes for mirrors and metal, [[[x, y, z], width, height, brightness, colour], ...]. The side of a metal thing that looks at us shows what stands behind us: nothing there, and it is black
 // mood: soft (glass, bottles, faces), hard (metal, machines), dusk (warm from one side, blue from the other), jewel (watches, rings, chrome; with sharp: 512 for clear mirrors), night (a small light in the dark)
 import * as THREE from 'three';
 
@@ -15,10 +16,10 @@ const MOODS = {
   night: { room: 0x05060a, key: [2.6, 0xffd9a8, [-1.6, 3.6, 1.8]], rim: [2.2, 0x5a78ff, [2.4, 1.8, -2.6]], boxes: [[[-2, 4, 2], 0.9, 0.9, 30, 0xffcf96], [[5, 1.5, -3], 0.8, 4, 6, 0x4a68ff]] },
 };
 
-export function createStudio(renderer, scene, { mood = 'soft', size = 2, shadow = 0.35, map = 1024, sharp = 256 } = {}) {
+export function createStudio(renderer, scene, { mood = 'soft', size = 2, shadow = 0.35, map = 1024, sharp = 256, more = [] } = {}) {
   const m = MOODS[mood]; if (!m) throw new Error(`studio: mood is ${Object.keys(MOODS).join(', ')}, not ${mood}`);
   const room = new THREE.Scene(), box = new THREE.PlaneGeometry(1, 1); room.background = new THREE.Color(m.room);
-  for (const [at, w, h, power, colour] of m.boxes) { const b = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(power), side: THREE.DoubleSide })); b.position.set(...at); b.scale.set(w, h, 1); b.lookAt(0, 1, 0); room.add(b); }
+  for (const [at, w, h, power, colour] of [...m.boxes, ...more]) { const b = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(power), side: THREE.DoubleSide })); b.position.set(...at); b.scale.set(w, h, 1); b.lookAt(0, 1, 0); room.add(b); }
   const maker = new THREE.PMREMGenerator(renderer), target = maker.fromScene(room, sharp > 256 ? 0.012 : 0.03, 0.1, 100, { size: sharp }); maker.dispose(); scene.environment = target.texture;
   const lamp = ([power, colour, at]) => { const l = new THREE.DirectionalLight(colour, power); l.position.set(...at).multiplyScalar(size); scene.add(l, l.target); return l; }, key = lamp(m.key), rim = lamp(m.rim), half = size * 0.75;
   key.castShadow = true; key.shadow.mapSize.set(map, map); key.shadow.radius = 4; key.shadow.normalBias = 0.012 * size; Object.assign(key.shadow.camera, { left: -half, right: half, top: half * 1.4, bottom: -half, near: 0.1, far: size * 8 });

@@ -1,8 +1,11 @@
 // Cut paper: whatever you draw on a 2D canvas is cut out with a pair of scissors, gets a white edge, a thickness, a grain and real shadows. Several layers stand one before the other. For toy theatres, pop-up books, board games, posters with depth.
-//   const cut = createCut({ wide: 1, high: 1.5, layers: [{ z: 0, draw(c) { ... } }, { z: 0.05, draw(c) { ... } }] });      draw in metres: 0, 0 is the middle of the lower edge, y goes up
+//   const cut = createCut({ wide: 1, high: 1.5, layers: [{ z: 0, draw(c) { ... } }, { z: 0.05, draw(c) { ... } }] });
+//       draw in metres: 0, 0 is the middle of the lower edge, y goes up
 //   scene.add(new THREE.Mesh(cut.geometry, cut.material))      one geometry, one picture for all layers: a figure is one draw call
-// edge: width of the white border in metres (0: none), edgeColour. thick: metres. pixels: of one layer. Shapes that do not touch become separate pieces of paper
-// Drawing helpers that look like layers of paper: E (ellipse), R (round box), G (soft shape through points), L (line), each (c, colour, ...); lay(c, size) sets the small shadow under the next ones
+// edge: width of the white border in metres (0: none), edgeColour. thick: metres. pixels: of one layer. Shapes that do not touch become
+//     separate pieces of paper
+// Drawing helpers that look like layers of paper: E (ellipse), R (round box), G (soft shape through points), L (line), each (c, colour,
+//     ...); lay(c, size) sets the small shadow under the next ones
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { outlines, thinned, plates } from './letters.js';
@@ -70,16 +73,28 @@ export function paperMaterial(options = {}) {
       '#include <begin_vertex>',
       '#include <begin_vertex>\nvPaper=position;',
     );
-    s.fragmentShader =
-      `varying vec3 vPaper;float ph(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+1.),f.x),f.y);}\n${s.fragmentShader}`
-        .replace(
-          '#include <map_fragment>',
-          '#include <map_fragment>\nvec2 pg=vPaper.xy*1.+vPaper.zz*.7;float fibre=pn(pg*46.)*.5+pn(pg*vec2(150.,38.))*.3+pn(pg*vec2(40.,160.)+9.)*.2;diffuseColor.rgb*=.945+.11*fibre;',
-        )
-        .replace(
-          '#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\nnormal=normalize(normal+vec3(dFdx(fibre),dFdy(fibre),0.)*-.5);',
-        );
+    s.fragmentShader = `
+        varying vec3 vPaper;
+        float ph(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+        float pn(vec2 p){
+          vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+1.),f.x),f.y);
+        }
+        \n${s.fragmentShader}
+      `
+      .replace(
+        '#include <map_fragment>',
+        `
+          #include <map_fragment>
+          vec2 pg=vPaper.xy*1.+vPaper.zz*.7;
+          float fibre=pn(pg*46.)*.5+pn(pg*vec2(150.,38.))*.3+pn(pg*vec2(40.,160.)+9.)*.2;
+          diffuseColor.rgb*=.945+.11*fibre;
+        `,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        '#include <normal_fragment_maps>\nnormal=normalize(normal+vec3(dFdx(fibre),dFdy(fibre),0.)*-.5);',
+      );
   };
   return m;
 }

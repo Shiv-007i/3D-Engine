@@ -1,6 +1,7 @@
 // Smoke, steam, spray, dust, embers: torn clouds that open, stretch and fade. One draw call for all of them, no textures. Never round balls.
 //   const smoke = createDrift({ kind: 'smoke' });  scene.add(smoke.object);
-//   smoke.blow([x, y, z], [vx, vy, vz], 2);         sets free two puffs here, with this speed;  smoke.update(seconds, { wind: [2, 0, 1], light: 0.6 })
+//   smoke.blow([x, y, z], [vx, vy, vz], 2);
+//       sets free two puffs here, with this speed;  smoke.update(seconds, { wind: [2, 0, 1], light: 0.6 })
 // kind    smoke (from a funnel), steam (white, short), spray (water thrown up, falls back), dust (low, slow), embers (glowing dots that rise)
 // light   0 to 1 and more: how bright the air is now; colour: another colour
 import * as THREE from 'three';
@@ -94,18 +95,37 @@ export function createDrift({ kind = 'smoke', most = 160, colour = null, size = 
       depthWrite: false,
       blending: k.glow ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: `
-      attribute vec4 aFrom,aGo;uniform float uTime;uniform vec3 uWind;varying vec2 vAt;varying float vAge,vSeed;
-      void main(){float t=uTime-aFrom.w;vAge=t/${F(k.life)};vSeed=aGo.w;vAt=position.xy;if(vAge<0.||vAge>1.){gl_Position=vec4(2.,2.,2.,1.);return;}
-        float d=(1.-exp(-t*${F(k.drag)}))/${F(k.drag)};vec3 p=aFrom.xyz+aGo.xyz*d+uWind*${F(k.wind)}*(t-d)+vec3(0.,${F(k.up)}*${k.up < -1 ? '.5*t*t' : 't'},0.);float s=(${F(k.size)}+t*${F(k.open)})*${F(size)}*(.7+.6*fract(vSeed*7.3));
-        vec4 v=viewMatrix*vec4(p,1.);vec2 go=(viewMatrix*vec4(aGo.xyz*exp(-t*${F(k.drag)})+uWind*${F(k.wind)},0.)).xy;float l=length(go);vec2 w=l>.01?go/l:vec2(0.,1.);float r=vSeed*6.28+t*(fract(vSeed*3.7)-.5)*.9;vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy;float along=dot(q,w);q+=w*along*min(.9,l*.07);v.xy+=q*s;gl_Position=projectionMatrix*v;}`,
+        attribute vec4 aFrom,aGo; uniform float uTime; uniform vec3 uWind; varying vec2 vAt; varying float vAge,vSeed;
+        void main(){
+          float t=uTime-aFrom.w; vAge=t/${F(k.life)}; vSeed=aGo.w; vAt=position.xy;
+          if(vAge<0.||vAge>1.){ gl_Position=vec4(2.,2.,2.,1.); return; }
+          float d=(1.-exp(-t*${F(k.drag)}))/${F(k.drag)};
+          vec3 p=aFrom.xyz+aGo.xyz*d+uWind*${F(k.wind)}*(t-d)+vec3(0.,${F(k.up)}*${k.up < -1 ? '.5*t*t' : 't'},0.);
+          float s=(${F(k.size)}+t*${F(k.open)})*${F(size)}*(.7+.6*fract(vSeed*7.3)); vec4 v=viewMatrix*vec4(p,1.);
+          vec2 go=(viewMatrix*vec4(aGo.xyz*exp(-t*${F(k.drag)})+uWind*${F(k.wind)},0.)).xy; float l=length(go);
+          vec2 w=l>.01?go/l:vec2(0.,1.); float r=vSeed*6.28+t*(fract(vSeed*3.7)-.5)*.9;
+          vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy; float along=dot(q,w); q+=w*along*min(.9,l*.07);
+          v.xy+=q*s; gl_Position=projectionMatrix*v;
+        }
+      `,
       fragmentShader: `
-      varying vec2 vAt;varying float vAge,vSeed;uniform vec3 uColour;uniform float uLight;
-      float dh(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+1.),f.x),f.y);}
-      void main(){float r=length(vAt);if(r>1.)discard;vec2 q=vAt*2.4+vSeed*41.;float n=dn(q+vAge*.8)*.55+dn(q*2.3-vAge)*.3+dn(q*5.1)*.15;n=clamp((n-.5)*1.9+.5,0.,1.);float body=smoothstep(1.,.15,r+(n-.5)*.9*${F(k.torn > 0 ? 1 : 0)});float hole=smoothstep(vAge*.75*${F(k.torn)}+.02,vAge*.75*${F(k.torn)}+.4,n+.12);float a=body*mix(1.,hole,${F(k.torn)})*smoothstep(0.,.08,vAge)*pow(max(1.-vAge,0.),1.3)*${F(k.thick)};if(a<.004)discard;
-        vec3 c=uColour*${k.glow ? '3.' : 'uLight*(.6+.75*n+.2*vAt.y)'};gl_FragColor=vec4(c,a);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
+        varying vec2 vAt; varying float vAge,vSeed; uniform vec3 uColour; uniform float uLight;
+        float dh(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+        float dn(vec2 p){
+          vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(dh(i),dh(i+vec2(1,0)),f.x),mix(dh(i+vec2(0,1)),dh(i+1.),f.x),f.y);
+        }
+        void main(){
+          float r=length(vAt); if(r>1.)discard; vec2 q=vAt*2.4+vSeed*41.;
+          float n=dn(q+vAge*.8)*.55+dn(q*2.3-vAge)*.3+dn(q*5.1)*.15; n=clamp((n-.5)*1.9+.5,0.,1.);
+          float body=smoothstep(1.,.15,r+(n-.5)*.9*${F(k.torn > 0 ? 1 : 0)});
+          float hole=smoothstep(vAge*.75*${F(k.torn)}+.02,vAge*.75*${F(k.torn)}+.4,n+.12);
+          float a=body*mix(1.,hole,${F(k.torn)})*smoothstep(0.,.08,vAge)*pow(max(1.-vAge,0.),1.3)*${F(k.thick)};
+          if(a<.004)discard; vec3 c=uColour*${k.glow ? '3.' : 'uLight*(.6+.75*n+.2*vAt.y)'}; gl_FragColor=vec4(c,a);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
     }),
   );
   object.frustumCulled = false;

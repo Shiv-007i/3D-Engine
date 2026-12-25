@@ -1,10 +1,14 @@
 // A small town seen from above: streets on a grid, houses, shops with awnings, a park, a market, trees, lamps, windows that light up one after another. For isometric pages and for games (delivery, city building, tower defence).
 //   const town = createTown({ blocks: [5, 5], seed: 3 });  scene.add(town.object);      metres; the middle of the town is 0, 0
 //   town.night(0 to 1);  town.places   [{ id, kind: 'home' or 'shop', name, street, number, door: [x, z], stop, high }]
-//   town.route(from.stop, to.stop)    the shortest way on open streets: { length, at(metres) -> { x, z, turn }, points }, or null if there is none. lane: how far right of the middle one drives
+//   town.route(from.stop, to.stop)
+//       the shortest way on open streets: { length, at(metres) -> { x, z, turn }, points }, or null if there is none. lane: how far right
+//       of the middle one drives
 //   town.solids   what one can bump into, for drive.js: boxes { x, z, hx, hz } and posts { x, z, r }
-//   town.close(i, j, k, l, true)      closes the street between the crossings (i, j) and (k, l);  town.pick(raycaster) -> the place under the mouse, or null
-// Isometric look: a lens of 7 to 9 degrees from far away, 45 degrees or more from above; from a lower place the houses hide the streets. Set stage.camera.near to a third of the distance, or thin things flicker
+//   town.close(i, j, k, l, true)
+//       closes the street between the crossings (i, j) and (k, l);  town.pick(raycaster) -> the place under the mouse, or null
+// Isometric look: a lens of 7 to 9 degrees from far away, 45 degrees or more from above; from a lower place the houses hide the streets.
+//     Set stage.camera.near to a third of the distance, or thin things flicker
 import * as THREE from 'three';
 
 const { sin, cos, PI, min, max, abs, floor, hypot, round, atan2 } = Math,
@@ -561,7 +565,10 @@ export function createTown({
     );
     s.fragmentShader = `varying float vWhen;uniform float uNight;uniform vec3 uGlow;\n${s.fragmentShader}`.replace(
       '#include <emissivemap_fragment>',
-      'float neon=step(15.,vWhen),w=vWhen-20.*neon,on=smoothstep(w,w+.05,uNight);totalEmissiveRadiance+=mix(uGlow*1.5,vColor.rgb*2.1+.12,neon)*on;diffuseColor.rgb*=1.-.8*on*(1.-neon);',
+      `
+        float neon=step(15.,vWhen),w=vWhen-20.*neon,on=smoothstep(w,w+.05,uNight);
+        totalEmissiveRadiance+=mix(uGlow*1.5,vColor.rgb*2.1+.12,neon)*on; diffuseColor.rgb*=1.-.8*on*(1.-neon);
+      `,
     );
   };
   const body = new THREE.Mesh(solid.geometry(), stone),
@@ -573,8 +580,12 @@ export function createTown({
       uniforms: { uNight, uGlow: { value: C(K.glow) } },
       vertexShader:
         'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
-      fragmentShader:
-        'varying vec2 vP;uniform float uNight;uniform vec3 uGlow;void main(){float d=max(0.,1.-length(vP));gl_FragColor=vec4(uGlow*d*d*.75*smoothstep(.15,.45,uNight),1.);}',
+      fragmentShader: `
+          varying vec2 vP; uniform float uNight; uniform vec3 uGlow;
+          void main(){
+            float d=max(0.,1.-length(vP)); gl_FragColor=vec4(uGlow*d*d*.75*smoothstep(.15,.45,uNight),1.);
+          }
+        `,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,

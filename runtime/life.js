@@ -1,7 +1,8 @@
 // Living things in great numbers: shoals of fish, flocks of birds. They keep together, turn as one, and part when something comes. One draw call for all of them; bodies are bent on the graphics card.
 //   const shoal = createSwarm({ kind: 'fish', count: 600, around: [0, 0, 0], room: [14, 5, 14] });  scene.add(shoal.object);
 //   shoal.update(seconds, { fear: [[x, y, z, radius], ...] });      fear: places they swim round: the diver, the mouse, the ship
-// kind    fish (spindle, forked tail, dark back, bright belly), bird (white, long wings that beat), butterfly. size: length of the body in metres; colours: { back, side, belly }
+// kind   fish (spindle, forked tail, dark back, bright belly), bird (white, long wings that beat), butterfly. size: length of the body in
+//     metres; colours: { back, side, belly }
 // loft(rings, parts)      a body from rings { x, y, high, wide }: ships, fish, bottles, whales: everything whose section changes on the way
 // Rules after Reynolds 1987 (keep away, go along, stay together); a grid finds the neighbours, so 600 cost about 0.6 ms (ours)
 import * as THREE from 'three';
@@ -289,8 +290,22 @@ export function createSwarm({
     x.vertexShader = `uniform float uTime;attribute vec2 aBeat;\n${x.vertexShader}`.replace(
       '#include <begin_vertex>',
       b.bend === 'swim'
-        ? `vec3 transformed=position;{float t=uTime*aBeat.y*${(b.beats * 6.28).toFixed(3)}+aBeat.x,back=clamp(.42-position.x,0.,1.);transformed.z+=sin(t-back*4.6)*back*back*.17;}` // the wave runs from the head to the tail and grows on its way
-        : `vec3 transformed=position;{float t=uTime*aBeat.y*${(b.beats * 6.28).toFixed(3)}+aBeat.x,out_=abs(position.z),glide=${kind === 'bird' ? 'smoothstep(-.2,.5,sin(uTime*.6+aBeat.x*3.))' : '1.'};float a=(sin(t)*.62+.12)*glide+(1.-glide)*.14;float late=(sin(t-.9)*.5)*glide*smoothstep(.45,1.05,out_);transformed.y+=sin(a)*out_+late*(out_-.45)*step(.45,out_)*.9;transformed.z*=mix(1.,cos(a),.8);}`,
+        ? `
+          vec3 transformed=position;
+          {
+            float t=uTime*aBeat.y*${(b.beats * 6.28).toFixed(3)}+aBeat.x,back=clamp(.42-position.x,0.,1.);
+            transformed.z+=sin(t-back*4.6)*back*back*.17;
+          }
+        ` // the wave runs from the head to the tail and grows on its way
+        : `
+          vec3 transformed=position;
+          {
+            float t=uTime*aBeat.y*${(b.beats * 6.28).toFixed(3)}+aBeat.x,out_=abs(position.z),
+                glide=${kind === 'bird' ? 'smoothstep(-.2,.5,sin(uTime*.6+aBeat.x*3.))' : '1.'};
+            float a=(sin(t)*.62+.12)*glide+(1.-glide)*.14; float late=(sin(t-.9)*.5)*glide*smoothstep(.45,1.05,out_);
+            transformed.y+=sin(a)*out_+late*(out_-.45)*step(.45,out_)*.9; transformed.z*=mix(1.,cos(a),.8);
+          }
+        `,
     );
   };
   const object = new THREE.InstancedMesh(g, m, count);

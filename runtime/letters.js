@@ -1,9 +1,12 @@
 // Letters as things: inflated foil balloons and cut-out blocks, from any font the page has loaded, in any script. No font file is read: the letter is drawn on a hidden canvas and its outline is followed.
-//   await document.fonts.load('80px "Titan One"');  const type = createType('"Titan One"');      1 = the size of the font; y = 0 is the line it stands on
-//   const mesh = new THREE.Mesh(type.balloon('A').geometry, createFoil({ colour: '#e8305a' }));  mesh.material.inflate(0 to 1)      0: a flat, creased skin; 1: full
+//   await document.fonts.load('80px "Titan One"');  const type = createType('"Titan One"');
+//       1 = the size of the font; y = 0 is the line it stands on
+//   const mesh = new THREE.Mesh(type.balloon('A').geometry, createFoil({ colour: '#e8305a' }));  mesh.material.inflate(0 to 1)
+//       0: a flat, creased skin; 1: full
 //   new THREE.Mesh(type.block('A', { deep: 0.2 }).geometry, any material)      cut from a plate, with a small bright slope on every edge
 //   type.line('Hello') -> { letters: [{ char, x, width }], width }      where each letter stands, kerning included
-// Balloons want fat round letters: thin strokes stay thin. The bulge is the skin under pressure (Poisson's equation on the shape), so wide places rise higher, as in reality. Foil needs mirrors: createStudio with mood 'jewel', sharp 512
+// Balloons want fat round letters: thin strokes stay thin. The bulge is the skin under pressure (Poisson's equation on the shape), so wide
+//     places rise higher, as in reality. Foil needs mirrors: createStudio with mood 'jewel', sharp 512
 import * as THREE from 'three';
 import { slab } from './cut.js';
 
@@ -362,25 +365,57 @@ export function createFoil({ colour = '#e8305a', roughness = 0.17, puff = 0.8, .
     m = new THREE.MeshPhysicalMaterial({ color: colour, metalness: 1, roughness, side: THREE.DoubleSide, ...more });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
-    s.vertexShader =
-      `attribute vec4 skin;attribute vec2 slope;attribute vec2 edge;uniform float uFull,uPuff;varying vec4 vSkin;varying vec2 vEdge;varying vec3 vAlong;varying vec3 vSpot;\n${s.vertexShader}`
-        .replace(
-          '#include <beginnormal_vertex>',
-          'float rise=sqrt(2.*skin.x),full=uPuff*uFull;vec3 objectNormal=skin.y>8.?vec3(0.,0.,skin.z):normalize(vec3(-slope*full,skin.z*max(rise,.0004)));',
-        )
-        .replace(
-          '#include <begin_vertex>',
-          'vec3 transformed=vec3(position.xy,skin.z*(rise*full+.004*step(skin.y,8.)));vSkin=skin;vEdge=edge;vSpot=vec3(position.xy,length(slope));vAlong=normalMatrix*vec3(-slope.y,slope.x,0.);',
-        );
-    s.fragmentShader =
-      `uniform float uFull;varying vec4 vSkin;varying vec2 vEdge;varying vec3 vAlong;varying vec3 vSpot;float lh(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+vec2(1,1)),f.x),f.y);}\n${s.fragmentShader}`
-        .replace(
-          '#include <normal_fragment_maps>',
-          `#include <normal_fragment_maps>
-      { float a=atan(vEdge.y,vEdge.x),d=vSkin.y; if(d<8.){ float fold=cos(floor(vSkin.w+.5)*a+1.7*sin(a*7.)+.8*sin(a*19.))*(.62+.38*sin(a*11.+1.)),fade=exp(-d*(25.-8.*uFull))*smoothstep(0.,.006,d)*smoothstep(.015,.085,vSpot.z)*smoothstep(.96,.995,length(vEdge)); normal=normalize(normal+vAlong/max(length(vAlong),.00001)*fold*fade*.46*(1.3-.5*uFull));
-        float slack=1.-smoothstep(.0,.92,uFull); if(slack>.001){ vec2 p=vSpot.xy*9.; vec2 e=vec2(.03,0.); float c0=abs(ln(p)-.5)+.5*abs(ln(p*2.3+7.)-.5),c1=abs(ln(p+e.xy)-.5)+.5*abs(ln((p+e.xy)*2.3+7.)-.5),c2=abs(ln(p+e.yx)-.5)+.5*abs(ln((p+e.yx)*2.3+7.)-.5); normal=normalize(normal+vec3(c0-c1,c0-c2,0.)*slack*14.); } } else { roughnessFactor=min(1.,roughnessFactor+.18); diffuseColor.rgb*=.6; } }`,
-        )
-        .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal=normal;');
+    s.vertexShader = `
+        attribute vec4 skin; attribute vec2 slope; attribute vec2 edge; uniform float uFull,uPuff; varying vec4 vSkin;
+        varying vec2 vEdge; varying vec3 vAlong; varying vec3 vSpot; \n${s.vertexShader}
+      `
+      .replace(
+        '#include <beginnormal_vertex>',
+        `
+          float rise=sqrt(2.*skin.x),full=uPuff*uFull;
+          vec3 objectNormal=skin.y>8.?vec3(0.,0.,skin.z):normalize(vec3(-slope*full,skin.z*max(rise,.0004)));
+        `,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `
+          vec3 transformed=vec3(position.xy,skin.z*(rise*full+.004*step(skin.y,8.))); vSkin=skin; vEdge=edge;
+          vSpot=vec3(position.xy,length(slope)); vAlong=normalMatrix*vec3(-slope.y,slope.x,0.);
+        `,
+      );
+    s.fragmentShader = `
+        uniform float uFull; varying vec4 vSkin; varying vec2 vEdge; varying vec3 vAlong; varying vec3 vSpot;
+        float lh(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+        float ln(vec2 p){
+          vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+vec2(1,1)),f.x),f.y);
+        }
+        \n${s.fragmentShader}
+      `
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
+            #include <normal_fragment_maps>
+            {
+              float a=atan(vEdge.y,vEdge.x),d=vSkin.y;
+              if(d<8.){
+                float fold=cos(floor(vSkin.w+.5)*a+1.7*sin(a*7.)+.8*sin(a*19.))*(.62+.38*sin(a*11.+1.)),
+                    fade=exp(-d*(25.-8.*uFull))*smoothstep(0.,.006,d)*smoothstep(.015,.085,vSpot.z)*smoothstep(.96,
+                    .995,length(vEdge));
+                normal=normalize(normal+vAlong/max(length(vAlong),.00001)*fold*fade*.46*(1.3-.5*uFull));
+                float slack=1.-smoothstep(.0,.92,uFull);
+                if(slack>.001){
+                  vec2 p=vSpot.xy*9.; vec2 e=vec2(.03,0.);
+                  float c0=abs(ln(p)-.5)+.5*abs(ln(p*2.3+7.)-.5),c1=abs(ln(p+e.xy)-.5)+.5*abs(ln((p+e.xy)*2.3+7.)-.5),
+                      c2=abs(ln(p+e.yx)-.5)+.5*abs(ln((p+e.yx)*2.3+7.)-.5);
+                  normal=normalize(normal+vec3(c0-c1,c0-c2,0.)*slack*14.);
+                }
+              }
+              else { roughnessFactor=min(1.,roughnessFactor+.18); diffuseColor.rgb*=.6; }
+            }
+          `,
+      )
+      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal=normal;');
   };
   m.inflate = (k) => {
     U.uFull.value = k;

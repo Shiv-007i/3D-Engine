@@ -1,6 +1,9 @@
 // Words with a thick edge of their own (text-stroke with paint-order: stroke fill) are signs: they are read anywhere and left out.
-// Can the words be read? Photographs the page once without its words and compares the colour of every text with what really lies behind it, 3D picture included.
-// Used by judge. Words that are blended with the picture (mix-blend-mode) change their colour by themselves and are left out. Limits of WCAG 2.2: 4.5 for text, 3 for large text (24 px, or 19 px bold). A text is named when more than a fifth of its ground is too close to its colour, or when light and dark change so much behind it that the eye has to search
+// Can the words be read? Photographs the page once without its words and compares the colour of every text with what really lies behind it,
+//     3D picture included.
+// Used by judge. Words that are blended with the picture (mix-blend-mode) change their colour by themselves and are left out. Limits of
+//     WCAG 2.2: 4.5 for text, 3 for large text (24 px, or 19 px bold). A text is named when more than a fifth of its ground is too close to
+//     its colour, or when light and dark change so much behind it that the eye has to search
 import sharp from 'sharp';
 
 const TEXTS = `(()=>{const out=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=walk.nextNode())){const t=n.textContent.replace(/\\s+/g,' ').trim();if(t.length<2)continue;const e=n.parentElement,s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||/^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName))continue;let o=1,inert=false,clip=[0,0,innerWidth,innerHeight];for(let p=e;p;p=p.parentElement){const c=getComputedStyle(p);o*=+c.opacity;if(p.inert||c.mixBlendMode!=='normal')inert=true;if(c.overflow!=='visible'&&p!==document.body&&p!==document.documentElement){const b=p.getBoundingClientRect();clip=[Math.max(clip[0],b.left),Math.max(clip[1],b.top),Math.min(clip[2],b.right),Math.min(clip[3],b.bottom)]}}if(o<.5||inert)continue;

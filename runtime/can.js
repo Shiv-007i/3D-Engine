@@ -1,7 +1,9 @@
 // Drinks cans: printed aluminium, a lid that opens, cold drops that run down, and labels that change while one looks. For drinks, food, cosmetics: anything in a tin.
 //   const can = createCan({ form: 'slim', labels: [(c, w, h) => { ...draw on a 2D canvas, the whole way round... }, ...] });  scene.add(can.object);
-//   can.label(from, to, k)     k 0 to 1: a wavy edge runs down and the next label is behind it;  can.wet(0 to 1);  can.open(0 to 1);  can.update(seconds)
-// form   slim (0.25 l), classic (0.33 l), tall (0.5 l). Every can is 1 high and stands on 0; its radius is can.radius. The middle of a label (w / 2) looks towards +z
+//   can.label(from, to, k)
+//       k 0 to 1: a wavy edge runs down and the next label is behind it;  can.wet(0 to 1);  can.open(0 to 1);  can.update(seconds)
+// form   slim (0.25 l), classic (0.33 l), tall (0.5 l). Every can is 1 high and stands on 0; its radius is can.radius. The middle of a
+//     label (w / 2) looks towards +z
 // slice(kind)    a round cut of fruit, 1 wide: orange, lemon, lime, grapefruit, cucumber;  iceCube()    a clear lump of ice, 1 wide
 import * as THREE from 'three';
 import { slab } from './cut.js';
@@ -60,24 +62,56 @@ export function createCan({ form = 'slim', labels = [], pixels = 2048, metal = 0
       '#include <begin_vertex>',
       '#include <begin_vertex>\nvUpward=normalize(normalMatrix*vec3(0.,1.,0.));',
     );
-    s.fragmentShader =
-      `varying vec3 vUpward;uniform sampler2D uB;uniform float uWipe,uWet,uTime,uRound;float ch(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-    // one drop is a small lens: x how much water, yz which way its skin leans. The exact slope, so it is smooth at any distance
-    vec3 lens(vec2 o,float s,vec3 best){float d=dot(o,o)/(s*s);if(d>=1.)return best;float z=sqrt(1.-d),h=z*s;return h>best.x?vec3(h,o/s*(.55+.6*d)):best;}
-    // small drops sit still, larger ones hang and wait, a few run down and leave a wet way behind them
-    vec3 drops(vec2 p){vec3 h=vec3(0.);for(int k=0;k<3;k++){float n=k==0?88.:k==1?47.:21.;vec2 q=p*n,i=floor(q);for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 c=i+vec2(a,b);c.x=mod(c.x,floor(uRound*n));float r=ch(c+float(k)*17.);if(r>(k==0?.5:k==1?.34:.24))continue;vec2 o=q-vec2(a,b)-i-.5-(vec2(ch(c+3.),ch(c+7.))-.5)*.6;float s=.13+.27*ch(c+11.);o.y*=.8+.22*ch(c+5.);vec3 m=lens(o,s,vec3(0.));if(m.x>0.&&m.x/n>h.x)h=vec3(m.x/n,m.yz);}}
-      float w=p.x*8.,lane=floor(w),r=ch(vec2(lane,3.));if(r<.55){float t=fract(uTime*(.015+.03*r)+r*7.),y=1.08-t*1.3,x=.5+(ch(vec2(lane,8.))-.5)*.5+.05*sin(p.y*27.+lane);vec2 o=vec2((fract(w)-x)/8.,p.y-y);float s=.011+.006*r;if(o.y<0.)o.y*=1.15;else o.y*=.6;h=lens(o,s,h);float side=o.x/(s*.55);if(abs(side)<1.&&o.y>0.&&o.y<.3){float k=(1.-side*side)*smoothstep(.3,0.,o.y)*s*.4;if(k>h.x)h=vec3(k,side*.4*smoothstep(.3,0.,o.y),0.);}}return h;}
-    ${s.fragmentShader}`
-        .replace(
-          '#include <map_fragment>',
-          `vec4 one=texture2D(map,vMapUv),two=texture2D(uB,vMapUv);float line=(1.-vMapUv.y)+.045*sin(vMapUv.x*18.85+uTime*1.6)+.02*sin(vMapUv.x*50.3-uTime*2.3),edge=uWipe*1.24-.12;vec3 hh=uWet>.01?drops(vec2(vMapUv.x*uRound,vMapUv.y)):vec3(0.);float water=step(.00001,hh.x)*uWet;diffuseColor*=mix(one,two,1.-smoothstep(edge-.004,edge+.004,line));diffuseColor.rgb*=1.+water*(.16-.34*hh.z);`,
-        )
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+.13*uWet,.07,water);')
-        .replace(
-          '#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\nif(water>0.){vec3 across=normalize(cross(vUpward,normal));normal=normalize(normal+(across*hh.y+vUpward*hh.z)*water*.95);}',
-        )
-        .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal=normal;');
+    s.fragmentShader = `
+      varying vec3 vUpward; uniform sampler2D uB; uniform float uWipe,uWet,uTime,uRound;
+      float ch(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+      // one drop is a small lens: x how much water, yz which way its skin leans. The exact slope, so it is smooth at any distance
+      vec3 lens(vec2 o,float s,vec3 best){
+        float d=dot(o,o)/(s*s); if(d>=1.)return best; float z=sqrt(1.-d),h=z*s;
+        return h>best.x?vec3(h,o/s*(.55+.6*d)):best;
+      }
+      // small drops sit still, larger ones hang and wait, a few run down and leave a wet way behind them
+      vec3 drops(vec2 p){
+        vec3 h=vec3(0.);
+        for(int k=0;k<3;k++){
+          float n=k==0?88.:k==1?47.:21.; vec2 q=p*n,i=floor(q);
+          for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){
+            vec2 c=i+vec2(a,b); c.x=mod(c.x,floor(uRound*n)); float r=ch(c+float(k)*17.);
+            if(r>(k==0?.5:k==1?.34:.24))continue; vec2 o=q-vec2(a,b)-i-.5-(vec2(ch(c+3.),ch(c+7.))-.5)*.6;
+            float s=.13+.27*ch(c+11.); o.y*=.8+.22*ch(c+5.); vec3 m=lens(o,s,vec3(0.));
+            if(m.x>0.&&m.x/n>h.x)h=vec3(m.x/n,m.yz);
+          }
+        }
+        float w=p.x*8.,lane=floor(w),r=ch(vec2(lane,3.));
+        if(r<.55){
+          float t=fract(uTime*(.015+.03*r)+r*7.),y=1.08-t*1.3,x=.5+(ch(vec2(lane,8.))-.5)*.5+.05*sin(p.y*27.+lane);
+          vec2 o=vec2((fract(w)-x)/8.,p.y-y); float s=.011+.006*r; if(o.y<0.)o.y*=1.15; else o.y*=.6; h=lens(o,s,h);
+          float side=o.x/(s*.55);
+          if(abs(side)<1.&&o.y>0.&&o.y<.3){
+            float k=(1.-side*side)*smoothstep(.3,0.,o.y)*s*.4; if(k>h.x)h=vec3(k,side*.4*smoothstep(.3,0.,o.y),0.);
+          }
+        }
+        return h;
+      }
+      ${s.fragmentShader}
+    `
+      .replace(
+        '#include <map_fragment>',
+        `
+            vec4 one=texture2D(map,vMapUv),two=texture2D(uB,vMapUv);
+            float line=(1.-vMapUv.y)+.045*sin(vMapUv.x*18.85+uTime*1.6)+.02*sin(vMapUv.x*50.3-uTime*2.3),
+                edge=uWipe*1.24-.12;
+            vec3 hh=uWet>.01?drops(vec2(vMapUv.x*uRound,vMapUv.y)):vec3(0.); float water=step(.00001,hh.x)*uWet;
+            diffuseColor*=mix(one,two,1.-smoothstep(edge-.004,edge+.004,line));
+            diffuseColor.rgb*=1.+water*(.16-.34*hh.z);
+          `,
+      )
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+.13*uWet,.07,water);')
+      .replace(
+        '#include <normal_fragment_maps>',
+        '#include <normal_fragment_maps>\nif(water>0.){vec3 across=normalize(cross(vUpward,normal));normal=normalize(normal+(across*hh.y+vUpward*hh.z)*water*.95);}',
+      )
+      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal=normal;');
   };
   const body = new THREE.Mesh(
     new THREE.CylinderGeometry(R, R, high - low, 160, 1, true).rotateY(PI).translate(0, (high + low) / 2, 0),

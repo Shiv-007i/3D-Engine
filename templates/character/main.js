@@ -9,7 +9,8 @@ import { createMotion } from '../../runtime/motion.js';
 import { createStage } from '../../runtime/stage.js';
 import { createStudio } from '../../runtime/studio.js';
 
-// turn: how far he has turned, always onward and never back. ground, ink, name: the colours of the page. sky, earth: the light he gets from them. two: 1 shows both figures
+// turn: how far he has turned, always onward and never back. ground, ink, name: the colours of the page. sky, earth: the light he gets from
+//     them. two: 1 shows both figures
 const SHOTS = {
   hero: {
     eye: [0, 0.95, 4.9],

@@ -1,12 +1,16 @@
 // A 3D scene behind an ordinary web page: scrolling moves the camera from one still picture to the next.
 // The page scrolls as every page does; nothing is taken over. Text stays HTML, so it can be read, searched, copied and translated.
 //   <section data-shot="hero"> ... </section>   one section for each picture
-//   const stage = createStage({ canvas, shots: { hero: { eye: [0, 1.4, 4], look: [0, 1, 0], lens: 30, side: 'left' } }, update(dt, now) {} , draw() {} });
+//   const stage = createStage({ canvas, shots: { hero: { eye: [0, 1.4, 4], look: [0, 1, 0], lens: 30, side: 'left' } }, update(dt, now) {}
+//       , draw() {} });
 //   await stage.start(scene);
-// shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via: points the camera passes on its way here
+// shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via:
+//     points the camera passes on its way here
 //        tall: { eye, look, lens, via } other values for phones and other tall screens. A wide thing needs them
-//        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ... Missing in a shot: it keeps the value of the shot before
-//        ground and ink, both '#colours': ground is blended, ink is not: halfway between dark on light and light on dark nobody could read. The one that reads better on the present ground is taken, and made stronger if it must (4.5 to 1)
+//        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ...
+//            Missing in a shot: it keeps the value of the shot before
+//        ground and ink, both '#colours': ground is blended, ink is not: halfway between dark on light and light on dark nobody could read.
+//            The one that reads better on the present ground is taken, and made stronger if it must (4.5 to 1)
 // only   stage.only(object, 'gallery', 'contact'): the object is drawn only near these pictures, so it never stands in the background of another one
 // rest   0 to 0.45: the part of the way at each end where the camera stands still, so that people can read
 import * as THREE from 'three';

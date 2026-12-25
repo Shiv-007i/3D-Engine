@@ -1,10 +1,15 @@
 // Japanese cups made only of numbers: thrown, glazed, broken, and mended with gold (kintsugi) as the craft does it.
-//   const cup = await createCup({ form: 'chawan', glaze: 'tenmoku', pieces: 12 }); scene.add(cup.object); cup.set({ apart: 0.4, lacquer: 0, gold: 0 }, seconds);
+//   const cup = await createCup({ form: 'chawan', glaze: 'tenmoku', pieces: 12 }); scene.add(cup.object); cup.set({ apart: 0.4, lacquer: 0,
+//       gold: 0 }, seconds);
 // form     chawan (wide tea bowl), yunomi (tall daily cup), guinomi (small, for sake), kutsu (low and pressed out of round)
-// glaze    tenmoku (black iron, brown streaks, blue spots inside), shino (thick milky white, fire red at the edges), oribe (copper green over bare clay), raku (soft black), celadon (pale sea green, fine crackle), kohiki (warm white with grey flecks)
-// apart    0 whole, 1 far from each other. crack: 0 whole and unhurt, 1 cracked (0 only makes sense while apart is 0). lacquer, gold: 0 to 1, how far each has run along the cracks from the place of the blow. Lacquer comes first and is dark red
-// drop     cup.drop({ high: 1.2 }) lets it fall; then each picture: cup.fall(seconds) -> 'falling', 'hit' (once: now it breaks), 'flying', 'still'. The pieces bounce, spin and come to rest on the floor at 0
-// mend     cup.mend(0 to 1, seconds)   from where they lie the pieces go home one after the other (0 to 0.55), lacquer runs (to 0.75), gold follows (to 1). cup.where() -> 'whole', 'falling', 'flying', 'still'
+// glaze   tenmoku (black iron, brown streaks, blue spots inside), shino (thick milky white, fire red at the edges), oribe (copper green
+//     over bare clay), raku (soft black), celadon (pale sea green, fine crackle), kohiki (warm white with grey flecks)
+// apart   0 whole, 1 far from each other. crack: 0 whole and unhurt, 1 cracked (0 only makes sense while apart is 0). lacquer, gold: 0 to
+//     1, how far each has run along the cracks from the place of the blow. Lacquer comes first and is dark red
+// drop   cup.drop({ high: 1.2 }) lets it fall; then each picture: cup.fall(seconds) -> 'falling', 'hit' (once: now it breaks), 'flying',
+//     'still'. The pieces bounce, spin and come to rest on the floor at 0
+// mend   cup.mend(0 to 1, seconds)   from where they lie the pieces go home one after the other (0 to 0.55), lacquer runs (to 0.75), gold
+//     follows (to 1). cup.where() -> 'whole', 'falling', 'flying', 'still'
 // Every cup is 1 wide and stands on 0. seed: another seed breaks another way
 import * as THREE from 'three';
 
@@ -280,38 +285,98 @@ function glazed(name) {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>
-      uniform float uGold,uLacquer,uCrack;uniform vec3 uC1,uC2,uClay;varying vec3 vInfo,vHome;varying float vRun;float gGlaze,gGold,gLac;
-      float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-      float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-      vec2 spots(vec2 p){vec2 i=floor(p);float d=9.,k=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=i+vec2(x,y);vec2 o=vec2(h3(vec3(c,1.)),h3(vec3(c,7.)));float r=.18+.5*h3(vec3(c,3.)),l=length(c+o-p)/r;if(l<d){d=l;k=h3(vec3(c,9.));}}return vec2(d,k);}
-      // the fine net in old glaze: the border between cells
-      float net(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec3 c=vec3(x,y,z),o=vec3(h3(i+c),h3(i+c+17.),h3(i+c+31.));float d=length(c+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}`,
+        `
+          #include <common>
+          uniform float uGold,uLacquer,uCrack; uniform vec3 uC1,uC2,uClay; varying vec3 vInfo,vHome;
+          varying float vRun; float gGlaze,gGold,gLac;
+          float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+          float n3(vec3 p){
+            vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+            return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+                mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),
+                f.z);
+          }
+          vec2 spots(vec2 p){
+            vec2 i=floor(p); float d=9.,k=0.;
+            for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+              vec2 c=i+vec2(x,y); vec2 o=vec2(h3(vec3(c,1.)),h3(vec3(c,7.)));
+              float r=.18+.5*h3(vec3(c,3.)),l=length(c+o-p)/r;
+              if(l<d){ d=l; k=h3(vec3(c,9.)); }
+            }
+            return vec2(d,k);
+          }
+          // the fine net in old glaze: the border between cells
+          float net(vec3 p){
+            vec3 i=floor(p),f=fract(p); float a=9.,b=9.;
+            for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+              vec3 c=vec3(x,y,z),o=vec3(h3(i+c),h3(i+c+17.),h3(i+c+31.)); float d=length(c+o-f);
+              if(d<a){ b=a; a=d; }
+              else if(d<b)b=d;
+            }
+            return b-a;
+          }
+        `,
       )
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>
-      {float kind=vInfo.x,s=vInfo.z,turn=atan(vHome.z,vHome.x),grain=n3(vHome*260.),soft=n3(vHome*9.),mid=n3(vHome*34.);vec3 clay=uClay*mix(.72,1.18,n3(vHome*70.))*(.8+.4*grain);
-      float edge=.095+.03*n3(vec3(turn*5.,0.,2.))+.012*sin(turn*3.);gGlaze=kind>1.5?0.:kind>.5?1.:smoothstep(edge-.002,edge+.002,vHome.y);bool in_=kind>.5&&kind<1.5;vec3 g=uC1;
-      #if GLAZE==0
-        float fur=n3(vec3(turn*46.,vHome.y*5.,1.))*.65+n3(vec3(turn*120.,vHome.y*9.,4.))*.35,thin=smoothstep(.5,1.02,s);g=mix(uC1,uC2*(.55+.9*n3(vec3(turn*17.,vHome.y*30.,2.))),clamp(smoothstep(.42,.8,fur)*thin*.95+smoothstep(.95,1.,s)*.7,0.,1.));
-        if(in_){vec2 fl=mix(vHome.xz*.78,normalize(vHome.xz+1e-5)*s*.62,smoothstep(.15,.45,s))+(vec2(n3(vHome*14.),n3(vHome*14.+7.))-.5)*.02,q=spots(fl*21.),q2=spots(fl*47.+3.);q=q2.x<q.x*.8?q2:q;float r=1.-smoothstep(.35,.62,q.x),halo=(1.-smoothstep(.55,1.45,q.x))*(1.-r);g=mix(g,vec3(.006,.010,.030),.8);g+=halo*mix(vec3(.02,.16,.62),vec3(.05,.42,.50),q.y)*.62+r*vec3(.035,.05,.085);g+=vec3(.55,.7,1.)*smoothstep(.93,.97,grain)*.12;}
-      #elif GLAZE==1
-        float fire=smoothstep(.45,.85,n3(vHome*vec3(5.,8.,5.))*.7+smoothstep(.86,1.,s)*.55);float pin=smoothstep(.80,.86,n3(vHome*95.));g=mix(uC1*(.9+.16*mid),uC2,fire*.72);g=mix(g,uC2*.55,pin*.8);gGlaze*=1.-pin*.25;
-      #elif GLAZE==2
-        float flow=vHome.y+.10*n3(vec3(turn*2.6,0.,1.))+.05*sin(turn*2.+.6),green=smoothstep(.30,.34,flow+.16*cos(turn-1.));vec3 bare=uC2*(.86+.2*mid);float line=1.-smoothstep(.008,.014,abs(fract(turn*2.2+.12*sin(vHome.y*22.))-.5)*.36);bare=mix(bare,vec3(.10,.055,.035),line*smoothstep(.13,.17,vHome.y)*(1.-smoothstep(.27,.31,vHome.y)));g=mix(bare,uC1*(.45+1.1*soft)*(1.+.5*smoothstep(.9,1.,s)),in_?smoothstep(.35,.6,soft+s*.3):green);
-      #elif GLAZE==3
-        g=mix(uC1*(.6+.8*mid),uC2,smoothstep(.55,.9,soft)*.5);
-      #elif GLAZE==4
-        float web=net(vHome*vec3(26.,22.,26.)+soft*2.);g=mix(uC1*(.82+.26*soft),uC2,smoothstep(.93,1.,s)*.7);g*=1.-.34*(1.-smoothstep(.0,.045,web));
-      #else
-        float fleck=smoothstep(.74,.82,n3(vHome*60.));g=mix(uC1*(.92+.12*mid),uC2,smoothstep(.6,.95,soft)*.45+smoothstep(.95,1.,s)*.5);g=mix(g,vec3(.18,.13,.10),fleck*.7);
-      #endif
-      vec3 c=mix(clay,g,gGlaze);float w=.0062+.0045*n3(vHome*24.),near=kind>1.5?1.:1.-smoothstep(w,w+.0012,vInfo.y),wob=(n3(vHome*18.)-.5)*.05,front=vRun+wob;
-      gLac=near*smoothstep(-.012,.0,uLacquer*1.12-front)*step(.001,uLacquer);gGold=near*smoothstep(-.02,.0,uGold*1.12-front)*step(.001,uGold)*step(h3(floor(vHome*900.)),clamp((uGold*1.12-front)*26.,0.,1.));
-      // raw clay where the glaze chipped along the crack
-      if(kind<1.5){c=mix(c,clay*1.15,(1.-smoothstep(.003,.006,vInfo.y+.004*n3(vHome*90.)))*(1.-gLac)*uCrack);c=mix(c,vec3(.02),(1.-smoothstep(.0009,.0018,vInfo.y))*uCrack*(1.-gLac)*.85);}
-      c=mix(c,vec3(.13,.012,.010),gLac);diffuseColor.rgb=mix(c,vec3(1.,.66,.24),gGold);gGlaze=max(gGlaze,gLac);}`,
+        `
+          #include <color_fragment>
+          {
+            float kind=vInfo.x,s=vInfo.z,turn=atan(vHome.z,vHome.x),grain=n3(vHome*260.),soft=n3(vHome*9.),
+                mid=n3(vHome*34.);
+            vec3 clay=uClay*mix(.72,1.18,n3(vHome*70.))*(.8+.4*grain);
+            float edge=.095+.03*n3(vec3(turn*5.,0.,2.))+.012*sin(turn*3.);
+            gGlaze=kind>1.5?0.:kind>.5?1.:smoothstep(edge-.002,edge+.002,vHome.y); bool in_=kind>.5&&kind<1.5;
+            vec3 g=uC1;
+            #if GLAZE==0
+            float fur=n3(vec3(turn*46.,vHome.y*5.,1.))*.65+n3(vec3(turn*120.,vHome.y*9.,4.))*.35,thin=smoothstep(.5,
+                1.02,s);
+            g=mix(uC1,uC2*(.55+.9*n3(vec3(turn*17.,vHome.y*30.,2.))),clamp(smoothstep(.42,.8,
+                fur)*thin*.95+smoothstep(.95,1.,s)*.7,0.,1.));
+            if(in_){
+              vec2 fl=mix(vHome.xz*.78,normalize(vHome.xz+1e-5)*s*.62,smoothstep(.15,.45,s))+(vec2(n3(vHome*14.),
+                  n3(vHome*14.+7.))-.5)*.02,q=spots(fl*21.),q2=spots(fl*47.+3.);
+              q=q2.x<q.x*.8?q2:q; float r=1.-smoothstep(.35,.62,q.x),halo=(1.-smoothstep(.55,1.45,q.x))*(1.-r);
+              g=mix(g,vec3(.006,.010,.030),.8);
+              g+=halo*mix(vec3(.02,.16,.62),vec3(.05,.42,.50),q.y)*.62+r*vec3(.035,.05,.085);
+              g+=vec3(.55,.7,1.)*smoothstep(.93,.97,grain)*.12;
+            }
+            #elif GLAZE==1
+            float fire=smoothstep(.45,.85,n3(vHome*vec3(5.,8.,5.))*.7+smoothstep(.86,1.,s)*.55);
+            float pin=smoothstep(.80,.86,n3(vHome*95.)); g=mix(uC1*(.9+.16*mid),uC2,fire*.72);
+            g=mix(g,uC2*.55,pin*.8); gGlaze*=1.-pin*.25;
+            #elif GLAZE==2
+            float flow=vHome.y+.10*n3(vec3(turn*2.6,0.,1.))+.05*sin(turn*2.+.6),green=smoothstep(.30,.34,
+                flow+.16*cos(turn-1.));
+            vec3 bare=uC2*(.86+.2*mid);
+            float line=1.-smoothstep(.008,.014,abs(fract(turn*2.2+.12*sin(vHome.y*22.))-.5)*.36);
+            bare=mix(bare,vec3(.10,.055,.035),line*smoothstep(.13,.17,vHome.y)*(1.-smoothstep(.27,.31,vHome.y)));
+            g=mix(bare,uC1*(.45+1.1*soft)*(1.+.5*smoothstep(.9,1.,s)),in_?smoothstep(.35,.6,soft+s*.3):green);
+            #elif GLAZE==3
+            g=mix(uC1*(.6+.8*mid),uC2,smoothstep(.55,.9,soft)*.5);
+            #elif GLAZE==4
+            float web=net(vHome*vec3(26.,22.,26.)+soft*2.); g=mix(uC1*(.82+.26*soft),uC2,smoothstep(.93,1.,s)*.7);
+            g*=1.-.34*(1.-smoothstep(.0,.045,web));
+            #else
+            float fleck=smoothstep(.74,.82,n3(vHome*60.));
+            g=mix(uC1*(.92+.12*mid),uC2,smoothstep(.6,.95,soft)*.45+smoothstep(.95,1.,s)*.5);
+            g=mix(g,vec3(.18,.13,.10),fleck*.7);
+            #endif
+            vec3 c=mix(clay,g,gGlaze);
+            float w=.0062+.0045*n3(vHome*24.),near=kind>1.5?1.:1.-smoothstep(w,w+.0012,vInfo.y),
+                wob=(n3(vHome*18.)-.5)*.05,front=vRun+wob;
+            gLac=near*smoothstep(-.012,.0,uLacquer*1.12-front)*step(.001,uLacquer);
+            gGold=near*smoothstep(-.02,.0,uGold*1.12-front)*step(.001,uGold)*step(h3(floor(vHome*900.)),
+                clamp((uGold*1.12-front)*26.,0.,1.));
+            // raw clay where the glaze chipped along the crack
+            if(kind<1.5){
+              c=mix(c,clay*1.15,(1.-smoothstep(.003,.006,vInfo.y+.004*n3(vHome*90.)))*(1.-gLac)*uCrack);
+              c=mix(c,vec3(.02),(1.-smoothstep(.0009,.0018,vInfo.y))*uCrack*(1.-gLac)*.85);
+            }
+            c=mix(c,vec3(.13,.012,.010),gLac); diffuseColor.rgb=mix(c,vec3(1.,.66,.24),gGold);
+            gGlaze=max(gGlaze,gLac);
+          }
+        `,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -320,8 +385,16 @@ function glazed(name) {
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gGold*.8;')
       .replace(
         '#include <normal_fragment_maps>',
-        `#include <normal_fragment_maps>
-      {float hi=max(gLac,gGold)*.0045*(1.-pow(clamp(vInfo.y/.0095,0.,1.),2.))+(1.-gGlaze)*(1.-gGold)*.0016*n3(vHome*150.)+gGlaze*(1.-gLac)*(GLAZE==1||GLAZE==3||GLAZE==5?.0032:.0011)*n3(vHome*24.);vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float d=dot(px,r1);vec3 gr=sign(d)*(dFdx(hi)*r1+dFdy(hi)*r2);normal=normalize(abs(d)*normal-gr);}`,
+        `
+          #include <normal_fragment_maps>
+          {
+            float hi=max(gLac,gGold)*.0045*(1.-pow(clamp(vInfo.y/.0095,0.,1.),
+                2.))+(1.-gGlaze)*(1.-gGold)*.0016*n3(vHome*150.)+gGlaze*(1.-gLac)*(GLAZE==1||GLAZE==3||GLAZE==5?
+                .0032:.0011)*n3(vHome*24.);
+            vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);
+            float d=dot(px,r1); vec3 gr=sign(d)*(dFdx(hi)*r1+dFdy(hi)*r2); normal=normalize(abs(d)*normal-gr);
+          }
+        `,
       )
       .replace(
         '#include <lights_physical_fragment>',

@@ -2,8 +2,10 @@
 // Nothing is downloaded: the surroundings are built from a few glowing boxes and blurred once, some milliseconds at the start.
 //   const studio = createStudio(renderer, scene, { mood: 'soft', size: 2 });      size: metres, how large the thing is
 //   studio.key, studio.rim: the lights; studio.ground(0.4): how dark the shadow on the floor is; studio.follow(x, z)
-// more: own glowing boxes for mirrors and metal, [[[x, y, z], width, height, brightness, colour], ...]. The side of a metal thing that looks at us shows what stands behind us: nothing there, and it is black
-// mood: soft (glass, bottles, faces), hard (metal, machines), dusk (warm from one side, blue from the other), jewel (watches, rings, chrome; with sharp: 512 for clear mirrors), night (a small light in the dark)
+// more: own glowing boxes for mirrors and metal, [[[x, y, z], width, height, brightness, colour], ...]. The side of a metal thing that
+//     looks at us shows what stands behind us: nothing there, and it is black
+// mood: soft (glass, bottles, faces), hard (metal, machines), dusk (warm from one side, blue from the other), jewel (watches, rings,
+//     chrome; with sharp: 512 for clear mirrors), night (a small light in the dark)
 import * as THREE from 'three';
 
 // each box: place, width and height, brightness, colour. Dark gaps between them give form; light from everywhere looks like plastic
@@ -123,8 +125,10 @@ export function createStudio(
         uniforms: { uDark: { value: shadow } },
         vertexShader:
           'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader:
-          'uniform float uDark;varying vec2 vUv;void main(){float d=length(vUv-.5)*2.;gl_FragColor=vec4(0.,0.,0.,pow(max(0.,1.-d),2.2)*uDark);}',
+        fragmentShader: `
+            uniform float uDark; varying vec2 vUv;
+            void main(){ float d=length(vUv-.5)*2.; gl_FragColor=vec4(0.,0.,0.,pow(max(0.,1.-d),2.2)*uDark); }
+          `,
       }),
     );
   floor.receiveShadow = true;

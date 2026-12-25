@@ -1,9 +1,12 @@
 // Flats and houses from a floor plan: walls with windows and doors, floors, furniture, and the true sun. For real estate, architects, hotels, dolls' houses.
-//   const flat = createRooms({ high: 2.6, walls: [{ from: [0, 0], to: [9, 0], thick: 0.3, open: [{ at: 1.2, wide: 2.4, low: 0, high: 2.3 }] }], floors: [{ room: 'Living', area: [0, 0, 5.4, 6], kind: 'oak' }], things: [['sofa', 2, 1.2, 180], ['plant', 5, 5]] });
+//   const flat = createRooms({ high: 2.6, walls: [{ from: [0, 0], to: [9, 0], thick: 0.3, open: [{ at: 1.2, wide: 2.4, low: 0, high: 2.3 }]
+//       }], floors: [{ room: 'Living', area: [0, 0, 5.4, 6], kind: 'oak' }], things: [['sofa', 2, 1.2, 180], ['plant', 5, 5]] });
 //   scene.add(flat.object);      metres; x to the right, z towards the viewer. flat.glass, flat.lamps (materials: raise emissiveIntensity at night)
-// open     holes in a wall: at (metres from its beginning), wide, low, high (above the floor). door: true gives a leaf that stands open; bare: true only a hole; else a window with frame and glass
+// open   holes in a wall: at (metres from its beginning), wide, low, high (above the floor). door: true gives a leaf that stands open;
+//     bare: true only a hole; else a window with frame and glass
 // floors   kind: oak, tile, stone, deck, carpet; area: [x0, z0, x1, z1]
-// things   [kind, x, z, turn in degrees, options]: bed, sofa, armchair, table (seats), kitchen (long), island, bath, basin, toilet, shower, desk, shelf, wardrobe, rug, lamp, plant, tv, bike, bench, car. furniture(kind, options) gives a single one
+// things   [kind, x, z, turn in degrees, options]: bed, sofa, armchair, table (seats), kitchen (long), island, bath, basin, toilet, shower,
+//     desk, shelf, wardrobe, rug, lamp, plant, tv, bike, bench, car. furniture(kind, options) gives a single one
 // sunAt(latitude, day of the year, hour)      the way to the sun and how high it stands: { way: [x, y, z], up: degrees }; north is -z
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

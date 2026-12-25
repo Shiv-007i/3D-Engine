@@ -26,10 +26,16 @@ const noise = (x, y) => {
 };
 
 export const WIND_GLSL = `
-  uniform vec4 uBreeze;uniform float uBlown;
-  float windHash(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-  float windNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(windHash(i),windHash(i+vec2(1,0)),f.x),mix(windHash(i+vec2(0,1)),windHash(i+1.),f.x),f.y);}
-  float gustAt(vec2 p){p+=500.-uBreeze.xy*uBlown;return smoothstep(.3,.75,windNoise(p*.06)*.7+windNoise(p*.17+9.)*.3)*uBreeze.z;}`;
+  uniform vec4 uBreeze; uniform float uBlown;
+  float windHash(vec2 p){ p=fract(p*vec2(.1031,.103)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+  float windNoise(vec2 p){
+    vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(windHash(i),windHash(i+vec2(1,0)),f.x),mix(windHash(i+vec2(0,1)),windHash(i+1.),f.x),f.y);
+  }
+  float gustAt(vec2 p){
+    p+=500.-uBreeze.xy*uBlown; return smoothstep(.3,.75,windNoise(p*.06)*.7+windNoise(p*.17+9.)*.3)*uBreeze.z;
+  }
+`;
 
 // direction: where it blows to. strength: 0 still, 1 a fresh evening breeze, 2 a storm. speed: metres a second that a gust travels
 export class Wind {

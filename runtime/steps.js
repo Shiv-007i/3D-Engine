@@ -1,8 +1,11 @@
 // Walking, running, stopping and turning like a real person: motion matching.
-// Ten times a second it looks through a few minutes of recorded people for the moment that fits best to how he stands now and to where he wants to go,
-// jumps there, and lets the difference die away on a spring. After "Learned Motion Matching" and orangeduck's example code (MIT License, Copyright (c) 2021 Daniel Holden).
+// Ten times a second it looks through a few minutes of recorded people for the moment that fits best to how he stands now and to where he
+//     wants to go,
+// jumps there, and lets the difference die away on a spring. After "Learned Motion Matching" and orangeduck's example code (MIT License,
+//     Copyright (c) 2021 Daniel Holden).
 //   const steps = new Steps(await (await fetch('/steps/steps.steps.bin')).arrayBuffer(), places);      places: where the joints were built, by name
-//   steps.update(dt, { x, z, toX, toZ, turn, toTurn });      speeds now and wanted in m/s, seen from him; turning now in rad/s and how far he still has to turn
+//   steps.update(dt, { x, z, toX, toZ, turn, toTurn });
+//       speeds now and wanted in m/s, seen from him; turning now in rad/s and how far he still has to turn
 import * as THREE from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),

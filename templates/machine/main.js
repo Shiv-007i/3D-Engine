@@ -4,7 +4,8 @@ import { createStage } from '../../runtime/stage.js';
 import { createStudio } from '../../runtime/studio.js';
 import { createWatch } from './watch.js';
 
-// eye, look, lens: the camera. turn, nod, roll: how the watch is held. apart: 0 closed, 1 in pieces. train: only the wheels come back. clear: those over the tick slide away. pace: the speed of time. bare: how much is shown as bare triangles
+// eye, look, lens: the camera. turn, nod, roll: how the watch is held. apart: 0 closed, 1 in pieces. train: only the wheels come back.
+//     clear: those over the tick slide away. pace: the speed of time. bare: how much is shown as bare triangles
 const SHOTS = {
   hero: {
     eye: [0, 0.12, 4.1],

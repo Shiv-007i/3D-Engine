@@ -6,7 +6,8 @@
 // kind     wood, iron, clay, stone, cloth, straw, skin, rind, flesh. colour; second: the other colour of a pattern
 // texel    pixels for one unit. Use the same number for everything in a scene: mixed sizes are the first thing people notice
 // stamp    { to: [0, 0, 1], rows: ['.##.', '#..#'], colours: { '#': '#201812' }, lift: 0 }: a small drawing on the side that looks that way
-// After painters' rules: light and dark first, from above; dark leans to blue, light to yellow; a sharp light line on worn edges, a dark line under them; few steps.
+// After painters' rules: light and dark first, from above; dark leans to blue, light to yellow; a sharp light line on worn edges, a dark
+//     line under them; few steps.
 import * as THREE from 'three';
 
 const { floor, ceil, max, min, abs, hypot, sin, cos, atan2, PI } = Math,

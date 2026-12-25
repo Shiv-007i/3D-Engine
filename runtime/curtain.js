@@ -1,12 +1,16 @@
 // The loading page as the first scene: it draws while the work is built, tells the truth about the progress, and opens into the first picture.
 //   import { createCurtain } from './engine/curtain.js';
-//   const curtain = createCurtain({ scene: 'horizon', title: 'Last Light', colours: { ground: '#06141f', line: '#ffb04a' } });      at once, before anything heavy
-//   const sea = await curtain.step(4, () => createOcean({}));  const ship = await curtain.step(2, () => makeShip());      number: how heavy this step is; between steps the picture goes on
+//   const curtain = createCurtain({ scene: 'horizon', title: 'Last Light', colours: { ground: '#06141f', line: '#ffb04a' } });
+//       at once, before anything heavy
+//   const sea = await curtain.step(4, () => createOcean({}));  const ship = await curtain.step(2, () => makeShip());
+//       number: how heavy this step is; between steps the picture goes on
 //   await curtain.step(3, () => warm(renderer, scene, camera));
 //   await curtain.open({ during(k) { camera.position.z = 20 - 8 * k; } });      k 0 to 1 while it opens; sets window.ready
-// scene   horizon (a line that becomes the edge of the sea and opens up and down), crack (a crack runs from a blow, fills with gold, the halves part), iris (a ring closes, then widens as an eye), sheet (paper is folded away), or your own function (c, w, h, p, t, out)
+// scene   horizon (a line that becomes the edge of the sea and opens up and down), crack (a crack runs from a blow, fills with gold, the
+//     halves part), iris (a ring closes, then widens as an eye), sheet (paper is folded away), or your own function (c, w, h, p, t, out)
 //         p progress 0 to 1, t seconds, out 0 to 1 while it leaves; c is a 2D canvas, already cleared. When out is 1 nothing may be left
-// least, most: seconds it is seen at least and waits at most for its own drawing. Put background: <ground> into the CSS of the page too, then there is no flash before the script
+// least, most: seconds it is seen at least and waits at most for its own drawing. Put background: <ground> into the CSS of the page too,
+//     then there is no flash before the script
 const { sin, cos, PI, min, max, exp, hypot } = Math,
   clamp = (x) => min(1, max(0, x)),
   glide = (k) => k * k * k * (k * (k * 6 - 15) + 10),
@@ -206,7 +210,10 @@ export function createCurtain({
   box.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:hidden;touch-action:none';
   view.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
   const word = document.createElement('div');
-  word.style.cssText = `position:absolute;left:0;right:0;top:${{ horizon: 34, crack: 74, iris: 70, sheet: 44 }[scene] ?? 34}%;text-align:center;overflow:hidden;color:${k.words};font:${font};padding-bottom:.12em`;
+  word.style.cssText = `
+    position:absolute; left:0; right:0; top:${{ horizon: 34, crack: 74, iris: 70, sheet: 44 }[scene] ?? 34}%;
+    text-align:center; overflow:hidden; color:${k.words}; font:${font}; padding-bottom:.12em
+  `;
   const inner = document.createElement('span');
   inner.textContent = title;
   inner.style.cssText = 'display:inline-block';

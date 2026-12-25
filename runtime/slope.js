@@ -1,9 +1,14 @@
 // Downhill from the side: an endless-looking course of snow (or sand, or roofs) with crests, gaps and stones, and somebody who glides over it, jumps, turns over in the air, lands or falls. For 2.5D games in front of painted layers (layers.js).
-//   const course = createCourse({ long: 2600, seed: 3 });      course.y(x), course.lean(x) (angle of the ground), course.gap(x), course.things: [{ kind: 'stone' | 'gap' | 'light', x, y, ... }]
-//   const rider = createRider(course);      each picture: rider.update(seconds, hold)      hold: is the one button down? On the ground it jumps, in the air it turns backwards
-//   rider.x, .y, .turn (its angle), .speed, .air (seconds in the air), .down (seconds until it stands again), .flips; rider.on(event)   'jump', 'land', 'flip', 'fall', 'light', 'end'
+//   const course = createCourse({ long: 2600, seed: 3 });
+//       course.y(x), course.lean(x) (angle of the ground), course.gap(x), course.things: [{ kind: 'stone' | 'gap' | 'light', x, y, ... }]
+//   const rider = createRider(course);
+//       each picture: rider.update(seconds, hold)
+//       hold: is the one button down? On the ground it jumps, in the air it turns backwards
+//   rider.x, .y, .turn (its angle), .speed, .air (seconds in the air), .down (seconds until it stands again), .flips; rider.on(event)
+//       'jump', 'land', 'flip', 'fall', 'light', 'end'
 //   robot(rider, course)   true if it would press the button now: for tests, trailers and the world behind the title
-//   const snow = createGround(course, world.uniforms);  scene.add(snow.object);  snow.update(cameraX, half of the width one sees)      the moods of createLayers colour it
+//   const snow = createGround(course, world.uniforms);  scene.add(snow.object);  snow.update(cameraX, half of the width one sees)
+//       the moods of createLayers colour it
 //   const scarf = createScarf({ colour: '#ff5a3c' });  scarf.update(seconds, x, y, vx, vy)
 import * as THREE from 'three';
 
@@ -320,10 +325,36 @@ export function createGround(course, U, { deep = 60, step = 0.5, most = 420, z =
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        vertexShader:
-          'attribute float under;varying float vU;varying vec2 vP;varying float vX;void main(){vU=under;vP=position.xy;vec4 q=modelViewMatrix*vec4(position,1.);vX=q.x/-q.z;gl_Position=projectionMatrix*q;}',
-        fragmentShader: `uniform vec3 uGlow,uLit,uShade,uAir,uLow;uniform vec4 uSun;uniform float uTime,uBack;varying float vU;varying vec2 vP;varying float vX;float lh(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);}
-      void main(){vec3 snow=mix(uLit,vec3(.88,.95,1.12),.32),blue=mix(uShade,uAir,.35);float n=ln(vec2(vP.x*.16+vU*.3,vU*1.5))*.6+ln(vec2(vP.x*.7+vU,vU*4.))*.4,l=exp(-vU*.42)*.62+.2+(n-.5)*.34*smoothstep(0.,1.2,vU);float drift=smoothstep(.5,.62,ln(vec2(vP.x*.09-vU*.12,vU*.55+3.)))*smoothstep(.4,1.8,vU)*.2;vec3 c=mix(blue,snow,clamp(l+drift,0.,1.));float near=exp(-pow((uSun.x-vX)*1.3,2.));c+=uGlow*uSun.w*(exp(-vU*7.)*(.25+.65*near)+exp(-vU*.8)*near*.12);vec2 cell=fract(vP*5.)-.5;float spark=step(.985,lh(floor(vP*5.)))*(1.-smoothstep(.04,.2,length(cell)))*smoothstep(.75,1.,sin(uTime*2.+lh(floor(vP*5.)+4.)*40.+vP.x))*exp(-vU*.7);c+=(uGlow*.6+.4)*spark*.6;c=mix(c,mix(uAir,uLow,.3),uBack*.38);c=mix(c,uShade*.7,smoothstep(3.,26.,vU)*.55);c=max(vec3(0.),mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.35));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`,
+        vertexShader: `
+            attribute float under; varying float vU; varying vec2 vP; varying float vX;
+            void main(){
+              vU=under; vP=position.xy; vec4 q=modelViewMatrix*vec4(position,1.); vX=q.x/-q.z;
+              gl_Position=projectionMatrix*q;
+            }
+          `,
+        fragmentShader: `
+          uniform vec3 uGlow,uLit,uShade,uAir,uLow; uniform vec4 uSun; uniform float uTime,uBack; varying float vU;
+          varying vec2 vP; varying float vX;
+          float lh(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+          float ln(vec2 p){
+            vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+            return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);
+          }
+          void main(){
+            vec3 snow=mix(uLit,vec3(.88,.95,1.12),.32),blue=mix(uShade,uAir,.35);
+            float n=ln(vec2(vP.x*.16+vU*.3,vU*1.5))*.6+ln(vec2(vP.x*.7+vU,vU*4.))*.4,
+                l=exp(-vU*.42)*.62+.2+(n-.5)*.34*smoothstep(0.,1.2,vU);
+            float drift=smoothstep(.5,.62,ln(vec2(vP.x*.09-vU*.12,vU*.55+3.)))*smoothstep(.4,1.8,vU)*.2;
+            vec3 c=mix(blue,snow,clamp(l+drift,0.,1.)); float near=exp(-pow((uSun.x-vX)*1.3,2.));
+            c+=uGlow*uSun.w*(exp(-vU*7.)*(.25+.65*near)+exp(-vU*.8)*near*.12); vec2 cell=fract(vP*5.)-.5;
+            float spark=step(.985,lh(floor(vP*5.)))*(1.-smoothstep(.04,.2,length(cell)))*smoothstep(.75,1.,
+                sin(uTime*2.+lh(floor(vP*5.)+4.)*40.+vP.x))*exp(-vU*.7);
+            c+=(uGlow*.6+.4)*spark*.6; c=mix(c,mix(uAir,uLow,.3),uBack*.38);
+            c=mix(c,uShade*.7,smoothstep(3.,26.,vU)*.55);
+            c=max(vec3(0.),mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.35)); gl_FragColor=vec4(c,1.);
+            \n#include <colorspace_fragment>\n
+          }
+        `,
       }),
     );
     m.frustumCulled = false;

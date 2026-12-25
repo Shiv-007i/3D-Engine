@@ -1,5 +1,6 @@
 // node cli.mjs model <file.js> [export] [sheet.webp]      a model written in code, seen from every side on one sheet, with its true size and what is wrong with it
-// The file gives a function that returns a three.js object or a geometry:  export default () => new THREE.Mesh(...)   It may import 'three' and files of runtime/
+// The file gives a function that returns a three.js object or a geometry:  export default () => new THREE.Mesh(...)   It may import 'three'
+//     and files of runtime/
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -1,13 +1,17 @@
 // A living sea to the horizon, the sky over it, things that float on it, and the beam of a lighthouse. One draw for the water, no textures, no library.
-//   const ocean = createOcean({ mood: 'dusk', wind: 9, from: 0.6 });  scene.add(ocean.object);          wind: m/s, 2 calm to 16 storm; from: its direction in radians
+//   const ocean = createOcean({ mood: 'dusk', wind: 9, from: 0.6 });  scene.add(ocean.object);
+//       wind: m/s, 2 calm to 16 storm; from: its direction in radians
 //   ocean.update(camera, seconds);                                                                       every frame
-//   const boat = ocean.float(ship, { long: 24, wide: 7, deep: 1.2 });  boat.update(seconds, { gas: 1, helm: 0.2 });      it rides the waves, leaves foam behind, and can be steered
+//   const boat = ocean.float(ship, { long: 24, wide: 7, deep: 1.2 });  boat.update(seconds, { gas: 1, helm: 0.2 });
+//       it rides the waves, leaves foam behind, and can be steered
 //   const lamp = ocean.lighthouse({ at: [80, 32, -140], every: 9 });                                     its light sweeps over water and haze
 //   ocean.shore(x, z, radius)   rocks: a ship that touches them is pushed aside and slides along; boat.state.touch tells
 //   ocean.height(x, z)   where the surface is now, at that very place
-// Sun, moon and stars are in the sky already (at uniforms.uSunWay): do not add a second disc. Foam, bow wave and wake come from float(): do not add meshes for them.
+// Sun, moon and stars are in the sky already (at uniforms.uSunWay): do not add a second disc. Foam, bow wave and wake come from float(): do
+//     not add meshes for them.
 // Moods: noon, dusk, night, storm; ocean.mood('night', 0.5) walks there halfway. Add ocean.lights to the scene for everything else.
-// Waves after Gerstner: every drop goes in a circle, so crests are sharp and troughs flat. After GPU Gems 1, ch. 1, and measured seas; code is our own.
+// Waves after Gerstner: every drop goes in a circle, so crests are sharp and troughs flat. After GPU Gems 1, ch. 1, and measured seas; code
+//     is our own.
 import * as THREE from 'three';
 
 const { sin, cos, sqrt, exp, PI, max, min, hypot, atan2 } = Math,
@@ -68,21 +72,39 @@ const MOODS = {
   },
 };
 const SKY = `
-  uniform vec3 uTop,uLow,uSunWay,uSunColour,uLampAt,uLampWay,uLampColour;uniform float uHaze,uTime,uPower,uClouds;
-  float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
-  float cloud(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n2(p);p=p*2.03+vec2(17.,9.);a*=.5;}return s;}
+  uniform vec3 uTop,uLow,uSunWay,uSunColour,uLampAt,uLampWay,uLampColour; uniform float uHaze,uTime,uPower,uClouds;
+  float h2(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+  float n2(vec2 p){
+    vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);
+  }
+  float cloud(vec2 p){
+    float a=.5,s=0.;
+    for(int i=0;i<4;i++){ s+=a*n2(p); p=p*2.03+vec2(17.,9.); a*=.5; }
+    return s;
+  }
   // the sky in one direction; the water mirrors the very same one, so they always fit
-  vec3 sky(vec3 d,float fine){float h=max(d.y,0.);vec3 c=mix(uLow,uTop,1.-exp(-h*3.6));float s=max(dot(d,uSunWay),0.);c+=uSunColour*(pow(s,8.)*.16+pow(s,64.)*.22)*min(1.,uPower*.5);
-    if(fine>0.&&d.y>.015){vec2 p=d.xz/(d.y+.12)*1.15+uTime*vec2(.006,.003);float k=smoothstep(.62-uClouds*.34,.98-uClouds*.3,cloud(p)+.12*cloud(p*3.1));float lit=clamp(cloud(p+uSunWay.xz*.22)-cloud(p)+.55,0.,1.);vec3 body=mix(mix(uTop,uLow,.45)*.72,uLow*.75+uSunColour*.38*min(1.,uPower),lit);c=mix(c,body,k*.82*fine*smoothstep(.015,.14,d.y));}
-    return c;}`;
+  vec3 sky(vec3 d,float fine){
+    float h=max(d.y,0.); vec3 c=mix(uLow,uTop,1.-exp(-h*3.6)); float s=max(dot(d,uSunWay),0.);
+    c+=uSunColour*(pow(s,8.)*.16+pow(s,64.)*.22)*min(1.,uPower*.5);
+    if(fine>0.&&d.y>.015){
+      vec2 p=d.xz/(d.y+.12)*1.15+uTime*vec2(.006,.003);
+      float k=smoothstep(.62-uClouds*.34,.98-uClouds*.3,cloud(p)+.12*cloud(p*3.1));
+      float lit=clamp(cloud(p+uSunWay.xz*.22)-cloud(p)+.55,0.,1.);
+      vec3 body=mix(mix(uTop,uLow,.45)*.72,uLow*.75+uSunColour*.38*min(1.,uPower),lit);
+      c=mix(c,body,k*.82*fine*smoothstep(.015,.14,d.y));
+    }
+    return c;
+  }
+`;
 
 export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, detail = 1 } = {}) {
   let s = seed * 7919 + 13;
   const next = () => (s = (s * 16807) % 2147483647) / 2147483647,
     waves = [],
     object = new THREE.Group();
-  // long swell first, each next wave a bit over half as long; directions fan out from the wind, more for the short ones; no length divides another, so the pattern never comes back
+  // long swell first, each next wave a bit over half as long; directions fan out from the wind, more for the short ones; no length divides
+  //     another, so the pattern never comes back
   const longest = 5.5 * wind ** 1.15;
   for (let i = 0; i < WAVES; i++) {
     const l = max(1.4, longest * 0.71 ** i * (0.92 + next() * 0.16)),
@@ -142,43 +164,95 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
       uniforms: U,
       side: THREE.DoubleSide,
       vertexShader: `
-      uniform float uTime,uCalm;uniform vec4 uWaveA[${WAVES}];uniform vec3 uWaveB[${WAVES}];varying vec3 vAt;varying vec2 vFlat;varying float vFar;
-      void main(){vec2 f=(modelMatrix*vec4(position,1.)).xz;vec3 o=vec3(f.x,0.,f.y);float far=distance(f,cameraPosition.xz);
-        for(int i=0;i<${WAVES};i++){vec4 a=uWaveA[i];vec3 b=uWaveB[i];float keep=uCalm*(1.-smoothstep(9.,26.,far*a.z*.035));float t=a.z*dot(a.xy,f)-a.w*uTime+b.z,h=b.x*keep;o.y+=h*sin(t);o.xz+=a.xy*(b.y*h*cos(t));}
-        vAt=o;vFlat=f;vFar=far;gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);}`,
+        uniform float uTime,uCalm; uniform vec4 uWaveA[${WAVES}]; uniform vec3 uWaveB[${WAVES}]; varying vec3 vAt;
+        varying vec2 vFlat; varying float vFar;
+        void main(){
+          vec2 f=(modelMatrix*vec4(position,1.)).xz; vec3 o=vec3(f.x,0.,f.y); float far=distance(f,cameraPosition.xz);
+          for(int i=0;i<${WAVES};i++){
+            vec4 a=uWaveA[i]; vec3 b=uWaveB[i]; float keep=uCalm*(1.-smoothstep(9.,26.,far*a.z*.035));
+            float t=a.z*dot(a.xy,f)-a.w*uTime+b.z,h=b.x*keep; o.y+=h*sin(t); o.xz+=a.xy*(b.y*h*cos(t));
+          }
+          vAt=o; vFlat=f; vFar=far; gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);
+        }
+      `,
       fragmentShader: `
-      ${SKY} uniform vec3 uDeep,uShine;uniform float uCalm,uWind,uHullOn;uniform vec2 uDrift,uHullWay;uniform vec4 uWaveA[${WAVES}],uTrail[${TRAIL}],uHull;uniform vec3 uWaveB[${WAVES}];varying vec3 vAt;varying vec2 vFlat;varying float vFar;
-      vec2 ripple(vec2 p,float s,float t){vec2 e=vec2(.14,0.);p*=s;float a=n2(p+t);return vec2(n2(p+e+t)-a,n2(p+e.yx+t)-a)/e.x;}
-      void main(){
-        // the slope of the sea is worked out anew for every pixel; J tells how far the surface is pressed together: there it breaks
-        vec3 n=vec3(0.,1.,0.);float jx=1.,jz=1.,jm=0.;for(int i=0;i<${WAVES};i++){vec4 a=uWaveA[i];vec3 b=uWaveB[i];float keep=uCalm*(1.-smoothstep(5.,17.,vFar*a.z*.03));float t=a.z*dot(a.xy,vFlat)-a.w*uTime+b.z,wa=a.z*b.x*keep,c=cos(t),q=b.y*wa*sin(t);n.xz-=a.xy*wa*c;n.y-=q;jx-=a.x*a.x*q;jz-=a.y*a.y*q;jm-=a.x*a.y*q;}
-        n=normalize(n);float J=jx*jz-jm*jm,near=exp(-vFar*.012),mid=exp(-vFar*.0035);
-        vec2 w=uDrift*uTime,r=ripple(vFlat-w*.9,.55,0.)*.055*mid+ripple(vFlat*mat2(.8,.6,-.6,.8)-w*1.5,1.7,3.)*.05*mid+ripple(vFlat*mat2(.6,-.8,.8,.6)-w*2.1,5.1,7.)*.05*near;n=normalize(n+vec3(r.x,0.,r.y)*(.55+uWind*.055));
-        vec3 v=normalize(cameraPosition-vAt);float face=max(dot(n,v),0.);if(dot(n,v)<.04){n=normalize(n+v*(.04-dot(n,v)));face=.04;}
-        float rough=mix(.03,.32,1.-exp(-vFar*.004)),fresnel=.02+.98*pow(max(1.-face,0.),5.)*(1.-rough*.75);
-        vec3 m=reflect(-v,n);m.y=abs(m.y);vec3 mirror=sky(normalize(m+vec3(0.,rough*.35,0.)),.55);
-        // light that comes through the thin top of a wave, seen against the sun
-        float crest=clamp(vAt.y*.32/(uWind*.11)+.32,0.,1.5),through=pow(max(dot(v,-uSunWay)*.5+.5,0.),3.)*crest*crest;
-        vec3 body=uDeep+uShine*(through*.85*min(1.3,uPower*.6)+.075*crest*min(1.,uPower)+pow(max(1.-face,0.),2.)*.05*min(1.,uPower));vec3 c=mix(body,mirror,fresnel);
-        // the path of sun or moon: many small mirrors, wider far away
-        vec3 h=normalize(uSunWay+v);float nh=max(dot(n,h),0.),a2=pow(.045+rough*.5,2.),gl=a2/(3.14159*pow(nh*nh*(a2-1.)+1.,2.));c+=uSunColour*uPower*min(gl*.055,7.)*smoothstep(-.05,.12,uSunWay.y);
-        // foam: on crests that break, in streaks along the wind, round the hull and in the trail
-        vec2 fp=vFlat*.55;float net=1.-abs(n2(fp+w*.12)*2.-1.),fine=n2(vFlat*2.6-w*.3),lace=smoothstep(.35,.95,net*.62+fine*.5);float white=smoothstep(.82-.012*uWind,.3,J+fine*.12)*lace*1.3+smoothstep(.42,.0,J)*.7+smoothstep(.62,1.,crest+fine*.16-.05)*lace*smoothstep(8.,14.,uWind)*.95*mid;
-        float streak=smoothstep(.72,.95,n2(vec2(dot(vFlat,uDrift)*.05,dot(vFlat,vec2(-uDrift.y,uDrift.x))*.42)))*smoothstep(7.,15.,uWind)*.22*lace;white+=streak*mid;
-        if(uHullOn>.5){vec2 d=vFlat-uHull.xy,q=vec2(dot(d,uHullWay),dot(d,vec2(-uHullWay.y,uHullWay.x)));float e=length(q/vec2(uHull.z*.56,uHull.w*.62));white+=(1.-smoothstep(.86,1.34,e+fine*.24-.12))*.9*lace*min(1.,.35+uHullOn-1.);
-          // the bow wave: two arms that open behind the bow, thick at the hull, torn and thin further out
-          float back=uHull.z*.5-q.x;if(back>0.){float go=uHullOn-1.,arm=uHull.w*.5*smoothstep(0.,uHull.z*.3,back)+back*.17,thick=.35+back*.045,off=(abs(q.y)-arm)/thick;white+=exp(-off*off)*exp(-back/(uHull.z*1.1))*go*(.3+1.1*lace)*smoothstep(0.,1.5,back);}
-          // the foam of the trail is a fine net: closed and white behind the stern, then holes grow in it until only threads are left
-          float tn=n2(vFlat*1.3-w*.1)*.5+n2(vFlat*3.7+7.)*.3+n2(vFlat*8.3)*.2,tw=1.-abs(n2(vFlat*2.1+3.)*2.-1.);float web=tn*.62+tw*.42;
-          for(int i=0;i<${TRAIL}-1;i++){vec4 a=uTrail[i],b=uTrail[i+1];if(a.w<=0.||b.w<=0.)continue;vec2 k=b.xy-a.xy,o=vFlat-a.xy;float t=clamp(dot(o,k)/max(dot(k,k),1e-4),0.,1.),dd=length(o-k*t),wd=mix(a.z,b.z,t),st=mix(a.w,b.w,t);float edge=exp(-pow((dd-wd)/(wd*.2+.35),2.))*.95,core=(1.-smoothstep(wd*.45,wd*1.05,dd))*.72;float hole=mix(.8,.36,st*st);white=max(white,min(1.,edge+core)*(.3+.55*st)*smoothstep(hole-.08,hole+.3,web)*smoothstep(0.,.12,st));}}
-        white=clamp(white,0.,1.);vec3 foam=mix(uLow,uTop,.4)*.72+uSunColour*uPower*.17*(.55+.45*max(dot(n,uSunWay),0.));foam=mix(foam,vec3(dot(foam,vec3(.3,.5,.2))),.55)*1.45;      // paler and brighter than the sky, or it vanishes in the mirror at dusk
-
-        // the lamp: a cone that lies on the water and glitters towards the eye
-        vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(min(lg*1.3,.6)+.05*pow(max(dot(n,-l),0.),2.)*(.25+crest)+.003);foam+=lamp*.2;
-        c=mix(c,foam,white*.9);float hz=1.-exp(-pow(vFar*uHaze,1.35));vec3 away=normalize(vec3(-v.x,.012,-v.z));c=mix(c,sky(away,0.),hz);if(!(c.r+c.g+c.b<1e4))c=uLow;gl_FragColor=vec4(clamp(c,0.,40.),1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
+        ${SKY} uniform vec3 uDeep,uShine; uniform float uCalm,uWind,uHullOn; uniform vec2 uDrift,uHullWay;
+        uniform vec4 uWaveA[${WAVES}],uTrail[${TRAIL}],uHull; uniform vec3 uWaveB[${WAVES}]; varying vec3 vAt;
+        varying vec2 vFlat; varying float vFar;
+        vec2 ripple(vec2 p,float s,float t){
+          vec2 e=vec2(.14,0.); p*=s; float a=n2(p+t); return vec2(n2(p+e+t)-a,n2(p+e.yx+t)-a)/e.x;
+        }
+        void main(){
+          // the slope of the sea is worked out anew for every pixel; J tells how far the surface is pressed together: there it breaks
+          vec3 n=vec3(0.,1.,0.); float jx=1.,jz=1.,jm=0.;
+          for(int i=0;i<${WAVES};i++){
+            vec4 a=uWaveA[i]; vec3 b=uWaveB[i]; float keep=uCalm*(1.-smoothstep(5.,17.,vFar*a.z*.03));
+            float t=a.z*dot(a.xy,vFlat)-a.w*uTime+b.z,wa=a.z*b.x*keep,c=cos(t),q=b.y*wa*sin(t); n.xz-=a.xy*wa*c;
+            n.y-=q; jx-=a.x*a.x*q; jz-=a.y*a.y*q; jm-=a.x*a.y*q;
+          }
+          n=normalize(n); float J=jx*jz-jm*jm,near=exp(-vFar*.012),mid=exp(-vFar*.0035);
+          vec2 w=uDrift*uTime,r=ripple(vFlat-w*.9,.55,0.)*.055*mid+ripple(vFlat*mat2(.8,.6,-.6,.8)-w*1.5,1.7,
+              3.)*.05*mid+ripple(vFlat*mat2(.6,-.8,.8,.6)-w*2.1,5.1,7.)*.05*near;
+          n=normalize(n+vec3(r.x,0.,r.y)*(.55+uWind*.055)); vec3 v=normalize(cameraPosition-vAt);
+          float face=max(dot(n,v),0.);
+          if(dot(n,v)<.04){ n=normalize(n+v*(.04-dot(n,v))); face=.04; }
+          float rough=mix(.03,.32,1.-exp(-vFar*.004)),fresnel=.02+.98*pow(max(1.-face,0.),5.)*(1.-rough*.75);
+          vec3 m=reflect(-v,n); m.y=abs(m.y); vec3 mirror=sky(normalize(m+vec3(0.,rough*.35,0.)),.55);
+          // light that comes through the thin top of a wave, seen against the sun
+          float crest=clamp(vAt.y*.32/(uWind*.11)+.32,0.,1.5),through=pow(max(dot(v,-uSunWay)*.5+.5,0.),
+              3.)*crest*crest;
+          vec3 body=uDeep+uShine*(through*.85*min(1.3,uPower*.6)+.075*crest*min(1.,uPower)+pow(max(1.-face,0.),
+              2.)*.05*min(1.,uPower));
+          vec3 c=mix(body,mirror,fresnel);
+          // the path of sun or moon: many small mirrors, wider far away
+          vec3 h=normalize(uSunWay+v);
+          float nh=max(dot(n,h),0.),a2=pow(.045+rough*.5,2.),gl=a2/(3.14159*pow(nh*nh*(a2-1.)+1.,2.));
+          c+=uSunColour*uPower*min(gl*.055,7.)*smoothstep(-.05,.12,uSunWay.y);
+          // foam: on crests that break, in streaks along the wind, round the hull and in the trail
+          vec2 fp=vFlat*.55;
+          float net=1.-abs(n2(fp+w*.12)*2.-1.),fine=n2(vFlat*2.6-w*.3),lace=smoothstep(.35,.95,net*.62+fine*.5);
+          float white=smoothstep(.82-.012*uWind,.3,J+fine*.12)*lace*1.3+smoothstep(.42,.0,J)*.7+smoothstep(.62,1.,
+              crest+fine*.16-.05)*lace*smoothstep(8.,14.,uWind)*.95*mid;
+          float streak=smoothstep(.72,.95,n2(vec2(dot(vFlat,uDrift)*.05,dot(vFlat,vec2(-uDrift.y,
+              uDrift.x))*.42)))*smoothstep(7.,15.,uWind)*.22*lace;
+          white+=streak*mid;
+          if(uHullOn>.5){
+            vec2 d=vFlat-uHull.xy,q=vec2(dot(d,uHullWay),dot(d,vec2(-uHullWay.y,uHullWay.x)));
+            float e=length(q/vec2(uHull.z*.56,uHull.w*.62));
+            white+=(1.-smoothstep(.86,1.34,e+fine*.24-.12))*.9*lace*min(1.,.35+uHullOn-1.);
+            // the bow wave: two arms that open behind the bow, thick at the hull, torn and thin further out
+            float back=uHull.z*.5-q.x;
+            if(back>0.){
+              float go=uHullOn-1.,arm=uHull.w*.5*smoothstep(0.,uHull.z*.3,back)+back*.17,thick=.35+back*.045,
+              off=(abs(q.y)-arm)/thick;
+              white+=exp(-off*off)*exp(-back/(uHull.z*1.1))*go*(.3+1.1*lace)*smoothstep(0.,1.5,back);
+            }
+            // the foam of the trail is a fine net: closed and white behind the stern, then holes grow in it until only threads are left
+            float tn=n2(vFlat*1.3-w*.1)*.5+n2(vFlat*3.7+7.)*.3+n2(vFlat*8.3)*.2,tw=1.-abs(n2(vFlat*2.1+3.)*2.-1.);
+            float web=tn*.62+tw*.42;
+            for(int i=0;i<${TRAIL}-1;i++){
+              vec4 a=uTrail[i],b=uTrail[i+1]; if(a.w<=0.||b.w<=0.)continue; vec2 k=b.xy-a.xy,o=vFlat-a.xy;
+              float t=clamp(dot(o,k)/max(dot(k,k),1e-4),0.,1.),dd=length(o-k*t),wd=mix(a.z,b.z,t),st=mix(a.w,b.w,t);
+              float edge=exp(-pow((dd-wd)/(wd*.2+.35),2.))*.95,core=(1.-smoothstep(wd*.45,wd*1.05,dd))*.72;
+              float hole=mix(.8,.36,st*st);
+              white=max(white,min(1.,edge+core)*(.3+.55*st)*smoothstep(hole-.08,hole+.3,web)*smoothstep(0.,.12,st));
+            }
+          }
+          white=clamp(white,0.,1.);
+          vec3 foam=mix(uLow,uTop,.4)*.72+uSunColour*uPower*.17*(.55+.45*max(dot(n,uSunWay),0.));
+          foam=mix(foam,vec3(dot(foam,vec3(.3,.5,.2))),.55)*1.45;
+          // paler and brighter than the sky, or it vanishes in the mirror at dusk
+          // the lamp: a cone that lies on the water and glitters towards the eye
+          vec3 l=vAt-uLampAt; float ld=length(l); l/=ld;
+          float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);
+          vec3 lh=normalize(v-l); float lg=pow(max(dot(n,lh),0.),90.); vec3 lamp=uLampColour*cone;
+          c+=lamp*(min(lg*1.3,.6)+.05*pow(max(dot(n,-l),0.),2.)*(.25+crest)+.003); foam+=lamp*.2;
+          c=mix(c,foam,white*.9); float hz=1.-exp(-pow(vFar*uHaze,1.35)); vec3 away=normalize(vec3(-v.x,.012,-v.z));
+          c=mix(c,sky(away,0.),hz); if(!(c.r+c.g+c.b<1e4))c=uLow; gl_FragColor=vec4(clamp(c,0.,40.),1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
     }),
   );
   sea.frustumCulled = false;
@@ -189,15 +263,29 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
       uniforms: U,
       side: THREE.BackSide,
       depthWrite: false,
-      vertexShader:
-        'varying vec3 vWay;void main(){vWay=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}',
-      fragmentShader: `${SKY} varying vec3 vWay;
-      void main(){vec3 d=normalize(vWay);vec3 c=sky(vec3(d.x,max(d.y,.004),d.z),1.);float s=dot(d,uSunWay);c+=uSunColour*uPower*(smoothstep(.99955,.99975,s)*2.2+pow(max(s,0.),900.)*.5);
-        float dark=1.-smoothstep(.005,.018,dot(uTop,vec3(.33)));if(dark>0.&&d.y>.02){vec2 p=vec2(atan(d.z,d.x)*90.,d.y*150.);float k=h2(floor(p));vec2 f=fract(p)-.5;c+=vec3(.8,.88,1.)*step(.985,k)*smoothstep(.22,.0,length(f))*dark*smoothstep(.02,.3,d.y)*(.6+.4*sin(uTime*2.+k*400.));}
-        gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
+      vertexShader: `
+          varying vec3 vWay;
+          void main(){
+            vWay=position; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+            gl_Position.z=gl_Position.w*.99999;
+          }
+        `,
+      fragmentShader: `
+        ${SKY} varying vec3 vWay;
+        void main(){
+          vec3 d=normalize(vWay); vec3 c=sky(vec3(d.x,max(d.y,.004),d.z),1.); float s=dot(d,uSunWay);
+          c+=uSunColour*uPower*(smoothstep(.99955,.99975,s)*2.2+pow(max(s,0.),900.)*.5);
+          float dark=1.-smoothstep(.005,.018,dot(uTop,vec3(.33)));
+          if(dark>0.&&d.y>.02){
+            vec2 p=vec2(atan(d.z,d.x)*90.,d.y*150.); float k=h2(floor(p)); vec2 f=fract(p)-.5;
+            c+=vec3(.8,.88,1.)*step(.985,k)*smoothstep(.22,.0,length(f))*dark*smoothstep(.02,.3,
+                d.y)*(.6+.4*sin(uTime*2.+k*400.));
+          }
+          gl_FragColor=vec4(c,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
     }),
   );
   dome.frustumCulled = false;
@@ -394,10 +482,26 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
-        vertexShader:
-          'varying vec3 vP,vN,vV;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',
-        fragmentShader: `varying vec3 vP,vN,vV;uniform vec3 uColour;uniform float uFar,uTime,uStrong;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-        void main(){float t=vP.x/uFar,edge=pow(abs(dot(normalize(vN),normalize(vV))),2.4),a=edge*pow(max(1.-t,0.),1.7)*smoothstep(0.,.012,t);a*=.72+.5*n(vec2(vP.x*.05-uTime*.6,vP.y*.12));gl_FragColor=vec4(uColour*a*.34*uStrong,1.);}`,
+        vertexShader: `
+            varying vec3 vP,vN,vV;
+            void main(){
+              vP=position; vec4 w=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal);
+              vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w;
+            }
+          `,
+        fragmentShader: `
+          varying vec3 vP,vN,vV; uniform vec3 uColour; uniform float uFar,uTime,uStrong;
+          float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+          float n(vec2 p){
+            vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+            return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);
+          }
+          void main(){
+            float t=vP.x/uFar,edge=pow(abs(dot(normalize(vN),normalize(vV))),2.4),a=edge*pow(max(1.-t,0.),
+                1.7)*smoothstep(0.,.012,t);
+            a*=.72+.5*n(vec2(vP.x*.05-uTime*.6,vP.y*.12)); gl_FragColor=vec4(uColour*a*.34*uStrong,1.);
+          }
+        `,
       });
     for (const s of [0, PI]) {
       const c = new THREE.Mesh(cone, m);

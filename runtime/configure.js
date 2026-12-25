@@ -1,9 +1,14 @@
 // The heart of a product configurator: choices that people click, one state that everything reads, a link that carries the choice, a picture to take home.
 //   const choice = createChoices({ into: document.querySelector('#choices'), groups: [
-//     { id: 'case', name: 'Case', options: [{ id: 'silver', name: 'Silver', swatch: '#c9ccd0', price: 0, any: 'thing you need' }, ...] }, ...], change(state, group, choice) { ... } });      group: what was changed, null at the start and after random()
-//   choice.state.case.any     the chosen option itself;  choice.price     the sum;  choice.pick('case', 'navy');  choice.random();  choice.link()     the address with the choice in it
-//   await savePicture(renderer, () => draw(), 'my_lamp.png', { width: 2400, height: 1600, camera })      a large picture, whatever the size of the screen
-// Groups are real radio buttons: arrow keys, screen readers and big fingers work by themselves. Classes for your CSS: choice, choice-option, choice-swatch. The rest of the look is yours
+//     { id: 'case', name: 'Case', options: [{ id: 'silver', name: 'Silver', swatch: '#c9ccd0', price: 0, any: 'thing you need' }, ...] },
+//         ...], change(state, group, choice) { ... } });
+//         group: what was changed, null at the start and after random()
+//   choice.state.case.any   the chosen option itself;  choice.price   the sum;  choice.pick('case', 'navy');  choice.random();
+//       choice.link()   the address with the choice in it
+//   await savePicture(renderer, () => draw(), 'my_lamp.png', { width: 2400, height: 1600, camera })
+//       a large picture, whatever the size of the screen
+// Groups are real radio buttons: arrow keys, screen readers and big fingers work by themselves. Classes for your CSS: choice,
+//     choice-option, choice-swatch. The rest of the look is yours
 export function createChoices({ into, groups, change = () => {}, hash = true } = {}) {
   const state = {},
     inputs = {},

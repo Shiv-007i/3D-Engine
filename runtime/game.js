@@ -1,23 +1,89 @@
 // The shell of a small game: title over the living world, start, pause, end, again; keys, mouse, touch and gamepad as one; time that never jumps; fewer pixels instead of fewer pictures.
-//   const game = createGame({ renderer, scene, camera, title: 'Shoal', text: 'Lead them to the light.', start: 'Dive', help: 'Move the mouse or your finger.',
-//     begin() {}, update(dt, input, game) { ...; if (won) game.end({ title: 'Home', text: 'All of them.', numbers: { Fish: 700, Time: [83, 'time'] } }); }, idle(dt) { the world behind the title } });
+//   const game = createGame({
+//     renderer, scene, camera, title: 'Shoal', text: 'Lead them to the light.', start: 'Dive', help: 'Move the mouse or your finger.',
+//     begin() {},
+//     update(dt, input, game) { ...; if (won) game.end({ title: 'Home', text: 'All of them.', numbers: { Fish: 700, Time: [83, 'time'] } }); },
+//     idle(dt) { the world behind the title },
+//   });
 //   await curtain.step(3, () => warm(renderer, scene, camera)); await curtain.open(); game.open();
-// input   x, y: -1 to 1 from WASD, arrows, stick or a finger that drags; to: { x, y } where mouse or finger points, -1 to 1; go: held (space, button, second finger); pressed('KeyE'): once
+// input   x, y: -1 to 1 from WASD, arrows, stick or a finger that drags; to: { x, y } where mouse or finger points, -1 to 1; go: held
+//     (space, button, second finger); pressed('KeyE'): once
 // tap     true: one finger on the screen counts as `go` (games with one button)
-// game    state 'title' | 'play' | 'pause' | 'end', time (seconds played), say('text') a short line, hud(name, value) a number in the corner, auto (true with ?auto=1: starts at once; steer it yourself in update)
-// Its looks are CSS variables of .game: --ink, --ground, --accent, --font, --font-text. Your own CSS may change everything; classes: game, game-screen, game-hud, game-line
+// game   state 'title' | 'play' | 'pause' | 'end', time (seconds played), say('text') a short line, hud(name, value) a number in the
+//     corner, auto (true with ?auto=1: starts at once; steer it yourself in update)
+// Its looks are CSS variables of .game: --ink, --ground, --accent, --font, --font-text. Your own CSS may change everything; classes: game,
+//     game-screen, game-hud, game-line
 import * as THREE from 'three';
 
-const CSS = `.game{--ink:#f5efe2;--ground:rgba(6,12,18,.34);--accent:#ffb86b;--font:"Palatino Linotype",Palatino,Georgia,serif;--font-text:system-ui,-apple-system,"Segoe UI",sans-serif;position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--ink);font:17px/1.5 var(--font-text);-webkit-user-select:none;user-select:none}
-.game-screen{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:18px;padding:max(6vw,28px);background:linear-gradient(90deg,var(--ground),transparent 70%);opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.7,0,.84,0),visibility 0s .45s}
-.game-screen.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s cubic-bezier(.16,1,.3,1)}
-.game-screen h1,.game-screen h2{margin:0;overflow:hidden;font:400 clamp(44px,8.4vw,132px)/1.02 var(--font);letter-spacing:-.02em;padding-bottom:.08em}.game-screen h2{font-size:clamp(38px,6vw,92px)}
-.game-screen h1 span,.game-screen h2 span{display:inline-block;transform:translateY(112%);transition:transform .35s cubic-bezier(.7,0,.84,0)}.game-screen.on h1 span,.game-screen.on h2 span{transform:none;transition:transform 1s .12s cubic-bezier(.16,1,.3,1)}
-.game-screen p{margin:0;max-width:34ch;text-wrap:balance}.game-screen small{opacity:.72;font-size:14px;max-width:44ch}.game-screen dl{display:flex;flex-wrap:wrap;gap:10px 44px;margin:4px 0}.game-screen dt{opacity:.7;font-size:14px}.game-screen dd{margin:0;font:400 34px/1.1 var(--font);font-variant-numeric:tabular-nums}
-.game button{pointer-events:auto;font:600 17px/1 var(--font-text);color:#14100a;background:var(--accent);border:0;border-radius:999px;padding:17px 30px;cursor:pointer;transition:transform .16s cubic-bezier(.16,1,.3,1),filter .16s;touch-action:manipulation}.game button:hover{filter:brightness(1.1)}.game button:active{transform:scale(.96)}.game button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.game-hud{position:absolute;left:max(24px,env(safe-area-inset-left));right:24px;top:max(20px,env(safe-area-inset-top));display:flex;gap:30px;align-items:baseline;opacity:0;transition:opacity .5s}.game-hud.on{opacity:1}.game-hud::before{content:"";position:absolute;z-index:-1;inset:-40px -40px -50px;background:linear-gradient(var(--ground) 20%,transparent)}.game-hud div{font-variant-numeric:tabular-nums;font:400 26px/1 var(--font)}.game-hud div::after{content:attr(data-name);display:block;margin-top:6px;font:13px/1 var(--font-text);opacity:.72}.game .game-pause{margin-left:auto;padding:12px 14px;background:var(--ground);color:var(--ink);font-size:13px}
-.game-line{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:400 clamp(20px,2.6vw,34px)/1.2 var(--font);opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1);text-shadow:0 1px 14px rgba(0,0,0,.45)}.game-line.on{opacity:1;transform:none}
-@media (max-width:700px){.game-screen{align-content:end;padding-bottom:max(12vh,60px);background:linear-gradient(0deg,rgba(6,12,18,.62),transparent 70%)}.game-hud{gap:20px}}@media (prefers-reduced-motion:reduce){.game *{transition-duration:.01s!important;transition-delay:0s!important}}`;
+const CSS = `
+  .game{
+    --ink:#f5efe2; --ground:rgba(6,12,18,.34); --accent:#ffb86b; --font:"Palatino Linotype",Palatino,Georgia,serif;
+    --font-text:system-ui,-apple-system,"Segoe UI",sans-serif; position:fixed; inset:0; z-index:10;
+    pointer-events:none; color:var(--ink); font:17px/1.5 var(--font-text); -webkit-user-select:none; user-select:none
+  }
+  .game-screen{
+    position:absolute; inset:0; display:grid; align-content:center; justify-items:start; gap:18px;
+    padding:max(6vw,28px); background:linear-gradient(90deg,var(--ground),transparent 70%); opacity:0;
+    visibility:hidden; transition:opacity .45s cubic-bezier(.7,0,.84,0),visibility 0s .45s
+  }
+  .game-screen.on{
+    opacity:1; visibility:visible; pointer-events:auto; transition:opacity .7s cubic-bezier(.16,1,.3,1)
+  }
+  .game-screen h1,.game-screen h2{
+    margin:0; overflow:hidden; font:400 clamp(44px,8.4vw,132px)/1.02 var(--font); letter-spacing:-.02em;
+    padding-bottom:.08em
+  }
+  .game-screen h2{ font-size:clamp(38px,6vw,92px) }
+  .game-screen h1 span,.game-screen h2 span{
+    display:inline-block; transform:translateY(112%); transition:transform .35s cubic-bezier(.7,0,.84,0)
+  }
+  .game-screen.on h1 span,.game-screen.on h2 span{
+    transform:none; transition:transform 1s .12s cubic-bezier(.16,1,.3,1)
+  }
+  .game-screen p{ margin:0; max-width:34ch; text-wrap:balance }
+  .game-screen small{ opacity:.72; font-size:14px; max-width:44ch }
+  .game-screen dl{ display:flex; flex-wrap:wrap; gap:10px 44px; margin:4px 0 }
+  .game-screen dt{ opacity:.7; font-size:14px }
+  .game-screen dd{ margin:0; font:400 34px/1.1 var(--font); font-variant-numeric:tabular-nums }
+  .game button{
+    pointer-events:auto; font:600 17px/1 var(--font-text); color:#14100a; background:var(--accent); border:0;
+    border-radius:999px; padding:17px 30px; cursor:pointer;
+    transition:transform .16s cubic-bezier(.16,1,.3,1),filter .16s; touch-action:manipulation
+  }
+  .game button:hover{ filter:brightness(1.1) }
+  .game button:active{ transform:scale(.96) }
+  .game button:focus-visible{ outline:3px solid var(--ink); outline-offset:3px }
+  .game-hud{
+    position:absolute; left:max(24px,env(safe-area-inset-left)); right:24px; top:max(20px,env(safe-area-inset-top));
+    display:flex; gap:30px; align-items:baseline; opacity:0; transition:opacity .5s
+  }
+  .game-hud.on{ opacity:1 }
+  .game-hud::before{
+    content:""; position:absolute; z-index:-1; inset:-40px -40px -50px;
+    background:linear-gradient(var(--ground) 20%,transparent)
+  }
+  .game-hud div{ font-variant-numeric:tabular-nums; font:400 26px/1 var(--font) }
+  .game-hud div::after{
+    content:attr(data-name); display:block; margin-top:6px; font:13px/1 var(--font-text); opacity:.72
+  }
+  .game .game-pause{ margin-left:auto; padding:12px 14px; background:var(--ground); color:var(--ink); font-size:13px }
+  .game-line{
+    position:absolute; left:0; right:0; bottom:12%; text-align:center;
+    font:400 clamp(20px,2.6vw,34px)/1.2 var(--font); opacity:0; transform:translateY(10px);
+    transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1); text-shadow:0 1px 14px rgba(0,0,0,.45)
+  }
+  .game-line.on{ opacity:1; transform:none }
+  @media (max-width:700px){
+    .game-screen{
+      align-content:end; padding-bottom:max(12vh,60px);
+      background:linear-gradient(0deg,rgba(6,12,18,.62),transparent 70%)
+    }
+    .game-hud{ gap:20px }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .game *{ transition-duration:.01s!important; transition-delay:0s!important }
+  }
+`;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`,
   el = (tag, name, text) => {
     const e = document.createElement(tag);

@@ -1,7 +1,8 @@
 // Moves a sword fighter: he walks, runs, stops and turns as recorded people do (steps.js), and cuts from hand-set keys (swordplay.js).
 // Without a library of steps every step is computed from how fast he really goes.
 // Works on any character of the pipeline.
-//   const motion = createMotion(gltf.scene, stepsFile);      before anything else poses the bones; stepsFile: ArrayBuffer of steps.steps.bin, or nothing
+//   const motion = createMotion(gltf.scene, stepsFile);
+//       before anything else poses the bones; stepsFile: ArrayBuffer of steps.steps.bin, or nothing
 //   motion.speed = 4.8; motion.yaw = ...; motion.position.set(...); motion.attack('slant'); motion.update(dt, time, floorAt);
 // position is where he stands; motion.lunge and motion.slide say how fast a cut carries him forwards and to his left.
 import * as THREE from 'three';

@@ -2,7 +2,8 @@
 //   const b = createBottle({ form: 'square', liquid: '#ffb56b', level: 0.7, cap: '#1b1b1f' });  scene.add(b.object);  each picture: b.update(seconds)
 //   b.colour('#7fd0ff')  the liquid changes slowly;  b.level(0 to 1);  b.label(draw)      draw(c, w, h) on a canvas: printed on the front
 // The liquid is not see-through itself: only then clear glass shows it (three.js draws solid things first and bends their picture)
-// form   square, round, tall, drop. Every bottle is 1 high without its cap and stands on 0. Clear glass shows only what it can bend: give the scene light boxes (createStudio, sharp 512) and something behind
+// form   square, round, tall, drop. Every bottle is 1 high without its cap and stands on 0. Clear glass shows only what it can bend: give
+//     the scene light boxes (createStudio, sharp 512) and something behind
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const { exp, min, max } = Math,

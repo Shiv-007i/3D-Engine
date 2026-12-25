@@ -1,14 +1,23 @@
 // 2.5D: flat painted pictures that stand one behind the other in real space. The camera travels between them, light changes over all of them at once. Lighter than any 3D scene, and it looks like a painting.
-//   const world = createLayers({ moods: { dawn: {...}, night: {...} }, layers: [{ z: -40, wide: 90, high: 22, y: 0, draw: (c, w, h, r) => ridge(c, w, h, r, { peaks: 5 }) , haze: 0.8, mirror: true }, ...] });
+//   const world = createLayers({ moods: { dawn: {...}, night: {...} }, layers: [{ z: -40, wide: 90, high: 22, y: 0, draw: (c, w, h, r) =>
+//       ridge(c, w, h, r, { peaks: 5 }) , haze: 0.8, mirror: true }, ...] });
 //   await world.paint((part) => ...);  scene.add(world.object);  world.mood('dawn', 'night', 0.4);  world.update(seconds, camera);
-// The pictures hold no colours but LIGHT: red = how light (0 shade, 255 lit), blue = how much it glows by itself (windows, lamps), green = its own hue, alpha = where it is. Use tone(light, glow, 1, warm); warm: 1 a red house, 0 no colour of its own, -1 moss and grass. The colours come from the mood, so one painting has every hour of the day
-// layer   z: where it stands (0 is the origin, further back is negative). x, y: middle and lower edge. wide, high: metres. haze: 0 near and strong, 1 lost in the air. sway: metres the top moves in the wind. mirror: true if water lies before it
-//         endless: true: goes on for ever with the camera (the painting is repeated in a mirror); y then counts from the height of the camera. For walks, rides, side-scrolling games
+// The pictures hold no colours but LIGHT: red = how light (0 shade, 255 lit), blue = how much it glows by itself (windows, lamps), green =
+//     its own hue, alpha = where it is. Use tone(light, glow, 1, warm); warm: 1 a red house, 0 no colour of its own, -1 moss and grass. The
+//     colours come from the mood, so one painting has every hour of the day
+// layer   z: where it stands (0 is the origin, further back is negative). x, y: middle and lower edge. wide, high: metres. haze: 0 near and
+//     strong, 1 lost in the air. sway: metres the top moves in the wind. mirror: true if water lies before it
+//         endless: true: goes on for ever with the camera (the painting is repeated in a mirror); y then counts from the height of the
+//             camera. For walks, rides, side-scrolling games
 //         tint: '#7fae4a', the layer's own colour in every light (a green meadow, a blue wood); without it the mood alone decides
-//         rim: how strongly the sun draws its edge (default 1). pixels: width of the painting (1024). blur: 0 to 4, out of focus (very near or very far things)
-// cut     const fir = world.cut({ wide: 3, high: 5, draw: (c, w, h, r) => ... });  scene.add(fir()), scene.add(fir())      single things in the same light; mesh.glow(0 to 1): its lamps
-// mood    top, low: sky. sun: [x, y, size] in the sky, -1 to 1 and 0 to 1; glow: its colour; lit, shade: colours of near things; air: the colour things fade into; star, aurora, cloud: 0 to 1; window: how bright lamps are; water: tint of the lake
-// painters   ridge (mountains with faces), firs (a wood), birches, reeds, bank (near shore with grass and stones), branch (hangs into the picture): (c, w, h, random, options). Write your own the same way
+//         rim: how strongly the sun draws its edge (default 1). pixels: width of the painting (1024). blur: 0 to 4, out of focus (very near
+//             or very far things)
+// cut   const fir = world.cut({ wide: 3, high: 5, draw: (c, w, h, r) => ... });  scene.add(fir()), scene.add(fir())   single things in the
+//     same light; mesh.glow(0 to 1): its lamps
+// mood   top, low: sky. sun: [x, y, size] in the sky, -1 to 1 and 0 to 1; glow: its colour; lit, shade: colours of near things; air: the
+//     colour things fade into; star, aurora, cloud: 0 to 1; window: how bright lamps are; water: tint of the lake
+// painters   ridge (mountains with faces), firs (a wood), birches, reeds, bank (near shore with grass and stones), branch (hangs into the
+//     picture): (c, w, h, random, options). Write your own the same way
 import * as THREE from 'three';
 
 const { sin, cos, PI, min, max, abs, floor, pow, sqrt, exp, hypot } = Math,
@@ -356,22 +365,76 @@ export function branch(c, w, h, r, { from = 'left', twigs = 7 } = {}) {
   }
 }
 
-const HEAD =
-  'uniform vec3 uTop,uLow,uGlow,uLit,uShade,uAir,uWater;uniform vec4 uSun;uniform float uTime,uStar,uAurora,uCloud,uWindow;float lh(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);}float lf(vec2 p){return ln(p)*.5+ln(p*2.1+7.)*.27+ln(p*4.3+3.)*.15+ln(p*8.7)*.08;}\n';
-const SKY = `varying vec3 vD;void main(){vec3 d=normalize(vD);bool under=d.y<0.;float h=abs(d.y);vec2 q=vec2(d.x/max(-d.z,.15),h/max(-d.z,.15));if(under)q.x+=(ln(vec2(q.x*9.,q.y*60.-uTime*.5))-.5)*.05*smoothstep(0.,.2,q.y);
-  vec3 c=mix(uLow,uTop,1.-exp(-q.y*2.4));float s=length((q-uSun.xy)*vec2(1.,1.));c+=uGlow*(exp(-s*s*5.)*.42+exp(-s*1.6)*.16)*uSun.w;c=mix(c,uGlow*1.35,(1.-smoothstep(uSun.z-.004,uSun.z+.004,s+(ln(q*90.)-.5)*.07*uSun.z))*min(1.,uSun.w*1.6));
-  float k=lf(vec2(q.x*1.5+uTime*.004,q.y*5.5)),band=smoothstep(.62-uCloud*.3,.75-uCloud*.22,k)*uCloud*smoothstep(.02,.14,q.y);float under2=lf(vec2(q.x*1.5+uTime*.004,q.y*5.5+.24));c=mix(c,mix(mix(uAir,uTop,.35),uLow*.55+uGlow*.55,smoothstep(-.02,.1,k-under2)),band*.8);
-  if(uStar>.01){vec2 g=q*70.;vec2 i=floor(g);float r=lh(i);vec2 o=fract(g)-.5-(vec2(lh(i+3.),lh(i+9.))-.5)*.7;c+=vec3(.85,.92,1.)*step(.955,r)*smoothstep(.13*lh(i+5.)+.03,0.,length(o))*uStar*(.55+.45*sin(uTime*1.7+r*300.))*smoothstep(.05,.3,q.y)*(1.-band);}
-  if(uAurora>.01){float a=0.;vec3 e=vec3(0.);for(int n=0;n<3;n++){float f=float(n),x=q.x*(1.1+f*.35)+f*2.7,w=(lf(vec2(x*.9+uTime*.02,f*3.+uTime*.01))-.5)*1.1,b=.34+f*.17+w*.55,y=q.y-b,ray=.45+.55*lf(vec2(x*9.+w*4.,uTime*.05+f));float v=smoothstep(-.02,.03,y)*exp(-max(y,0.)*(3.4-f*.5))*ray*(.5+.5*lf(vec2(x*1.2-uTime*.03,f)));e+=mix(vec3(.18,1.,.55),vec3(.55,.25,.95),smoothstep(.05,.5,y))*v;}c+=e*uAurora*(under?.42:.78)*(1.-.62*smoothstep(.75,1.5,q.y));}
-  if(under)c=mix(c*.86,c*uWater,.45);gl_FragColor=vec4(c+(lh(gl_FragCoord.xy)-.5)/200.,1.);\n#include <colorspace_fragment>\n}`;
-const VERT =
-  'uniform float uSway,uTime,uFlip,uPhase;varying vec2 vUv;varying float vRise;void main(){vUv=uv;vec3 p=position;float up=uv.y;vRise=up;p.x+=uSway*up*up*(sin(uTime*.9+uPhase+p.x*.22)+.45*sin(uTime*2.3+uPhase*2.+p.x*.7));if(uFlip>.5)p.y=-p.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}';
-const FRAG = `uniform sampler2D tMap;uniform float uHaze,uFlip,uRim,uBlur,uAcross,uShift;uniform vec2 uPx;uniform vec3 uTint;varying vec2 vUv;varying float vRise;void main(){vec2 u=vUv;u.x+=uShift;if(uFlip>.5)u.x+=(ln(vec2(u.x*40.,u.y*90.+uTime*1.1))-.5)*.02*(.25+u.y);
-  vec4 t=uBlur>.05?textureLod(tMap,u,uBlur):texture2D(tMap,u);if(t.a<.004)discard;t.rgb/=max(t.a,.001);float grit=(ln(u/uPx*.42)-.5)*.13+(ln(u/uPx*.09)-.5)*.1,l=clamp(t.r+grit,0.,1.);
-  float wm=(t.g-.502)*2.,near=1.-uHaze*.6;vec3 own=mix(vec3(1.),uTint,near)*(wm>0.?mix(vec3(1.),vec3(1.7,.5,.4),wm*near):mix(vec3(1.),vec3(.72,1.2,.5),-wm*near));
-  vec3 lit=mix(uLit,uAir*1.06,uHaze*.84),shade=mix(uShade,uAir*.74,uHaze*.86),c=mix(shade,lit,l)*own;      // far things keep a darker side, otherwise the distance is fog
-  float side=sign(uSun.x-uAcross+.0001),edge=texture2D(tMap,u+vec2(side*3.2,2.6)*uPx,uBlur).a;c+=uGlow*uSun.w*uRim*(1.-edge)*t.a*(.5+.5*l)*(1.-uHaze*.75)*.75;c=mix(c,uGlow,exp(-pow((uSun.x-uAcross)*1.4,2.)*2.)*uSun.w*uHaze*.16);
-  c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.16);c=mix(c,mix(uAir,uLow,.5),(1.-smoothstep(0.,.34,vRise))*uHaze*.62);c+=vec3(1.,.68,.32)*t.b*uWindow*1.5;if(uFlip>.5)c=mix(c*.8,c*uWater,.4);gl_FragColor=vec4(c+(lh(gl_FragCoord.xy)-.5)/200.,t.a);\n#include <colorspace_fragment>\n}`;
+const HEAD = `
+    uniform vec3 uTop,uLow,uGlow,uLit,uShade,uAir,uWater; uniform vec4 uSun;
+    uniform float uTime,uStar,uAurora,uCloud,uWindow;
+    float lh(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+    float ln(vec2 p){
+      vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+      return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);
+    }
+    float lf(vec2 p){ return ln(p)*.5+ln(p*2.1+7.)*.27+ln(p*4.3+3.)*.15+ln(p*8.7)*.08; }
+  `;
+const SKY = `
+  varying vec3 vD;
+  void main(){
+    vec3 d=normalize(vD); bool under=d.y<0.; float h=abs(d.y); vec2 q=vec2(d.x/max(-d.z,.15),h/max(-d.z,.15));
+    if(under)q.x+=(ln(vec2(q.x*9.,q.y*60.-uTime*.5))-.5)*.05*smoothstep(0.,.2,q.y);
+    vec3 c=mix(uLow,uTop,1.-exp(-q.y*2.4)); float s=length((q-uSun.xy)*vec2(1.,1.));
+    c+=uGlow*(exp(-s*s*5.)*.42+exp(-s*1.6)*.16)*uSun.w;
+    c=mix(c,uGlow*1.35,(1.-smoothstep(uSun.z-.004,uSun.z+.004,s+(ln(q*90.)-.5)*.07*uSun.z))*min(1.,uSun.w*1.6));
+    float k=lf(vec2(q.x*1.5+uTime*.004,q.y*5.5)),band=smoothstep(.62-uCloud*.3,.75-uCloud*.22,
+        k)*uCloud*smoothstep(.02,.14,q.y);
+    float under2=lf(vec2(q.x*1.5+uTime*.004,q.y*5.5+.24));
+    c=mix(c,mix(mix(uAir,uTop,.35),uLow*.55+uGlow*.55,smoothstep(-.02,.1,k-under2)),band*.8);
+    if(uStar>.01){
+      vec2 g=q*70.; vec2 i=floor(g); float r=lh(i); vec2 o=fract(g)-.5-(vec2(lh(i+3.),lh(i+9.))-.5)*.7;
+      c+=vec3(.85,.92,1.)*step(.955,r)*smoothstep(.13*lh(i+5.)+.03,0.,
+          length(o))*uStar*(.55+.45*sin(uTime*1.7+r*300.))*smoothstep(.05,.3,q.y)*(1.-band);
+    }
+    if(uAurora>.01){
+      float a=0.; vec3 e=vec3(0.);
+      for(int n=0;n<3;n++){
+        float f=float(n),x=q.x*(1.1+f*.35)+f*2.7,w=(lf(vec2(x*.9+uTime*.02,f*3.+uTime*.01))-.5)*1.1,b=.34+f*.17+w*.55,
+            y=q.y-b,ray=.45+.55*lf(vec2(x*9.+w*4.,uTime*.05+f));
+        float v=smoothstep(-.02,.03,y)*exp(-max(y,0.)*(3.4-f*.5))*ray*(.5+.5*lf(vec2(x*1.2-uTime*.03,f)));
+        e+=mix(vec3(.18,1.,.55),vec3(.55,.25,.95),smoothstep(.05,.5,y))*v;
+      }
+      c+=e*uAurora*(under?.42:.78)*(1.-.62*smoothstep(.75,1.5,q.y));
+    }
+    if(under)c=mix(c*.86,c*uWater,.45); gl_FragColor=vec4(c+(lh(gl_FragCoord.xy)-.5)/200.,1.);
+    \n#include <colorspace_fragment>\n
+  }
+`;
+const VERT = `
+    uniform float uSway,uTime,uFlip,uPhase; varying vec2 vUv; varying float vRise;
+    void main(){
+      vUv=uv; vec3 p=position; float up=uv.y; vRise=up;
+      p.x+=uSway*up*up*(sin(uTime*.9+uPhase+p.x*.22)+.45*sin(uTime*2.3+uPhase*2.+p.x*.7)); if(uFlip>.5)p.y=-p.y;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+    }
+  `;
+const FRAG = `
+  uniform sampler2D tMap; uniform float uHaze,uFlip,uRim,uBlur,uAcross,uShift; uniform vec2 uPx; uniform vec3 uTint;
+  varying vec2 vUv; varying float vRise;
+  void main(){
+    vec2 u=vUv; u.x+=uShift; if(uFlip>.5)u.x+=(ln(vec2(u.x*40.,u.y*90.+uTime*1.1))-.5)*.02*(.25+u.y);
+    vec4 t=uBlur>.05?textureLod(tMap,u,uBlur):texture2D(tMap,u); if(t.a<.004)discard; t.rgb/=max(t.a,.001);
+    float grit=(ln(u/uPx*.42)-.5)*.13+(ln(u/uPx*.09)-.5)*.1,l=clamp(t.r+grit,0.,1.);
+    float wm=(t.g-.502)*2.,near=1.-uHaze*.6;
+    vec3 own=mix(vec3(1.),uTint,near)*(wm>0.?mix(vec3(1.),vec3(1.7,.5,.4),wm*near):mix(vec3(1.),vec3(.72,1.2,.5),
+        -wm*near));
+    vec3 lit=mix(uLit,uAir*1.06,uHaze*.84),shade=mix(uShade,uAir*.74,uHaze*.86),c=mix(shade,lit,l)*own;
+    // far things keep a darker side, otherwise the distance is fog
+    float side=sign(uSun.x-uAcross+.0001),edge=texture2D(tMap,u+vec2(side*3.2,2.6)*uPx,uBlur).a;
+    c+=uGlow*uSun.w*uRim*(1.-edge)*t.a*(.5+.5*l)*(1.-uHaze*.75)*.75;
+    c=mix(c,uGlow,exp(-pow((uSun.x-uAcross)*1.4,2.)*2.)*uSun.w*uHaze*.16);
+    c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.16);
+    c=mix(c,mix(uAir,uLow,.5),(1.-smoothstep(0.,.34,vRise))*uHaze*.62); c+=vec3(1.,.68,.32)*t.b*uWindow*1.5;
+    if(uFlip>.5)c=mix(c*.8,c*uWater,.4); gl_FragColor=vec4(c+(lh(gl_FragCoord.xy)-.5)/200.,t.a);
+    \n#include <colorspace_fragment>\n
+  }
+`;
 
 // a colour as a factor that leaves the brightness alone
 const tinted = (v) => {
@@ -434,8 +497,13 @@ export function createLayers({ layers, moods, seed = 7, detail = 1 } = {}) {
       side: THREE.BackSide,
       depthWrite: false,
       depthTest: false,
-      vertexShader:
-        'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}',
+      vertexShader: `
+          varying vec3 vD;
+          void main(){
+            vD=position; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+            gl_Position.z=gl_Position.w*.99999;
+          }
+        `,
       fragmentShader: HEAD + SKY,
     }),
   );

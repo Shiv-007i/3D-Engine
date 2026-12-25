@@ -25,10 +25,17 @@ export function createSlash({ tint = 0xff6b1f } = {}) {
       vertexShader:
         'attribute vec2 aFade;varying vec2 vFade;void main(){vFade=aFade;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       // a drawn crescent: white-hot at the edge, colour behind it, torn into brush streaks as it dies
-      fragmentShader: `uniform vec3 uTint;varying vec2 vFade;float h(float n){return fract(sin(n*91.7)*4375.5);}
-      void main(){float a=vFade.x,across=vFade.y,inner=1.-a*.85,streak=mix(1.,step(1.-a*1.5,h(floor(across*22.))),smoothstep(.75,.2,a));
-        float body=smoothstep(inner,1.,across),core=smoothstep(.8,.95,across)*smoothstep(1.,.985,across);
-        gl_FragColor=vec4((mix(uTint,mix(uTint,vec3(1.),.55),body)*body*.6+vec3(1.1,1.02,.95)*core)*streak*smoothstep(0.,.25,a),1.);}`,
+      fragmentShader: `
+        uniform vec3 uTint; varying vec2 vFade;
+        float h(float n){ return fract(sin(n*91.7)*4375.5); }
+        void main(){
+          float a=vFade.x,across=vFade.y,inner=1.-a*.85,streak=mix(1.,step(1.-a*1.5,h(floor(across*22.))),
+              smoothstep(.75,.2,a));
+          float body=smoothstep(inner,1.,across),core=smoothstep(.8,.95,across)*smoothstep(1.,.985,across);
+          gl_FragColor=vec4((mix(uTint,mix(uTint,vec3(1.),.55),body)*body*.6+vec3(1.1,1.02,
+              .95)*core)*streak*smoothstep(0.,.25,a),1.);
+        }
+      `,
     }),
   );
   mesh.frustumCulled = false;

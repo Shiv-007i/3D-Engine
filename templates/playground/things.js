@@ -1,6 +1,7 @@
 // The goods of the stall: every one is built of the pieces it will fall into, and painted once. Units are metres.
 //   const kit = createThings();  const crate = kit.crate();
-//   crate.whole: one geometry; crate.parts: [{ geometry, middle }] what is left of it; crate.shape, crate.size: for the physics; crate.weight, crate.strength
+//   crate.whole: one geometry; crate.parts: [{ geometry, middle }] what is left of it; crate.shape, crate.size: for the physics;
+//       crate.weight, crate.strength
 import * as THREE from 'three';
 import { paint } from '../../runtime/paint.js';
 import { shatter } from '../../runtime/shatter.js';

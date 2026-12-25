@@ -1,5 +1,6 @@
 // node cli.mjs visit <address>     a strict visitor for a website with 3D: laptop, slow phone, no motion, no 3D. Give it the finished build, not the dev server.
-// The limits are Google's for a good page (largest thing seen within 2.5 s, nothing jumps by more than 0.1) and what measured award sites keep (docs/web/numbers.md).
+// The limits are Google's for a good page (largest thing seen within 2.5 s, nothing jumps by more than 0.1) and what measured award sites
+//     keep (docs/web/numbers.md).
 import { openEye } from './photo.mjs';
 
 const WATCH = `window.__seen={lcp:0,cls:0,long:0};try{new PerformanceObserver(l=>{for(const e of l.getEntries())__seen.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__seen.cls+=e.value}).observe({type:'layout-shift',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())__seen.long=Math.max(__seen.long,e.duration)}).observe({type:'longtask',buffered:true})}catch{}`;

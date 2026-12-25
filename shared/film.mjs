@@ -1,7 +1,10 @@
 // node cli.mjs film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=1] [music=file]      a real film of any website, game or scene, picture by picture
-// The page gets a clock of its own: it only goes on when a picture has been taken. So every picture is right and evenly spaced, however slow this computer is.
-// blur: 6 or 8 for the finished film: so many moments are taken for each picture and laid over each other while the shutter is half open, as in a real camera. Without it films from code look like code.
-// A page that has window.film = { length, seek(t) } (see runtime/timeline.js) is asked for each moment; any other page simply lives on by itself. scroll: second:part of the way down, joined smoothly.
+// The page gets a clock of its own: it only goes on when a picture has been taken. So every picture is right and evenly spaced, however
+//     slow this computer is.
+// blur: 6 or 8 for the finished film: so many moments are taken for each picture and laid over each other while the shutter is half open,
+//     as in a real camera. Without it films from code look like code.
+// A page that has window.film = { length, seek(t) } (see runtime/timeline.js) is asked for each moment; any other page simply lives on by
+//     itself. scroll: second:part of the way down, joined smoothly.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import sharp from 'sharp';

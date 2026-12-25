@@ -1,7 +1,11 @@
 // node cli.mjs page <folder>      makes index.html and style.css of a scroll website out of <folder>/page.json: short words in, a finished page out (phone, keyboard, screen readers, reduced motion, readable words)
-// page.json   { title, about, mark, colour: '#first ground', ink: '#ink', cta: ['Order', '#order'], head: ['Font Name', 'file.woff2', 400], text: ['Font Name', ['regular.woff2', 'bold.woff2'] or 'one.woff2'], round: 12, big: 1 (size of headings),
-//   sections: [{ id, shot, h, p, side: 'left' | 'right' | 'middle' | 'foot' | 'top', button: 'words', idb: 'id of the button', html: 'anything of your own', form: true, long: 170 (height in % of the screen) }], foot: 'small words at the end', css: 'your own rules, added last' }
-// main.js stays yours: createStage with the same shots. --ground and --ink are the colours; set them in update() (now.ground, now.ink) and everything follows
+// page.json   { title, about, mark, colour: '#first ground', ink: '#ink', cta: ['Order', '#order'], head: ['Font Name', 'file.woff2', 400],
+//     text: ['Font Name', ['regular.woff2', 'bold.woff2'] or 'one.woff2'], round: 12, big: 1 (size of headings),
+//   sections: [{ id, shot, h, p, side: 'left' | 'right' | 'middle' | 'foot' | 'top', button: 'words', idb: 'id of the button', html:
+//       'anything of your own', form: true, long: 170 (height in % of the screen) }], foot: 'small words at the end', css: 'your own rules,
+//       added last' }
+// main.js stays yours: createStage with the same shots. --ground and --ink are the colours; set them in update() (now.ground, now.ink) and
+//     everything follows
 import fs from 'node:fs';
 import path from 'node:path';
 const esc = (t) =>

@@ -1,6 +1,7 @@
 // Finding the way: enemies and villagers walk round houses and trees, up steps, and round each other.
 // Uses Recast (npm: @recast-navigation/core and @recast-navigation/generators, MIT; Recast itself Zlib; 0.3 MB packed).
-//   const paths = await createPaths({ boxes, posts, edge: 56 });   what is solid, as in gltf.asset.extras.solid; about 0.3 s for a shrine with 460 trees
+//   const paths = await createPaths({ boxes, posts, edge: 56 });   what is solid, as in gltf.asset.extras.solid; about 0.3 s for a shrine
+//       with 460 trees
 //   paths.way(from, to)                                            points to walk along, or null if there is no way
 //   const group = paths.group(); const one = group.add(position, { speed: 2.2 });
 //   one.go(hero.position); group.update(seconds);                  then draw him at one.position, and let motion.js step at one.velocity

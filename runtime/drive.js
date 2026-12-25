@@ -1,9 +1,13 @@
 // A car that is fun to drive, seen from above or behind: it grips, slides when asked to, bumps into things and leaves marks. Metres and seconds; no physics library.
-//   const car = createDrive({ x: 0, z: 0, turn: 0, solids: town.solids });      each picture: car.update(seconds, { steer: -1 to 1, gas: -1 to 1, slide: true or false }, others)
-//   car.x, car.z, car.turn (0 looks to +z), car.speed (forward, m/s), car.slip (sideways, m/s), car.steer; car.hit   how hard it bumped in this picture, 0 if not
+//   const car = createDrive({ x: 0, z: 0, turn: 0, solids: town.solids });
+//       each picture: car.update(seconds, { steer: -1 to 1, gas: -1 to 1, slide: true or false }, others)
+//   car.x, car.z, car.turn (0 looks to +z), car.speed (forward, m/s), car.slip (sideways, m/s), car.steer; car.hit   how hard it bumped in
+//       this picture, 0 if not
 //   steerTo(car, x, z)     { steer, gas } towards a place: for fingers on a screen, for other drivers, for tests
-//   const marks = createMarks({ most: 700 });  scene.add(marks.object);  marks.add(x, z, turn, dark 0 to 1)      black lines of tyres, the oldest go first
-// solids  { x, z, hx, hz } boxes along the axes (half sizes) or { x, z, r } round ones; thin ones (r under 0.4: lamps, trunks) brake the car but give way, or it would hang between a tree and a wall. others: things that move, { x, z, r }
+//   const marks = createMarks({ most: 700 });  scene.add(marks.object);  marks.add(x, z, turn, dark 0 to 1)
+//       black lines of tyres, the oldest go first
+// solids  { x, z, hx, hz } boxes along the axes (half sizes) or { x, z, r } round ones; thin ones (r under 0.4: lamps, trunks) brake the
+//     car but give way, or it would hang between a tree and a wall. others: things that move, { x, z, r }
 import * as THREE from 'three';
 
 const { sin, cos, PI, min, max, abs, exp, hypot, atan2 } = Math,
@@ -45,7 +49,8 @@ export function createDrive({
     },
     update,
   };
-  // the car is three circles, front, back and middle (with two, a thin post gets stuck between them); what they touch pushes them out and turns the car
+  // the car is three circles, front, back and middle (with two, a thin post gets stuck between them); what they touch pushes them out and
+  //     turns the car
   let brush = false;
   function touch(o, dt) {
     for (const end of [long, -long, 0]) {

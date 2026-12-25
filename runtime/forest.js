@@ -49,12 +49,16 @@ export function createForest(
     float gust=gustAt(foot.xz);
     vec2 pushed=uBreeze.xy*(gust*.9+.16*sin(uTime*1.6+foot.x)*(.4+gust))*uWind*transformed.y*transformed.y*.0052;
     // the wind blows across the world, not across the tree
-    transformed.xz+=vec2(dot(pushed,instanceMatrix[0].xz),dot(pushed,instanceMatrix[2].xz))/dot(instanceMatrix[0].xz,instanceMatrix[0].xz);`;
+    transformed.xz+=vec2(dot(pushed,instanceMatrix[0].xz),dot(pushed,instanceMatrix[2].xz))/dot(instanceMatrix[0].xz,
+        instanceMatrix[0].xz);
+  `;
   const THIN = `
-    float keep=away<uMiddle?mix(1.,${MIDDLE.toFixed(2)},smoothstep(uFull,uMiddle,away)):mix(${MIDDLE.toFixed(2)},.2,smoothstep(uMiddle,uFar,away));
+    float keep=away<uMiddle?mix(1.,${MIDDLE.toFixed(2)},smoothstep(uFull,uMiddle,away)):mix(${MIDDLE.toFixed(2)},.2,
+        smoothstep(uMiddle,uFar,away));
     float stay=clamp((keep*1.06-_card.w)/.06,0.,1.);
     float flutter=sin(uTime*3.1+_card.w*91.+_card.x*2.)*(.02+.05*gustAt(foot.xz))*uWind;
-    transformed=_card.xyz+(position-_card.xyz)*stay/sqrt(keep)+normal*flutter;`;
+    transformed=_card.xyz+(position-_card.xyz)*stay/sqrt(keep)+normal*flutter;
+  `;
   const LEAVE = `if(grain(gl_FragCoord.xy)<vLeave)discard;`;
   // soft light from the sky above and the ground below; the crown's own shade is in the vertex colours
   const SOFT = `
@@ -90,10 +94,12 @@ export function createForest(
           .replace(
             '#include <alphatest_fragment>',
             `
-          vec2 texels=vMapUv*512.;float level=max(0.,.5*log2(max(dot(dFdx(texels),dFdx(texels)),dot(dFdy(texels),dFdy(texels)))));
-          diffuseColor.a*=1.+level*.22;
-          ${depthOnly ? '' : '// a card seen from its edge is only a streak\n          vec3 flatly=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));\n          diffuseColor.a*=smoothstep(.12,.42,abs(dot(flatly,normalize(vViewPosition))));'}
-          #include <alphatest_fragment>`,
+              vec2 texels=vMapUv*512.;
+              float level=max(0.,.5*log2(max(dot(dFdx(texels),dFdx(texels)),dot(dFdy(texels),dFdy(texels)))));
+              diffuseColor.a*=1.+level*.22;
+              ${depthOnly ? '' : '// a card seen from its edge is only a streak\n          vec3 flatly=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));\n          diffuseColor.a*=smoothstep(.12,.42,abs(dot(flatly,normalize(vViewPosition))));'}
+              #include <alphatest_fragment>
+            `,
           );
     };
     m.customProgramCacheKey = () => `tree-${leaf}-${depthOnly}`;
@@ -218,7 +224,9 @@ function farMaterial({ material, userData, geometry }, uniforms, DECLARE, PLACE,
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${DECLARE}uniform vec3 uSky,uGround;uniform sampler2D uFacing;varying vec2 vCard,vTurn;varying float vSide;vec2 sheet;${NOISE}`,
+        `
+          #include <common>\n${DECLARE}uniform vec3 uSky,uGround;uniform sampler2D uFacing;varying vec2 vCard,vTurn;varying float vSide;vec2 sheet;${NOISE}
+        `,
       )
       .replace(
         '#include <map_fragment>',
@@ -233,9 +241,11 @@ function farMaterial({ material, userData, geometry }, uniforms, DECLARE, PLACE,
       .replace(
         '#include <normal_fragment_maps>',
         `
-        vec3 faces=textureGrad(uFacing,sheet,dFdx(vCard)/vec2(${columns}.,${rows}.),dFdy(vCard)/vec2(${columns}.,${rows}.)).xyz*2.-1.;
-        faces=vec3(faces.x*vTurn.y+faces.z*vTurn.x,faces.y,faces.z*vTurn.y-faces.x*vTurn.x);
-        normal=normalize((viewMatrix*vec4(faces,0.)).xyz);`,
+          vec3 faces=textureGrad(uFacing,sheet,dFdx(vCard)/vec2(${columns}.,${rows}.),dFdy(vCard)/vec2(${columns}.,
+              ${rows}.)).xyz*2.-1.;
+          faces=vec3(faces.x*vTurn.y+faces.z*vTurn.x,faces.y,faces.z*vTurn.y-faces.x*vTurn.x);
+          normal=normalize((viewMatrix*vec4(faces,0.)).xyz);
+        `,
       )
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${SOFT}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${THROUGH}`);

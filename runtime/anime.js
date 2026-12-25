@@ -1,5 +1,6 @@
 // Draws a character of the pipeline the way anime is painted: two flat tones with a clean edge, a light rim, a dark line round everything.
-//   fabric: WARDROBE of fabric.js shows threads, patterns, seams and metal; detail: how strongly, 0 to 1. warm: a glowing edge where light turns to shadow
+//   fabric: WARDROBE of fabric.js shows threads, patterns, seams and metal; detail: how strongly, 0 to 1. warm: a glowing edge where light
+//       turns to shadow
 // The vertex colour holds the soft shade between the layers (rgb) and how thick the line is (alpha).
 import * as THREE from 'three';
 import { createFabric, FABRIC_GLSL } from './fabric.js';
@@ -33,15 +34,20 @@ export function anime(
         .replace(
           '#include <gradientmap_pars_fragment>',
           `
-          vec3 getGradientIrradiance(vec3 n,vec3 l){
-            float lit=dot(n,l)-(1.-smoothstep(.15,.8,vColor.r))*.75+.02;
-            // painters let the colour glow where light turns to shadow
-            return vec3(smoothstep(-.025,.025,lit))+vec3(1.,.32,.12)*uWarm*smoothstep(-.16,-.02,lit)*(1.-smoothstep(-.02,.02,lit));
-          }`,
+            vec3 getGradientIrradiance(vec3 n,vec3 l){
+              float lit=dot(n,l)-(1.-smoothstep(.15,.8,vColor.r))*.75+.02;
+              // painters let the colour glow where light turns to shadow
+              return vec3(smoothstep(-.025,.025,lit))+vec3(1.,.32,.12)*uWarm*smoothstep(-.16,-.02,
+                  lit)*(1.-smoothstep(-.02,.02,lit));
+            }
+          `,
         )
         .replace(
           '#include <color_fragment>',
-          `diffuseColor.rgb*=mix(.62,1.,smoothstep(.1,.75,vColor.r));${fabric ? 'fabricAt(vMapUv,vColor.r);diffuseColor.rgb*=fabTone;diffuseColor.rgb+=max(0.,fabTone-1.)*.02;' : ''}`,
+          `
+            diffuseColor.rgb*=mix(.62,1.,smoothstep(.1,.75,vColor.r));
+            ${fabric ? 'fabricAt(vMapUv,vColor.r);diffuseColor.rgb*=fabTone;diffuseColor.rgb+=max(0.,fabTone-1.)*.02;' : ''}
+          `,
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -60,22 +66,33 @@ export function anime(
         .replace(
           '#include <opaque_fragment>',
           `
-          #if NUM_DIR_LIGHTS>0
+            #if NUM_DIR_LIGHTS>0
             float edge=1.-abs(dot(normal,normalize(vViewPosition)));
             float toLight=smoothstep(-.1,.5,dot(normal,directionalLights[0].direction));
-            outgoingLight+=smoothstep(.66,.74,edge)*toLight*vColor.r*directionalLights[0].color*(diffuseColor.rgb*.35+.018);
+            outgoingLight+=smoothstep(.66,.74,
+                edge)*toLight*vColor.r*directionalLights[0].color*(diffuseColor.rgb*.35+.018);
             ${
               fabric
-                ? `vec3 fv=normalize(vViewPosition),fh=normalize(fv+directionalLights[0].direction);float fn=max(dot(normal,fh),0.),lit=smoothstep(0.,.1,dot(normal,directionalLights[0].direction))*vColor.r;
-            // silk: a broad soft band; lacquer: a small hard one; metal: bright and dark bands like a mirror of the sky
-            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*fabShine.x*smoothstep(.86,.97,fn)*.16*lit;
-            outgoingLight+=directionalLights[0].color*fabShine.y*(smoothstep(.975,.982,fn)*.1+smoothstep(.93,.96,fn)*.02)*lit;
-            vec3 fr=inverseTransformDirection(reflect(-fv,normal),viewMatrix);float band=smoothstep(-.05,.05,fr.y)*.55+smoothstep(.35,.42,fr.y)*(1.-smoothstep(.62,.7,fr.y))*.9;
-            outgoingLight=mix(outgoingLight,diffuseColor.rgb*(uSky*band*1.4+directionalLights[0].color*(.08+smoothstep(.93,.95,fn)*.55)),fabShine.z);`
+                ? `
+                  vec3 fv=normalize(vViewPosition),fh=normalize(fv+directionalLights[0].direction);
+                  float fn=max(dot(normal,fh),0.),lit=smoothstep(0.,.1,dot(normal,
+                      directionalLights[0].direction))*vColor.r;
+                  // silk: a broad soft band; lacquer: a small hard one; metal: bright and dark bands like a mirror of the sky
+                  outgoingLight+=diffuseColor.rgb*directionalLights[0].color*fabShine.x*smoothstep(.86,.97,
+                      fn)*.16*lit;
+                  outgoingLight+=directionalLights[0].color*fabShine.y*(smoothstep(.975,.982,fn)*.1+smoothstep(.93,
+                      .96,fn)*.02)*lit;
+                  vec3 fr=inverseTransformDirection(reflect(-fv,normal),viewMatrix);
+                  float band=smoothstep(-.05,.05,fr.y)*.55+smoothstep(.35,.42,fr.y)*(1.-smoothstep(.62,.7,fr.y))*.9;
+                  outgoingLight=mix(outgoingLight,
+                      diffuseColor.rgb*(uSky*band*1.4+directionalLights[0].color*(.08+smoothstep(.93,.95,fn)*.55)),
+                      fabShine.z);
+                `
                 : ''
             }
-          #endif
-          #include <opaque_fragment>`,
+            #endif
+            #include <opaque_fragment>
+          `,
         );
     };
     mesh.material = toon;

@@ -1,7 +1,9 @@
 // Hundreds of parts, a few draw calls. Build freely with as many meshes and materials as you like; call this once at the end.
 //   const ship = still(group, { keep: [radar, propeller] });      group stays the same object; what moves goes into keep and stays as it is
-// Parts of one plain material kind become one mesh; their colours move into the points. Glowing, see-through and textured parts are joined only with their own kind.
-// Lights, sprites, points, lines, instanced and skinned meshes, and everything under a kept object are not touched. After this the joined parts cannot be moved on their own
+// Parts of one plain material kind become one mesh; their colours move into the points. Glowing, see-through and textured parts are joined
+//     only with their own kind.
+// Lights, sprites, points, lines, instanced and skinned meshes, and everything under a kept object are not touched. After this the joined
+//     parts cannot be moved on their own
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 

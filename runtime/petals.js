@@ -33,11 +33,18 @@ export function createPetals({
     new THREE.ShaderMaterial({
       uniforms,
       side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 aSeed;attribute vec3 aColour;uniform float uTime,uSize;uniform vec3 uEye,uRoom;varying vec3 vColour;${WIND_GLSL}
-      void main(){float t=uTime*(.75+.5*aSeed.w)+aSeed.w*60.;vec3 p=aSeed.xyz*uRoom;p.xz+=uBreeze.xy*t*1.5+vec2(sin(t*1.3+aSeed.x*9.),cos(t*1.1+aSeed.z*9.))*.5;p.y-=t*.55;
-        vec3 corner=uEye-uRoom*vec3(.5,0.,.5);corner.y=0.;p=corner+mod(p-corner,uRoom);p.xz+=uBreeze.xy*gustAt(p.xz)*.8;
-        float a=t*2.6+aSeed.y*6.,b=t*1.9;vec3 q=position*uSize*(.7+.6*aSeed.x);q.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.yz;q.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*q.xz;
-        vColour=aColour*(.62+.3*abs(sin(a)));gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.);}`,
+      vertexShader: `
+        attribute vec4 aSeed; attribute vec3 aColour; uniform float uTime,uSize; uniform vec3 uEye,uRoom;
+        varying vec3 vColour; ${WIND_GLSL}
+        void main(){
+          float t=uTime*(.75+.5*aSeed.w)+aSeed.w*60.; vec3 p=aSeed.xyz*uRoom;
+          p.xz+=uBreeze.xy*t*1.5+vec2(sin(t*1.3+aSeed.x*9.),cos(t*1.1+aSeed.z*9.))*.5; p.y-=t*.55;
+          vec3 corner=uEye-uRoom*vec3(.5,0.,.5); corner.y=0.; p=corner+mod(p-corner,uRoom);
+          p.xz+=uBreeze.xy*gustAt(p.xz)*.8; float a=t*2.6+aSeed.y*6.,b=t*1.9; vec3 q=position*uSize*(.7+.6*aSeed.x);
+          q.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.yz; q.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*q.xz;
+          vColour=aColour*(.62+.3*abs(sin(a))); gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.);
+        }
+      `,
       fragmentShader:
         'varying vec3 vColour;void main(){gl_FragColor=vec4(vColour,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
     }),

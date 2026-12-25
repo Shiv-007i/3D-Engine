@@ -1,9 +1,14 @@
 // Parts that many games need and that take long to get right: hulls of boats and ships, rocks, islands, railings, ropes. Only numbers, no files; every call gives one geometry with colours in its points.
 //   new THREE.Mesh(hull({ long: 24, wide: 7 }).geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }))
-// hull    { long, wide, deep, high, sheer, full, rake, wall, colours: { bottom, line, side, deck, inside, rim } }      the bow looks along +x, the waterline is y = 0
-//         gives { geometry, at(part) }: at(0 stern to 1 bow) = { x, y, half } is the deck there: put house, mast and rails on it. A dinghy is 4 long, a trawler 24, a freighter 120
-// rock    { size: [x, y, z], seed, cuts, colours: { low, high, wet, moss }, wet }      broken along planes like real stone. wet: up to this height it is dark and wet
-// island  { radius, high, flat, seed, boulders }      gives { geometry, top, shore }: a hill with a level place of radius flat at height top; shore is the radius ships must keep off (ocean.shore)
+// hull   { long, wide, deep, high, sheer, full, rake, wall, colours: { bottom, line, side, deck, inside, rim } }   the bow looks along +x,
+//     the waterline is y = 0
+//         gives { geometry, at(part) }: at(0 stern to 1 bow) = { x, y, half } is the deck there: put house, mast and rails on it. A dinghy
+//             is 4 long, a trawler 24, a freighter 120
+// rock   { size: [x, y, z], seed, cuts, colours: { low, high, wet, moss }, wet }   broken along planes like real stone. wet: up to this
+//     height it is dark and wet
+// island  { radius, high, flat, seed, boulders }
+//     gives { geometry, top, shore }: a hill with a level place of radius flat at height top; shore is the radius ships must keep off
+//     (ocean.shore)
 // rail    (points, { high, every, bars, thick })      posts and bars along a line of points; rope(a, b, { sag, thick })      hangs a little
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';

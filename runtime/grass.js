@@ -73,34 +73,40 @@ export function createGrass(
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
-          `#include <common>
-        attribute vec4 _foot;uniform sampler2D uWhere;uniform float uArea,uFrom,uTo,uShare,uNext,uTall;uniform vec3 uFeet,uEye;varying vec3 vBlade;varying float vGust;${WIND_GLSL}`,
+          `
+            #include <common>
+            attribute vec4 _foot; uniform sampler2D uWhere; uniform float uArea,uFrom,uTo,uShare,uNext,uTall;
+            uniform vec3 uFeet,uEye; varying vec3 vBlade; varying float vGust; ${WIND_GLSL}
+          `,
         )
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(mix(normal,vec3(0.,1.,0.),.72));')
         .replace(
           '#include <begin_vertex>',
           `
-        vec3 foot=(instanceMatrix*vec4(_foot.x,0.,_foot.y,1.)).xyz;
-        float thick=texture2D(uWhere,foot.xz/uArea*.5+.5).r,away=distance(foot.xz,uEye.xz);
-        // blades leave one by one towards the edge of a ring; those that stay grow wider, so the meadow keeps its cover
-        float part=_foot.z/uShare,keep=mix(1.,uNext/uShare,smoothstep(mix(uFrom,uTo,.35),uTo,away));
-        float up=smoothstep(part*.8,part*.8+.2,thick)*smoothstep(0.,.08,keep-part+.08)*uTall*(.75+.5*fract(_foot.z*97.));
-        // neighbours belong to a clump: they share their height and lean the same way
-        vec2 cell=floor(foot.xz*1.7+.35*sin(foot.zx*2.3));float own=windHash(cell+31.),turn=windHash(cell+7.)*6.283;up*=.62+.62*own;
-        vec3 grown=position;grown.xz=vec2(_foot.x,_foot.y)+(grown.xz-_foot.xy)*mix(1.35,2.4,smoothstep(6.,40.,away));grown.y*=up;
-        grown.xz+=vec2(cos(turn),sin(turn))*uv.x*uv.x*.09*up;
-        // a blade seen from its edge is thinner than a pixel: it turns a little towards the eye
-        vec2 see=normalize(uEye.xz-foot.xz),flat_=normalize(normal.xz+.0001);float thin=1.-abs(dot(see,flat_));vec2 sideways=vec2(-see.y,see.x);float half_=dot(position.xz-_foot.xy,vec2(-flat_.y,flat_.x));grown.xz+=sideways*half_*thin*thin*1.4;
-        float tip=uv.x*uv.x,g=gustAt(foot.xz),flick=sin(uBlown*1.1+foot.x*1.7+foot.z*2.3+_foot.z*40.);
-        vec2 bend=uBreeze.xy*(g*.3+.05*flick*(.35+g))*tip;
-        // under his feet it lies down
-        vec2 off=foot.xz-uFeet.xz;float press=exp(-dot(off,off)*5.)*step(abs(uFeet.y),.6);
-        bend+=normalize(off+.001)*press*.34*tip;grown.y*=1.-press*.65;
-        grown.xz+=bend*up;grown.y-=dot(bend,bend)*1.1*up;
-        // a blade that does not grow here is a point, not a speck on the ground
-        if(up<.03)grown=vec3(_foot.x,-.2,_foot.y);
-        vBlade=vec3(uv.x,uv.y,away);vGust=g;
-        vec3 transformed=grown;`,
+            vec3 foot=(instanceMatrix*vec4(_foot.x,0.,_foot.y,1.)).xyz;
+            float thick=texture2D(uWhere,foot.xz/uArea*.5+.5).r,away=distance(foot.xz,uEye.xz);
+            // blades leave one by one towards the edge of a ring; those that stay grow wider, so the meadow keeps its cover
+            float part=_foot.z/uShare,keep=mix(1.,uNext/uShare,smoothstep(mix(uFrom,uTo,.35),uTo,away));
+            float up=smoothstep(part*.8,part*.8+.2,thick)*smoothstep(0.,.08,
+                keep-part+.08)*uTall*(.75+.5*fract(_foot.z*97.));
+            // neighbours belong to a clump: they share their height and lean the same way
+            vec2 cell=floor(foot.xz*1.7+.35*sin(foot.zx*2.3));
+            float own=windHash(cell+31.),turn=windHash(cell+7.)*6.283; up*=.62+.62*own; vec3 grown=position;
+            grown.xz=vec2(_foot.x,_foot.y)+(grown.xz-_foot.xy)*mix(1.35,2.4,smoothstep(6.,40.,away)); grown.y*=up;
+            grown.xz+=vec2(cos(turn),sin(turn))*uv.x*uv.x*.09*up;
+            // a blade seen from its edge is thinner than a pixel: it turns a little towards the eye
+            vec2 see=normalize(uEye.xz-foot.xz),flat_=normalize(normal.xz+.0001); float thin=1.-abs(dot(see,flat_));
+            vec2 sideways=vec2(-see.y,see.x); float half_=dot(position.xz-_foot.xy,vec2(-flat_.y,flat_.x));
+            grown.xz+=sideways*half_*thin*thin*1.4;
+            float tip=uv.x*uv.x,g=gustAt(foot.xz),flick=sin(uBlown*1.1+foot.x*1.7+foot.z*2.3+_foot.z*40.);
+            vec2 bend=uBreeze.xy*(g*.3+.05*flick*(.35+g))*tip;
+            // under his feet it lies down
+            vec2 off=foot.xz-uFeet.xz; float press=exp(-dot(off,off)*5.)*step(abs(uFeet.y),.6);
+            bend+=normalize(off+.001)*press*.34*tip; grown.y*=1.-press*.65; grown.xz+=bend*up;
+            grown.y-=dot(bend,bend)*1.1*up;
+            // a blade that does not grow here is a point, not a speck on the ground
+            if(up<.03)grown=vec3(_foot.x,-.2,_foot.y); vBlade=vec3(uv.x,uv.y,away); vGust=g; vec3 transformed=grown;
+          `,
         );
       s.fragmentShader = s.fragmentShader
         .replace(

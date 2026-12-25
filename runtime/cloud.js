@@ -1,8 +1,12 @@
 // Dust that takes shapes: tens of thousands of glowing grains that are a star, then a galaxy, then a tree, then anything you have built. One draw call; everything moves on the graphics card, nothing is sent while the page runs.
 //   const cloud = createCloud({ count: 60000, shapes: [star(), galaxy(), fromObject(ship), tree()] });  scene.add(cloud.object);
-//   cloud.morph(1.4)      between the second and the third shape;  cloud.update(seconds, { camera, pointer: { x, y } })      x, y -1 to 1: the grains make way
-// shape   (n, random) => ({ p: Float32Array(3n), c: Float32Array(3n), s: Float32Array(n) })      places, colours (linear, above 1 glows), sizes; about 2 wide, 0, 0, 0 in the middle
-// Ready: star, burst, galaxy, planet, tree, people, fromObject(object3D) (any model: grains lie on its skin and take its colours), fromPoints([[x, y, z], ...], colour)
+//   cloud.morph(1.4)
+//       between the second and the third shape;  cloud.update(seconds, { camera, pointer: { x, y } })
+//       x, y -1 to 1: the grains make way
+// shape   (n, random) => ({ p: Float32Array(3n), c: Float32Array(3n), s: Float32Array(n) })
+//     places, colours (linear, above 1 glows), sizes; about 2 wide, 0, 0, 0 in the middle
+// Ready: star, burst, galaxy, planet, tree, people, fromObject(object3D) (any model: grains lie on its skin and take its colours),
+//     fromPoints([[x, y, z], ...], colour)
 // size: one grain in thousandths of the height of the picture. wild: how far they stray on their way. Dark ground only: light adds up
 import * as THREE from 'three';
 
@@ -499,11 +503,29 @@ export function createCloud({
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: `uniform highp sampler2D uPlace;uniform sampler2D uTone;uniform int uRows;uniform float uAt,uTime,uSize,uWild,uSpread,uTall,uShow;uniform vec3 uRay;varying vec3 vC;
-    float h1(float n){return fract(sin(n*12.9898)*43758.5453);}vec3 flow(vec3 p,float t){return vec3(sin(p.y*2.1+t)+cos(p.z*1.7-t*.7),sin(p.z*1.9+t*.8)+cos(p.x*2.3+t*.5),sin(p.x*1.8-t*.6)+cos(p.y*2.2+t*.9));}
-    void main(){int k=int(floor(uAt)),i=gl_VertexID;ivec2 c=ivec2(i%${W},i/${W});float r=h1(float(i%7919)+.5),r2=h1(float(i%6661)+91.);int last=${K - 1};k=min(k,max(0,last-1));vec4 a=texelFetch(uPlace,c+ivec2(0,k*uRows),0),b=texelFetch(uPlace,c+ivec2(0,min(k+1,last)*uRows),0);vec3 ca=texelFetch(uTone,c+ivec2(0,k*uRows),0).rgb,cb=texelFetch(uTone,c+ivec2(0,min(k+1,last)*uRows),0).rgb;
-      float f=clamp((uAt-float(k))*(1.+uSpread)-r*uSpread,0.,1.);f=f*f*(3.-2.*f);float way=sin(3.14159*f);vec3 p=mix(a.xyz,b.xyz,f);p+=flow(p*1.35+r*.6,uTime*.25)*way*uWild*(.35+.9*r2);float s=way*(r-.5)*1.1,cs=cos(s),sn=sin(s);p.xz=mat2(cs,sn,-sn,cs)*p.xz;p+=flow(p*4.+r2*6.,uTime*.5)*.006;
-      vec4 mv=modelViewMatrix*vec4(p,1.);vec2 d=mv.xy-uRay.xy*-mv.z;float away=exp(-dot(d,d)*7.)*uRay.z;mv.xy+=normalize(d+1e-4)*away*.34;mv.z+=away*.2;gl_Position=projectionMatrix*mv;float px=uSize*mix(a.w,b.w,f)*uTall/1000.*projectionMatrix[1][1]*1.45/-mv.z;float dim=min(1.,px*px/1.7);gl_PointSize=max(px,1.3);vC=mix(ca,cb,f)*(1.+.55*way+away*.8)*dim*uShow;vC*=.82+.18*sin(uTime*(1.+2.*r)+r2*40.);}`,
+    vertexShader: `
+      uniform highp sampler2D uPlace; uniform sampler2D uTone; uniform int uRows;
+      uniform float uAt,uTime,uSize,uWild,uSpread,uTall,uShow; uniform vec3 uRay; varying vec3 vC;
+      float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+      vec3 flow(vec3 p,float t){
+        return vec3(sin(p.y*2.1+t)+cos(p.z*1.7-t*.7),sin(p.z*1.9+t*.8)+cos(p.x*2.3+t*.5),
+            sin(p.x*1.8-t*.6)+cos(p.y*2.2+t*.9));
+      }
+      void main(){
+        int k=int(floor(uAt)),i=gl_VertexID; ivec2 c=ivec2(i%${W},i/${W});
+        float r=h1(float(i%7919)+.5),r2=h1(float(i%6661)+91.); int last=${K - 1}; k=min(k,max(0,last-1));
+        vec4 a=texelFetch(uPlace,c+ivec2(0,k*uRows),0),b=texelFetch(uPlace,c+ivec2(0,min(k+1,last)*uRows),0);
+        vec3 ca=texelFetch(uTone,c+ivec2(0,k*uRows),0).rgb,cb=texelFetch(uTone,c+ivec2(0,min(k+1,last)*uRows),0).rgb;
+        float f=clamp((uAt-float(k))*(1.+uSpread)-r*uSpread,0.,1.); f=f*f*(3.-2.*f); float way=sin(3.14159*f);
+        vec3 p=mix(a.xyz,b.xyz,f); p+=flow(p*1.35+r*.6,uTime*.25)*way*uWild*(.35+.9*r2);
+        float s=way*(r-.5)*1.1,cs=cos(s),sn=sin(s); p.xz=mat2(cs,sn,-sn,cs)*p.xz; p+=flow(p*4.+r2*6.,uTime*.5)*.006;
+        vec4 mv=modelViewMatrix*vec4(p,1.); vec2 d=mv.xy-uRay.xy*-mv.z; float away=exp(-dot(d,d)*7.)*uRay.z;
+        mv.xy+=normalize(d+1e-4)*away*.34; mv.z+=away*.2; gl_Position=projectionMatrix*mv;
+        float px=uSize*mix(a.w,b.w,f)*uTall/1000.*projectionMatrix[1][1]*1.45/-mv.z; float dim=min(1.,px*px/1.7);
+        gl_PointSize=max(px,1.3); vC=mix(ca,cb,f)*(1.+.55*way+away*.8)*dim*uShow;
+        vC*=.82+.18*sin(uTime*(1.+2.*r)+r2*40.);
+      }
+    `,
     fragmentShader:
       'varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.12,r);gl_FragColor=vec4(vC*a,1.);\n#include <colorspace_fragment>\n}',
   });

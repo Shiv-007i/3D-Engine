@@ -24,7 +24,8 @@ const BODY = [
   ['sheath', 'sheathtip', 0.035, 0.03],
 ];
 // hold: how much of its built shape the cloth remembers, at the top and at the free end. air: how strongly the wind takes it.
-// wave: how high waves run down it when air streams along it. follow: how much of the body's movement it gets for free. weight: 1 is cloth, less is silk
+// wave: how high waves run down it when air streams along it. follow: how much of the body's movement it gets for free. weight: 1 is cloth,
+//     less is silk
 const KINDS = {
   cape: { over: 0.035, thick: 0.024, hold: [0.1, 0.0004], air: 10, wave: 5.5, follow: 0.3 },
   coat: { hold: [0.12, 0.0022], air: 8, wave: 4, follow: 0.38 },
@@ -720,7 +721,8 @@ export function createCloth(
     inverse = new THREE.Matrix4(),
     down = V(),
     one = V().set(1, 1, 1);
-  // What is shown follows what was reckoned: at once when cloth flies, slowly when it only quivers by millimetres. Seen from the body, or it would lag behind him
+  // What is shown follows what was reckoned: at once when cloth flies, slowly when it only quivers by millimetres. Seen from the body, or
+  //     it would lag behind him
   function show(dt) {
     for (const p of points) {
       if (p.held || !dt) {

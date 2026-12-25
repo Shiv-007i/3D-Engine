@@ -1,12 +1,14 @@
 // A page for one thing. Five still pictures, and the page moves between them.
-// YOUR OWN THING: put a .glb file into public/ and write its name here, for example 'my_vase.glb'. It is made 1 wide or high and set on the ground, so every picture below still fits.
+// YOUR OWN THING: put a .glb file into public/ and write its name here, for example 'my_vase.glb'. It is made 1 wide or high and set on the
+//     ground, so every picture below still fits.
 const MODEL = '';
 import * as THREE from 'three';
 import { createStage } from '../../runtime/stage.js';
 import { createStudio } from '../../runtime/studio.js';
 import { createCup } from '../../runtime/cup.js';
 
-// eye, look, lens: the camera. side: where the words stand. turn: how far the thing has turned, always onward. ground, ink, name: the colours of the page.
+// eye, look, lens: the camera. side: where the words stand. turn: how far the thing has turned, always onward. ground, ink, name: the
+//     colours of the page.
 // apart, mend: only for the bowl; broken pieces, gold in the cracks
 const SHOTS = {
   hero: {

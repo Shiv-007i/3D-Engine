@@ -1,11 +1,13 @@
 // node cli.mjs judge <address> [sheet.webp]     one sheet with all moments of a website or a game, on laptop and phone, with errors, the true cost of a picture and freezes
-// A page that scrolls is photographed at nine places. A page that does not is taken for a game: it is opened with ?auto=1 and photographed while it plays itself.
+// A page that scrolls is photographed at nine places. A page that does not is taken for a game: it is opened with ?auto=1 and photographed
+//     while it plays itself.
 import path from 'node:path';
 import sharp from 'sharp';
 import { openEyes } from './photo.mjs';
 import { readable } from './readable.mjs';
 
-// counts draw calls and triangles, and waits for the graphics card at the end of every picture; otherwise only the work of the processor would be seen
+// counts draw calls and triangles, and waits for the graphics card at the end of every picture; otherwise only the work of the processor
+//     would be seen
 const SPY = `(()=>{const S=window.__cost={ms:[],calls:[],tris:[],gl:[]};let c=0,t=0;const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){const g=get.call(this,k,...a);if(g&&/webgl/.test(k)&&!g.__spied){g.__spied=1;S.gl.push(g);for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const o=g[n].bind(g);g[n]=(m,...r)=>{c++;t+=(/Arrays/.test(n)?r[1]:r[0])/3*(/Instanced/.test(n)?r[r.length-1]:1);return o(m,...r)}}}return g};const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>raf(n=>{c=0;t=0;const a=performance.now();f(n);if(c){const p=new Uint8Array(4);for(const g of S.gl)g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);S.ms.push(performance.now()-a);S.calls.push(c);S.tris.push(t)}})})();`;
 const WAIT = 'const W=ms=>new Promise(r=>setTimeout(r,ms)),far=document.documentElement.scrollHeight-innerHeight;',
   GO = (part) =>

@@ -1,6 +1,8 @@
 // Life in the deep that glows by itself: jellyfish that pulse and drift, and a cliff full of coral. One draw call each, bent on the graphics card.
-//   const jellies = createJellies({ places: [[x, y, z, size], ...], colours: ['#ff7ad9', '#7af0ff'] });  scene.add(jellies.object);  jellies.update(seconds)
-//   const reef = createReef({ places: [[x, y, z, radius], ...] });  scene.add(reef.object);  reef.update(seconds)      rocks with tubes, fans and buds that light up in slow waves
+//   const jellies = createJellies({ places: [[x, y, z, size], ...], colours: ['#ff7ad9', '#7af0ff'] });  scene.add(jellies.object);
+//       jellies.update(seconds)
+//   const reef = createReef({ places: [[x, y, z, radius], ...] });  scene.add(reef.object);  reef.update(seconds)
+//       rocks with tubes, fans and buds that light up in slow waves
 // glow   0 to 3: jellies.glow(1.4), reef.glow(0.8). Dark water only: light adds up
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -82,10 +84,39 @@ export function createJellies({ places, colours = ['#ff7ad9', '#7af0ff', '#b48cf
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
-        vertexShader: `attribute vec3 part;attribute vec4 at;attribute vec3 tint;attribute float beat;uniform float uT;varying vec3 vC,vN,vV,vP;varying float vFar;
-    void main(){float t=uT*(1.05+.25*sin(beat*3.))+beat,push=pow(.5+.5*sin(t*1.7),2.2);vec3 p=position;float v=part.y;if(part.x<.5){float k=smoothstep(.0,.6,v);p.xz*=1.-.24*push*k;p.y+=.09*push*(1.-k);}else{float lag=t*1.7-v*(part.x<1.5?3.4:2.4);p.xz*=(1.-.24*push)*(1.+.2*v*sin(lag));p.x+=(sin(lag*.8+part.z)*.14+sin(uT*.6+beat)*.22)*v*v;p.z+=cos(lag*.7+part.z*2.)*.14*v*v;p.y+=.12*v*pow(.5+.5*sin(lag),2.);}
-      float lean=.22*sin(uT*.23+beat);p.xy=mat2(cos(lean),sin(lean),-sin(lean),cos(lean))*p.xy;vec3 q=p*at.w+at.xyz+vec3(sin(uT*.13+beat)*.7,.35*push*at.w+sin(uT*.21+beat*2.)*.6,cos(uT*.11+beat)*.5);vec4 mv=viewMatrix*vec4(q,1.);vC=tint;vP=part;vV=normalize(-mv.xyz);vec3 nn=part.x<.5?normalize(vec3(position.x,position.y*.9+.05,position.z)):vec3(0.,0.,1.);vN=normalize(mat3(viewMatrix)*nn);vFar=-mv.z;gl_Position=projectionMatrix*mv;}`,
-        fragmentShader: `varying vec3 vC,vN,vV,vP;varying float vFar;uniform float uT,uGlow;void main(){vec3 c;if(vP.x<.5){float rim=pow(1.-abs(dot(normalize(vN),vV)),1.9),rib=pow(.5+.5*cos(vP.z*16.),7.)*smoothstep(.08,.5,vP.y)*(1.-smoothstep(.55,.75,vP.y));c=vC*(.11+1.05*rim+.4*rib)+vec3(1.)*pow(rim,4.)*.35;c+=vC*.7*smoothstep(.55,.62,vP.y)*(1.-smoothstep(.66,.74,vP.y));}else if(vP.x<1.5)c=vC*(.75*(1.-vP.y)+.45*pow(.5+.5*sin(vP.y*22.-uT*5.+vP.z),9.));else c=mix(vC,vec3(1.),.35)*.34*(1.-vP.y);c*=uGlow*exp(-vFar*.028);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`,
+        vertexShader: `
+          attribute vec3 part; attribute vec4 at; attribute vec3 tint; attribute float beat; uniform float uT;
+          varying vec3 vC,vN,vV,vP; varying float vFar;
+          void main(){
+            float t=uT*(1.05+.25*sin(beat*3.))+beat,push=pow(.5+.5*sin(t*1.7),2.2); vec3 p=position; float v=part.y;
+            if(part.x<.5){ float k=smoothstep(.0,.6,v); p.xz*=1.-.24*push*k; p.y+=.09*push*(1.-k); }
+            else{
+              float lag=t*1.7-v*(part.x<1.5?3.4:2.4); p.xz*=(1.-.24*push)*(1.+.2*v*sin(lag));
+              p.x+=(sin(lag*.8+part.z)*.14+sin(uT*.6+beat)*.22)*v*v; p.z+=cos(lag*.7+part.z*2.)*.14*v*v;
+              p.y+=.12*v*pow(.5+.5*sin(lag),2.);
+            }
+            float lean=.22*sin(uT*.23+beat); p.xy=mat2(cos(lean),sin(lean),-sin(lean),cos(lean))*p.xy;
+            vec3 q=p*at.w+at.xyz+vec3(sin(uT*.13+beat)*.7,.35*push*at.w+sin(uT*.21+beat*2.)*.6,cos(uT*.11+beat)*.5);
+            vec4 mv=viewMatrix*vec4(q,1.); vC=tint; vP=part; vV=normalize(-mv.xyz);
+            vec3 nn=part.x<.5?normalize(vec3(position.x,position.y*.9+.05,position.z)):vec3(0.,0.,1.);
+            vN=normalize(mat3(viewMatrix)*nn); vFar=-mv.z; gl_Position=projectionMatrix*mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vC,vN,vV,vP; varying float vFar; uniform float uT,uGlow;
+          void main(){
+            vec3 c;
+            if(vP.x<.5){
+              float rim=pow(1.-abs(dot(normalize(vN),vV)),1.9),rib=pow(.5+.5*cos(vP.z*16.),7.)*smoothstep(.08,.5,
+                  vP.y)*(1.-smoothstep(.55,.75,vP.y));
+              c=vC*(.11+1.05*rim+.4*rib)+vec3(1.)*pow(rim,4.)*.35;
+              c+=vC*.7*smoothstep(.55,.62,vP.y)*(1.-smoothstep(.66,.74,vP.y));
+            }
+            else if(vP.x<1.5)c=vC*(.75*(1.-vP.y)+.45*pow(.5+.5*sin(vP.y*22.-uT*5.+vP.z),9.));
+            else c=mix(vC,vec3(1.),.35)*.34*(1.-vP.y); c*=uGlow*exp(-vFar*.028); gl_FragColor=vec4(c,1.);
+            \n#include <colorspace_fragment>\n
+          }
+        `,
       }),
     );
   m.frustumCulled = false;
@@ -195,7 +226,11 @@ export function createReef({
       );
       s.fragmentShader = `uniform float uT,uGlow;varying float vUp;varying vec3 vAt;\n${s.fragmentShader}`.replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\nfloat wave=.45+.55*sin(uT*.8-vAt.y*.55+vAt.x*.3);totalEmissiveRadiance+=diffuseColor.rgb*uGlow*(.16+1.15*smoothstep(.25,1.,vUp)*(.35+.65*wave));',
+        `
+          #include <emissivemap_fragment>
+          float wave=.45+.55*sin(uT*.8-vAt.y*.55+vAt.x*.3);
+          totalEmissiveRadiance+=diffuseColor.rgb*uGlow*(.16+1.15*smoothstep(.25,1.,vUp)*(.35+.65*wave));
+        `,
       );
     };
     const x = new THREE.InstancedMesh(g, m, list.length),

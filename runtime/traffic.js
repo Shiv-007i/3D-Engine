@@ -1,9 +1,13 @@
 // Life in the streets of a town (town.js): riders on bicycles who fetch and bring, cars that keep to their lane and wait for each other, people on the pavements, and the ways of the riders as coloured lines.
 //   const traffic = createTraffic(town, { riders: 8, cars: 10, walkers: 30 });  scene.add(traffic.object);  each picture: traffic.update(seconds)
-//   traffic.order(shop, home)      the rider who is nearest takes it: { from, to, rider, state: 'waiting', 'fetching', 'bringing', 'done', left: metres }
-//   traffic.auto = 0.4             orders each second that come by themselves (traffic.spare riders stay free for other orders);  traffic.riders(12)  how many are at work;  traffic.replan()  after town.close(): every way is planned anew
-//   traffic.done, traffic.metres, traffic.minutes   what has been brought, how far, how long the last ones took (one second is one minute in the town);  traffic.busiest(fits)  the street most ways use;  traffic.on(event, order)  'new', 'taken', 'fetched', 'done'
-//   traffic.guests.push(car)       somebody else on the road, { x, z }: cars wait for them, people jump aside;  traffic.cars   where the cars are, { x, z, r }
+//   traffic.order(shop, home)
+//       the rider who is nearest takes it: { from, to, rider, state: 'waiting', 'fetching', 'bringing', 'done', left: metres }
+//   traffic.auto = 0.4   orders each second that come by themselves (traffic.spare riders stay free for other orders);  traffic.riders(12)
+//       how many are at work;  traffic.replan()  after town.close(): every way is planned anew
+//   traffic.done, traffic.metres, traffic.minutes   what has been brought, how far, how long the last ones took (one second is one minute
+//       in the town);  traffic.busiest(fits)  the street most ways use;  traffic.on(event, order)  'new', 'taken', 'fetched', 'done'
+//   traffic.guests.push(car)
+//       somebody else on the road, { x, z }: cars wait for them, people jump aside;  traffic.cars   where the cars are, { x, z, r }
 //   createWay({ colour })          one such line by itself: way.set(points), way.gone(metres), way.time(seconds), way.show(0 to 1)
 //   traffic.lines(0 to 1)          how clearly the ways are seen; behind houses they shine through a little
 import * as THREE from 'three';
@@ -41,9 +45,18 @@ const tube = (p, colour, a, b, r) => {
 const wayMat = (colour, ghost, uLines, uTime) =>
   new THREE.ShaderMaterial({
     uniforms: { uColour: { value: new THREE.Color(colour) }, uDone: { value: 0 }, uLines, uTime },
-    vertexShader:
-      'attribute float far;varying float vFar;varying float vSide;attribute float side;void main(){vFar=far;vSide=side;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying float vFar;varying float vSide;uniform vec3 uColour;uniform float uDone,uLines,uTime;void main(){if(vFar<uDone)discard;float dash=.78+.22*smoothstep(.3,.5,abs(fract(vFar*.4-uTime*1.4)-.5));float edge=smoothstep(1.,.8,abs(vSide));gl_FragColor=vec4(uColour*dash,edge*uLines*${ghost ? '.26' : '.95'});\n#include <colorspace_fragment>\n}`,
+    vertexShader: `
+        attribute float far; varying float vFar; varying float vSide; attribute float side;
+        void main(){ vFar=far; vSide=side; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }
+      `,
+    fragmentShader: `
+      varying float vFar; varying float vSide; uniform vec3 uColour; uniform float uDone,uLines,uTime;
+      void main(){
+        if(vFar<uDone)discard; float dash=.78+.22*smoothstep(.3,.5,abs(fract(vFar*.4-uTime*1.4)-.5));
+        float edge=smoothstep(1.,.8,abs(vSide)); gl_FragColor=vec4(uColour*dash,edge*uLines*${ghost ? '.26' : '.95'});
+        \n#include <colorspace_fragment>\n
+      }
+    `,
     transparent: true,
     depthWrite: false,
     depthTest: !ghost,
@@ -245,8 +258,13 @@ export function createTraffic(
       uniforms: { uNight: town.uNight },
       vertexShader:
         'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
-      fragmentShader:
-        'varying vec2 vP;uniform float uNight;void main(){float a=max(0.,1.-abs(vP.x)*2./(.35+.65*vP.y));gl_FragColor=vec4(vec3(1.,.93,.7)*a*(1.-vP.y)*smoothstep(0.,.08,vP.y)*.75*smoothstep(.2,.5,uNight),1.);}',
+      fragmentShader: `
+          varying vec2 vP; uniform float uNight;
+          void main(){
+            float a=max(0.,1.-abs(vP.x)*2./(.35+.65*vP.y));
+            gl_FragColor=vec4(vec3(1.,.93,.7)*a*(1.-vP.y)*smoothstep(0.,.08,vP.y)*.75*smoothstep(.2,.5,uNight),1.);
+          }
+        `,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,

@@ -1,7 +1,8 @@
 // Thousands of hard things that fall, pile up and hit each other: Box3D, compiled for the browser by us (MIT, 0.23 MB packed, nothing to install).
 // The quickest of all we measured. play.js is lighter and has hands, joints and breaking; take this one for landslides, towers and big destruction.
 //   const solid = await createSolid({ gravity: 9.81 });
-//   const id = solid.add({ shape: 'box', size: [1, 1, 1], at: [0, 5, 0], density: 600 });      shape: box, ball, hull (points: [x, y, z, ...]); still: true for ground
+//   const id = solid.add({ shape: 'box', size: [1, 1, 1], at: [0, 5, 0], density: 600 });
+//       shape: box, ball, hull (points: [x, y, z, ...]); still: true for ground
 //   const blows = solid.step(1 / 60);      [{ a, b, speed, at }] for every blow harder than `loud` m/s
 //   solid.place(mesh, id);  solid.throw(id, [vx, vy, vz]);  solid.take(id);
 import * as THREE from 'three';

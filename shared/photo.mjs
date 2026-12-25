@@ -1,7 +1,9 @@
 // Looks at a web page the way a visitor does: whole page, HTML and 3D together, laptop or phone, and says what went wrong in it.
-//   const eye = await openEye(); const shot = await eye.photo('http://localhost:5173/', { width: 1440, height: 900, ready: 'document.documentElement.classList.contains("live")' });
+//   const eye = await openEye(); const shot = await eye.photo('http://localhost:5173/', { width: 1440, height: 900, ready:
+//       'document.documentElement.classList.contains("live")' });
 //   shot.png, shot.errors, shot.value (of `ask`, any expression), shot.megabytes; await eye.close()
-// Speaks with Chrome directly; needs no other package. Works without a graphics card too (cloud computers): Chrome then draws with the processor, slowly.
+// Speaks with Chrome directly; needs no other package. Works without a graphics card too (cloud computers): Chrome then draws with the
+//     processor, slowly.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

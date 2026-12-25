@@ -1,9 +1,13 @@
 // Motion graphics: moments, shots and easing. Every moment can be asked for on its own, so the same scene can be played, scrubbed by scrolling, and filmed (node cli.mjs film).
-//   const tl = createTimeline([{ at: 0, for: 1.2, ease: 'enter', do: (k) => { title.position.y = mix(-1, 0, k); } }, ...]);  tl.play();  tl.seek(3.2);
+//   const tl = createTimeline([{ at: 0, for: 1.2, ease: 'enter', do: (k) => { title.position.y = mix(-1, 0, k); } }, ...]);  tl.play();
+//       tl.seek(3.2);
 //   const eyeX = track([[0, 5], [2, 1, 'glide'], [4, 0, 'settle']]);  eyeX(1.3)              a value along keys: number, list or '#colour'
-//   const film = createFilm({ camera, shots: [{ for: 3, eye: [[0, 1, 6], [0, 1, 4]], look: [0, 1, 0], lens: 28 }, ...], update(t, shot, k) {}, draw() {} });      cuts, no blending: eye, look and lens move inside a shot from the first to the second value
+//   const film = createFilm({ camera, shots: [{ for: 3, eye: [[0, 1, 6], [0, 1, 4]], look: [0, 1, 0], lens: 28 }, ...], update(t, shot, k)
+//       {}, draw() {} });
+//       cuts, no blending: eye, look and lens move inside a shot from the first to the second value
 //   film.play(); film.seek(t);  createFilm sets window.film, and the film command finds it there
-// ease    enter (arrives, slow end), leave (goes away), glide (a camera, slow at both ends), settle (a little too far, then back), wind (first a little back), pulse (up and down), even
+// ease   enter (arrives, slow end), leave (goes away), glide (a camera, slow at both ends), settle (a little too far, then back), wind
+//     (first a little back), pulse (up and down), even
 // cue     cue(i, n, k, overlap = 0.6): the share of thing i of n when the group is at k; they follow each other instead of moving at once
 import * as THREE from 'three';
 
@@ -78,7 +82,8 @@ function player(self, { loop = false, onEnd = null } = {}) {
 }
 export function createTimeline(moments, options = {}) {
   const list = moments.map((m) => ({ for: 0.6, ...m, ease: easeOf(m.ease ?? 'enter') })).sort((a, b) => a.at - b.at);
-  // every moment is worked out from nothing, so jumping, scrubbing back and playing always give the same: first what has not begun, last one first, then what has begun, in its order
+  // every moment is worked out from nothing, so jumping, scrubbing back and playing always give the same: first what has not begun, last
+  //     one first, then what has begun, in its order
   return player(
     {
       length: options.length ?? max(...list.map((m) => m.at + m.for)),

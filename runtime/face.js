@@ -1,5 +1,6 @@
 // An open anime face with eyes, brows, talking mouth and hair, for any character of the pipeline.
-//   const face = createFace({ hair: 'bun', colour: '#1b1718' }); headBone.add(face.group) or face.follow(headBone) each frame; face.show({ smile: .3, blinkLeft: 1, blinkRight: 1, jawOpen: .5 });
+//   const face = createFace({ hair: 'bun', colour: '#1b1718' }); headBone.add(face.group) or face.follow(headBone) each frame; face.show({
+//       smile: .3, blinkLeft: 1, blinkRight: 1, jawOpen: .5 });
 // It comes from Humanoit (MIT). Heavy: 120,000 triangles with hair, so one or two faces at a time, not a village.
 import * as THREE from 'three';
 import { animeHair, createAnimeRig } from './vendor/anime-face.js';

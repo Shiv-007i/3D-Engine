@@ -1,7 +1,10 @@
 // Flowers that open, sway, fade and let their petals fall: rose, ranunculus, peony, tulip, poppy, anemone, cosmos, daisy, and eucalyptus between them. Every petal is a curved leaf on its own hinge; one kind is one draw call, however many there are.
 //   const bed = createFlowers({ rose: 6, tulip: 4 });  scene.add(bed.object);
-//   bed.set('rose', 0, { at: [x, y, z], up: [0, 1, 0], turn: 0, size: 1, open: 0 to 1, fall: 0 to 1, colours: ['#base', '#tip'] })      size 1: a head about 1 wide when open. open 0: a bud
-//   const b = createBouquet({ most: 15, paper: '#f4b6c2' });  b.fill(['rose', 'tulip', { kind: 'peony', colours: [...] }, 'eucalyptus', ...]);  b.update(seconds)      heads on a dome, stems through one hand (at 0, 0, 0), paper round them; about 2.6 high
+//   bed.set('rose', 0, { at: [x, y, z], up: [0, 1, 0], turn: 0, size: 1, open: 0 to 1, fall: 0 to 1, colours: ['#base', '#tip'] })
+//       size 1: a head about 1 wide when open. open 0: a bud
+//   const b = createBouquet({ most: 15, paper: '#f4b6c2' });  b.fill(['rose', 'tulip', { kind: 'peony', colours: [...] }, 'eucalyptus',
+//       ...]);  b.update(seconds)
+//       heads on a dome, stems through one hand (at 0, 0, 0), paper round them; about 2.6 high
 //   createFlowers(..., { floor: 0, fine: 1 })      floor: where fallen petals lie; fine: 2 or 3 for one flower that fills the screen
 //   PALETTE   good pairs of colours for each kind. Petals let light through: put a light behind them (studio.rim), they glow
 import * as THREE from 'three';
@@ -46,7 +49,8 @@ export const PALETTE = {
   daisy: [['#ffffff', '#ffffff']],
   eucalyptus: [['#5f8f7c', '#a9cdb9']],
 };
-// rings of petals: n how many, r how far from the middle, y how high, shut and wide the two angles (0 upright, 1.57 flat), l and w the size, cup how round, curl how the tip bends (minus: inwards), wave the ruffle, tip how pointed
+// rings of petals: n how many, r how far from the middle, y how high, shut and wide the two angles (0 upright, 1.57 flat), l and w the
+//     size, cup how round, curl how the tip bends (minus: inwards), wave the ruffle, tip how pointed
 const KINDS = {
   rose: {
     spiral: 38,
@@ -372,10 +376,31 @@ const made = new Map(),
     return made.get(key);
   };
 
-const MOVE = `float hold=aLife.x,lose=aLife.y;float mine=swing.z<0.?1.:smoothstep(0.,1.,clamp(hold*1.7-swing.z*.7,0.,1.));float bend=mix(swing.x,swing.y,mine)+(swing.z<0.?0.:.28*smoothstep(.0,.6,lose)*(1.-swing.z));bend+=.022*sin(uTime*1.7+hinge.x*3.+aLife.z*6.)*mine;
-  float cb=cos(bend),sb=sin(bend),cp=cos(hinge.x),sp=sin(hinge.x);vec3 q=vec3(position.x*mix(.8,1.,mine),position.y,position.z*mix(1.5,1.,mine)-(swing.z<0.?0.:(1.-mine)*position.y*position.y*.95));if(swing.z>=0.){q.x*=1.-.3*lose;}q=vec3(q.x,q.y*cb-q.z*sb,q.y*sb+q.z*cb);q.z+=hinge.y;q.y+=hinge.z;q=vec3(q.x*cp+q.z*sp,q.y,-q.x*sp+q.z*cp);`,
+const MOVE = `
+  float hold=aLife.x,lose=aLife.y; float mine=swing.z<0.?1.:smoothstep(0.,1.,clamp(hold*1.7-swing.z*.7,0.,1.));
+  float bend=mix(swing.x,swing.y,mine)+(swing.z<0.?0.:.28*smoothstep(.0,.6,lose)*(1.-swing.z));
+  bend+=.022*sin(uTime*1.7+hinge.x*3.+aLife.z*6.)*mine;
+  float cb=cos(bend),sb=sin(bend),cp=cos(hinge.x),sp=sin(hinge.x);
+  vec3 q=vec3(position.x*mix(.8,1.,mine),position.y,position.z*mix(1.5,1.,
+      mine)-(swing.z<0.?0.:(1.-mine)*position.y*position.y*.95));
+  if(swing.z>=0.){ q.x*=1.-.3*lose; }
+  q=vec3(q.x,q.y*cb-q.z*sb,q.y*sb+q.z*cb); q.z+=hinge.y; q.y+=hinge.z; q=vec3(q.x*cp+q.z*sp,q.y,-q.x*sp+q.z*cp);
+`,
   // a petal whose time has come sails down in curves and lies on the ground
-  FALL = `float gone=swing.z<0.?0.:clamp(lose*2.6-.7-(1.-swing.z)*.85-swing.w*.25,0.,2.);if(gone>0.){vec4 w=modelMatrix*instanceMatrix*vec4(q,1.);vec4 h=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);float way=min(gone*gone*3.4,max(0.,h.y-uFloor-.015*swing.w)),k=clamp(way/max(.001,h.y-uFloor),0.,1.);vec3 rel=w.xyz-h.xyz;float s=sin(gone*7.+swing.w*20.)*.5*(1.-k),size=length(instanceMatrix[0].xyz),yaw=swing.w*40.+hinge.x,cy=cos(yaw),sy=sin(yaw);vec3 lie=vec3(position.x*cy-(position.y-.2)*sy,.03+abs(position.z)*.45,position.x*sy+(position.y-.2)*cy)*size;rel=mix(rel,lie,smoothstep(.15,.95,k));float a=hinge.x+swing.w*3.;w.xyz=h.xyz+rel+vec3(cos(a),0.,sin(a))*(.12*gone+k*(.15+1.15*swing.w))+vec3(cos(a+1.57),0.,sin(a+1.57))*s*.35*min(1.,gone*3.);w.y-=way;w.y=max(w.y,uFloor+.004+.012*swing.w);`;
+  FALL = `
+    float gone=swing.z<0.?0.:clamp(lose*2.6-.7-(1.-swing.z)*.85-swing.w*.25,0.,2.);
+    if(gone>0.){
+      vec4 w=modelMatrix*instanceMatrix*vec4(q,1.); vec4 h=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
+      float way=min(gone*gone*3.4,max(0.,h.y-uFloor-.015*swing.w)),k=clamp(way/max(.001,h.y-uFloor),0.,1.);
+      vec3 rel=w.xyz-h.xyz;
+      float s=sin(gone*7.+swing.w*20.)*.5*(1.-k),size=length(instanceMatrix[0].xyz),yaw=swing.w*40.+hinge.x,
+          cy=cos(yaw),sy=sin(yaw);
+      vec3 lie=vec3(position.x*cy-(position.y-.2)*sy,.03+abs(position.z)*.45,position.x*sy+(position.y-.2)*cy)*size;
+      rel=mix(rel,lie,smoothstep(.15,.95,k)); float a=hinge.x+swing.w*3.;
+      w.xyz=h.xyz+rel+vec3(cos(a),0.,sin(a))*(.12*gone+k*(.15+1.15*swing.w))+vec3(cos(a+1.57),0.,
+          sin(a+1.57))*s*.35*min(1.,gone*3.);
+      w.y-=way; w.y=max(w.y,uFloor+.004+.012*swing.w);
+  `;
 export function petalMaterial({ through = 0.75, roughness = 0.62, floor = 0 } = {}) {
   const U = { uTime: { value: 0 }, uFloor: { value: floor }, uThrough: { value: through } },
     m = new THREE.MeshPhysicalMaterial({
@@ -387,31 +412,56 @@ export function petalMaterial({ through = 0.75, roughness = 0.62, floor = 0 } = 
     }),
     patch = (s, depth) => {
       Object.assign(s.uniforms, U);
-      s.vertexShader =
-        `attribute vec2 tone;attribute vec3 hinge;attribute vec4 swing;attribute vec4 aLife;attribute vec3 aBase;attribute vec3 aTip;uniform float uTime,uFloor;varying vec2 vTone;varying vec3 vBase;varying vec3 vTip;varying float vOld;\n${s.vertexShader}`
-          .replace(
-            '#include <begin_vertex>',
-            `${depth ? MOVE : ''}vec3 transformed=q;vTone=tone;vBase=aBase;vTip=aTip;vOld=aLife.y;`,
-          )
-          .replace(
-            '#include <project_vertex>',
-            `vec4 mvPosition=viewMatrix*modelMatrix*instanceMatrix*vec4(transformed,1.);${FALL}mvPosition=viewMatrix*w;}gl_Position=projectionMatrix*mvPosition;`,
-          );
+      s.vertexShader = `
+          attribute vec2 tone; attribute vec3 hinge; attribute vec4 swing; attribute vec4 aLife; attribute vec3 aBase;
+          attribute vec3 aTip; uniform float uTime,uFloor; varying vec2 vTone; varying vec3 vBase; varying vec3 vTip;
+          varying float vOld; \n${s.vertexShader}
+        `
+        .replace(
+          '#include <begin_vertex>',
+          `${depth ? MOVE : ''}vec3 transformed=q;vTone=tone;vBase=aBase;vTip=aTip;vOld=aLife.y;`,
+        )
+        .replace(
+          '#include <project_vertex>',
+          `
+            vec4 mvPosition=viewMatrix*modelMatrix*instanceMatrix*vec4(transformed,1.);
+            ${FALL}mvPosition=viewMatrix*w;
+            }
+            gl_Position=projectionMatrix*mvPosition;
+          `,
+        );
       if (!depth) {
         s.vertexShader = s.vertexShader.replace(
           '#include <beginnormal_vertex>',
-          `${MOVE}vec3 objectNormal=normal;objectNormal=vec3(objectNormal.x,objectNormal.y*cb-objectNormal.z*sb,objectNormal.y*sb+objectNormal.z*cb);objectNormal=vec3(objectNormal.x*cp+objectNormal.z*sp,objectNormal.y,-objectNormal.x*sp+objectNormal.z*cp);`,
+          `
+            ${MOVE}vec3 objectNormal=normal;
+            objectNormal=vec3(objectNormal.x,objectNormal.y*cb-objectNormal.z*sb,objectNormal.y*sb+objectNormal.z*cb);
+            objectNormal=vec3(objectNormal.x*cp+objectNormal.z*sp,objectNormal.y,
+                -objectNormal.x*sp+objectNormal.z*cp);
+          `,
         );
         s.fragmentShader =
           `varying vec2 vTone;varying vec3 vBase;varying vec3 vTip;varying float vOld;uniform float uThrough;\n${s.fragmentShader}`
             .replace(
               '#include <color_fragment>',
-              `vec3 petal=mix(vBase,vTip,smoothstep(.08,.95,vTone.x));float vein=sin(vTone.y*(16.+10.*vTone.x)+sin(vTone.x*5.)*.6);petal*=1.-.055*vein*vTone.x;petal*=mix(.62,1.,smoothstep(0.,.42,vTone.x));petal=mix(petal,petal*vec3(.72,.5,.34),smoothstep(.45,1.,vOld)*(.35+.65*vTone.x));float hearts=0.;
-        if(vTone.x>1.5){hearts=1.;petal=vTone.x<2.5?vec3(.95,.55,.04):vTone.x<3.5?vec3(1.,.72,.12):vTone.x<4.5?vec3(.018,.014,.03):vTone.x<5.5?vec3(.42,.56,.16):vec3(.12,.3,.09);}diffuseColor.rgb=petal;`,
+              `
+                vec3 petal=mix(vBase,vTip,smoothstep(.08,.95,vTone.x));
+                float vein=sin(vTone.y*(16.+10.*vTone.x)+sin(vTone.x*5.)*.6); petal*=1.-.055*vein*vTone.x;
+                petal*=mix(.62,1.,smoothstep(0.,.42,vTone.x));
+                petal=mix(petal,petal*vec3(.72,.5,.34),smoothstep(.45,1.,vOld)*(.35+.65*vTone.x)); float hearts=0.;
+                if(vTone.x>1.5){
+                  hearts=1.;
+                  petal=vTone.x<2.5?vec3(.95,.55,.04):vTone.x<3.5?vec3(1.,.72,.12):vTone.x<4.5?vec3(.018,.014,
+                      .03):vTone.x<5.5?vec3(.42,.56,.16):vec3(.12,.3,.09);
+                }
+                diffuseColor.rgb=petal;
+              `,
             )
             .replace(
               '#include <lights_fragment_end>',
-              `#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\nif(hearts<.5){for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 L=directionalLights[i].direction;float b=pow(clamp(dot(-normal,L)*.6+.4,0.,1.),1.6);reflectedLight.directDiffuse+=directionalLights[i].color*diffuseColor.rgb*(.4+.6*diffuseColor.rgb)*b*uThrough*.32;}}\n#endif`,
+              `
+                #include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\nif(hearts<.5){for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 L=directionalLights[i].direction;float b=pow(clamp(dot(-normal,L)*.6+.4,0.,1.),1.6);reflectedLight.directDiffuse+=directionalLights[i].color*diffuseColor.rgb*(.4+.6*diffuseColor.rgb)*b*uThrough*.32;}}\n#endif
+              `,
             );
       }
     };

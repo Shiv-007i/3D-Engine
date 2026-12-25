@@ -1,9 +1,13 @@
 // A pop-up book: pages turn about the spine, and what is glued into them stands up and folds away by the true geometry of a V-fold. For children's books, invitations, menus, stories
-//   const book = createBook({ wide: 1.5, deep: 2, sheets: [{ front: canvasOrColour, back: canvasOrColour }, ...], end: canvas });      end: the last page. wide, deep: metres of one page; the spine lies along z, the reader sits at +z
-//   book.fold(1, createCut({ ... }), { z: -0.4 });      glued into spread 1 (between the back of sheet 0 and the front of sheet 1). The cut's middle, x = 0, is the fold. z: where on the spine. lean: 0.18, how far the wings come forward
+//   const book = createBook({ wide: 1.5, deep: 2, sheets: [{ front: canvasOrColour, back: canvasOrColour }, ...], end: canvas });
+//       end: the last page. wide, deep: metres of one page; the spine lies along z, the reader sits at +z
+//   book.fold(1, createCut({ ... }), { z: -0.4 });
+//       glued into spread 1 (between the back of sheet 0 and the front of sheet 1). The cut's middle, x = 0, is the fold. z: where on the
+//       spine. lean: 0.18, how far the wings come forward
 //   scene.add(book.object);  book.turn(2.4);      0 closed, 1 the first spread lies open, 2.4 the third page is on its way
 //   book.repaint(0, 'front', canvas)      a new picture on a page (a name on the cover)
-// The mechanics: both halves stay rigid, their lower edges stay on the two pages, the fold between them leans back while the book closes. Nothing is faked, so nothing goes through anything
+// The mechanics: both halves stay rigid, their lower edges stay on the two pages, the fold between them leans back while the book closes.
+//     Nothing is faked, so nothing goes through anything
 // shortcut: a card taller than the paper behind it looks out over the edge while the page turns; keep high < z + deep / 2 to hide it
 import * as THREE from 'three';
 import { paperMaterial } from './paper.js';

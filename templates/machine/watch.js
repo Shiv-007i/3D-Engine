@@ -1,6 +1,7 @@
 // A mechanical watch made only of numbers, and it runs: spring, wheels, escapement and balance turn as in a real one, and the hands show the time.
 //   const watch = await createWatch(); scene.add(watch.object); watch.set({ apart: 0.5, train: 0, pace: 1, bare: 0 }, dt);
-// apart: 0 closed, 1 every part on its own. train: 1 brings the wheels back together while the rest stays away. clear: 1 slides the wheels away that hide the tick. pace: 1 real time, 0.1 slow motion. bare: 0 to 1, how much of it is shown as bare triangles
+// apart: 0 closed, 1 every part on its own. train: 1 brings the wheels back together while the rest stays away. clear: 1 slides the wheels
+//     away that hide the tick. pace: 1 real time, 0.1 slow motion. bare: 0 to 1, how much of it is shown as bare triangles
 // 1 unit is 40 mm. The face looks along +z, twelve o'clock is +y
 import * as THREE from 'three';
 import {
@@ -71,38 +72,62 @@ function metal(color, roughness, finish = 'polished', more = {}) {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>
-      varying vec3 vP,vL,vA,vB,vC;vec3 gT;float gOn;
-      float h1(float x){return fract(sin(x*91.345)*47453.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
-      // fine lines, only as long as the screen can show them
-      float hair(float x){float w=fwidth(x);return (n1(x*14.)-.5)*(1.-smoothstep(.02,.09,w))+(n1(x*4.)-.5)*.7*(1.-smoothstep(.08,.35,w));}`,
+        `
+          #include <common>
+          varying vec3 vP,vL,vA,vB,vC; vec3 gT; float gOn;
+          float h1(float x){ return fract(sin(x*91.345)*47453.5453); }
+          float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
+          // fine lines, only as long as the screen can show them
+          float hair(float x){
+            float w=fwidth(x);
+            return (n1(x*14.)-.5)*(1.-smoothstep(.02,.09,w))+(n1(x*4.)-.5)*.7*(1.-smoothstep(.08,.35,w));
+          }
+        `,
       )
       .replace(
         '#include <normal_fragment_maps>',
-        `#include <normal_fragment_maps>
-      {vec3 d=vec3(0.);gT=vec3(1.,0.,0.);gOn=smoothstep(.93,.98,abs(vL.z));float r=length(vP.xy);vec2 o=r>1e-4?vP.xy/r:vec2(1.,0.);
-      #if FINISH==1
-        gT=vec3(0.,1.,0.);d.x=hair(vP.x)*.05;
-      #elif FINISH==2
-        gT=vec3(-o.y,o.x,0.);d.xy=o*hair(r)*.10;
-      #elif FINISH==3
-        vec2 u=vec2(.819,.574);float k=dot(vP.xy,u)/1.9,e=fract(k)-.5;gT=vec3(-u.y,u.x,0.);d.xy=u*(e*.30+hair(dot(vP.xy,u))*.05);
-        float w=fwidth(k);d.xy*=1.-smoothstep(.25,.7,w);
-      #elif FINISH==4
-        // small round marks, each lying a little over the last, turned into the metal with a peg
-        float w=fwidth(vP.x)+fwidth(vP.y);vec2 g=vec2(0.);for(int k=0;k<6;k++){vec2 c=vP.xy/1.5,s=vec2(mod(float(k),2.)*.5,floor(float(k)*.5)*.3333);c-=s;vec2 e=(fract(c)-.5);if(dot(e,e)<.145)g=e;}float l=length(g);vec2 v=g/max(l,.001);
-        d.xy=(v*sin(l*90.)*.025*(1.-smoothstep(.02,.07,w))+v*.012)*(1.-smoothstep(.25,1.,w));gT=vec3(-v.y,v.x,0.);
-      #elif FINISH==5
-        gT=vec3(-o.y,o.x,0.);gOn=1.;d.z=hair(vP.z)*.12;
-      #endif
-      normal=normalize(normal+(normalize(vA)*d.x+normalize(vB)*d.y+normalize(vC)*d.z)*gOn);}`,
+        `
+          #include <normal_fragment_maps>
+          {
+            vec3 d=vec3(0.); gT=vec3(1.,0.,0.); gOn=smoothstep(.93,.98,abs(vL.z)); float r=length(vP.xy);
+            vec2 o=r>1e-4?vP.xy/r:vec2(1.,0.);
+            #if FINISH==1
+            gT=vec3(0.,1.,0.); d.x=hair(vP.x)*.05;
+            #elif FINISH==2
+            gT=vec3(-o.y,o.x,0.); d.xy=o*hair(r)*.10;
+            #elif FINISH==3
+            vec2 u=vec2(.819,.574); float k=dot(vP.xy,u)/1.9,e=fract(k)-.5; gT=vec3(-u.y,u.x,0.);
+            d.xy=u*(e*.30+hair(dot(vP.xy,u))*.05); float w=fwidth(k); d.xy*=1.-smoothstep(.25,.7,w);
+            #elif FINISH==4
+            // small round marks, each lying a little over the last, turned into the metal with a peg
+            float w=fwidth(vP.x)+fwidth(vP.y); vec2 g=vec2(0.);
+            for(int k=0;k<6;k++){
+              vec2 c=vP.xy/1.5,s=vec2(mod(float(k),2.)*.5,floor(float(k)*.5)*.3333); c-=s; vec2 e=(fract(c)-.5);
+              if(dot(e,e)<.145)g=e;
+            }
+            float l=length(g); vec2 v=g/max(l,.001);
+            d.xy=(v*sin(l*90.)*.025*(1.-smoothstep(.02,.07,w))+v*.012)*(1.-smoothstep(.25,1.,w));
+            gT=vec3(-v.y,v.x,0.);
+            #elif FINISH==5
+            gT=vec3(-o.y,o.x,0.); gOn=1.; d.z=hair(vP.z)*.12;
+            #endif
+            normal=normalize(normal+(normalize(vA)*d.x+normalize(vB)*d.y+normalize(vC)*d.z)*gOn);
+          }
+        `,
       )
       .replace(
         '#include <lights_physical_fragment>',
-        `#include <lights_physical_fragment>
-      #ifdef USE_ANISOTROPY
-      {vec3 t=normalize(normalize(vA)*gT.x+normalize(vB)*gT.y+normalize(vC)*gT.z);t=normalize(t-normal*dot(t,normal));material.anisotropy*=gOn;material.roughness*=mix(.55,1.,gOn);material.alphaT=mix(pow2(material.roughness),1.,pow2(material.anisotropy));material.anisotropyT=t;material.anisotropyB=cross(normal,t);}
-      #endif`,
+        `
+          #include <lights_physical_fragment>
+          #ifdef USE_ANISOTROPY
+          {
+            vec3 t=normalize(normalize(vA)*gT.x+normalize(vB)*gT.y+normalize(vC)*gT.z);
+            t=normalize(t-normal*dot(t,normal)); material.anisotropy*=gOn; material.roughness*=mix(.55,1.,gOn);
+            material.alphaT=mix(pow2(material.roughness),1.,pow2(material.anisotropy)); material.anisotropyT=t;
+            material.anisotropyB=cross(normal,t);
+          }
+          #endif
+        `,
       );
   };
   return m;
@@ -201,7 +226,8 @@ export async function createWatch({
     m.castShadow = m.receiveShadow = m.material !== M.glass;
     return m;
   };
-  // one part: pieces that never leave each other. home: its axle. fly: where it goes when the watch is open. when: the part of the way on which it travels
+  // one part: pieces that never leave each other. home: its axle. fly: where it goes when the watch is open. when: the part of the way on
+  //     which it travels
   function part(name, pieces, home, fly, when, { train = false, tip = 0, turn = null, tilt = null, number = 1 } = {}) {
     const node = new THREE.Group(),
       spin = new THREE.Group();

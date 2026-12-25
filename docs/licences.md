@@ -1,5 +1,7 @@
 # Licences
 
+The engine itself is under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). Below is what comes from others, or is only used as a tool.
+
 | What | Used for | Licence |
 |---|---|---|
 | Poly Haven: dark_wood, patterned_clay_plaster, japanese_stone_wall, clay_plaster, japanese_zelkova_bark, japanese_camphor_bark, japanese_cedar_bark | textures, repainted | CC0 |

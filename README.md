@@ -92,3 +92,11 @@ docs/licences.md      where everything comes from
 ```
 
 `npm test` runs the tests.
+
+## Licence
+
+Free for everyone under the [GNU GPL, version 3 or later](LICENSE). Use it, change it, share it, also for work that earns money. If you give a changed version to others, give them its source under the same licence.
+
+- **Models you make with the pipelines are yours.** The GPL covers this code, not what you create with it.
+- **`runtime/` is code.** A game that contains files from `runtime/` and is given to others, a web page included, must share its own source under the GPL too. A game that only loads models made here need not.
+- Parts by other people keep their own licences: [docs/licences.md](docs/licences.md).

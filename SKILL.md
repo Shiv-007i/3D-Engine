@@ -48,3 +48,4 @@ Choose one guide and read only that one:
 4. Never print mesh data. Start from the nearest example, not from nothing.
 5. **Outside tools only if this project needs them.** Read the tool's warning in `cli.mjs tools` first. Never fetch RGBMocap (about 20 GB) or use ml-Inbetweener (not for projects that earn money) without a clear yes from the owner.
 6. Record every outside texture or model with its licence.
+7. The engine is GPL-3.0-or-later. Models made with it belong to the user. Before you put files from `runtime/` into a game, tell the user that a game given to others must then share its source under the GPL too.

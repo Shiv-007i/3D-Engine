@@ -48,14 +48,14 @@ Copy the files you need from `runtime/`. A game that is given to others with the
 
 ## 5. Ready-made things worth knowing
 
-Found by searching on 25 December 2026. **Only their pages and source were read; none was run here.** Most are weeks old with few users. Read a tool before you start it, and ask the owner first.
+Found by searching on 25 December 2026. **Only their pages and source were read, except where it says "run once".** Most are weeks old with few users. Read a tool before you start it, and ask the owner first.
 
 | Need | Project | Licence | What it offers | Mind |
 |---|---|---|---|---|
 | sounds | [plinkfx](https://github.com/maximilianfeix/plinkfx) | MIT, sounds CC0 | 303 game sounds as code for the browser: sword clash, draw and hit, steps on ten grounds, wind, fire, doors | `npm i plinkfx` |
 | sounds with settings | [foleykit](https://github.com/creatorops-studio/foleykit), [sfxwright](https://github.com/m4bwav/sfxwright) | MIT | steps, doors, swings from a line of settings | foleykit needs Rust on Windows, sfxwright Python |
 | ageing | [WeatherKit](https://github.com/LucasQ520/WeatherKit) | GPL-3.0 | worn edges, cracks, algae, lost plaster on wood, stone and plaster, in Blender 4.5 or later | its guide says that export to a game is not included: the result must be baked |
-| faults in a model | [agent-mesh-preflight](https://github.com/calverk/agent-mesh-preflight) | MIT | small gaps, open edges, surfaces that flicker; names the part; needs only Python | a part that floats far away needs a list of pairs |
+| faults in a model | [agent-mesh-preflight](https://github.com/calverk/agent-mesh-preflight) | MIT | small gaps, open edges, surfaces that flicker; names the part; needs only Python. **Run once** on `house_01`: it works | its answer is far too long for an agent, tens of thousands of letters for a good house, mostly gaps of 1 to 12 mm nobody sees: shorten it first. A part that floats further away needs a list of pairs |
 | faults, with pictures | [glb-qa-studio](https://github.com/Pedro-Benitah/glb-qa-studio), [agent-threejs-turntable](https://github.com/gitRasheed/agent-threejs-turntable) | MIT | floating parts, broken pictures, a sheet from all sides | |
 | any model made fit for a game | [GLBForge](https://github.com/glbforge/glbforge) | MIT | far versions, small textures, a budget, a check of what changed | |
 | buildings from a short text | [glb-buildings-skill](https://github.com/hec-ovi/glb-buildings-skill) | MIT | floors as JSON, for agents | modern houses and towers |

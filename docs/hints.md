@@ -21,7 +21,7 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | sea, sky, floating ships, lighthouse beam (`ocean.js`) | a whole ship: `hull` + boxes + `rail` + `rope` + `still` | a model from a photo or a sentence |
 | Japanese cups that break and are mended (`cup.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
-| breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, shops, streets from recipes: `building` | clothes that fit every body: only near the example |
+| breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, flats and furniture from a floor plan: `rooms.js`; shops, streets from recipes: `building` | clothes that fit every body: only near the example |
 | studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js`; painted landscapes in 2.5D: `layers.js` | walking and running as good as a big game |
 | shoals of fish, flocks of birds, butterflies (`life.js`); smoke, spray, steam, dust, embers (`drift.js`) | trees, meadows, sword fighters from job files | sound |
 
@@ -37,6 +37,14 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - On phones the words need plain ground: leave the lower 45 percent of the shot empty. A wide thing needs its own phone camera: `tall: { eye, look, lens }` in the shot.
 - Metal shows what stands round it. A side that is black mirrors nothing: give the studio a glowing wall there, `more: [[[0, 1, 7], 9, 3, 2.5, 0xffffff]]`.
 - A thing to choose and put together: `createChoices` (`configure.js`) gives real radio buttons, one state, the price, a link that carries the choice and a large picture to save. Let everything answer a choice at once: the thing, the colour of the page, a small movement.
+
+## Rooms, flats, houses
+
+- `createRooms` (`rooms.js`) takes a floor plan in metres: walls with openings, floors, furniture by name. Everything else follows from it: put each storey into its own group, and the house can be opened.
+- Look from 50 to 55 degrees above with a long lens (`fov` 20 to 24): one sees into all rooms, and lines stay calm.
+- `sunAt(latitude, day, hour)` is the true sun. Nothing sells a flat like the evening sun on the kitchen table.
+- At night let glass and lamps glow and put one warm point light into every storey, always there, at strength 0 by day.
+- Sizes on the page come from the plan, never typed by hand.
 
 ## A painted place in 2.5D
 

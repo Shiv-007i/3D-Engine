@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { hull, rock, island, rail, rope } from '../runtime/parts.js';
 import { still } from '../runtime/merge.js';
 import { createSwarm, kinds, loft } from '../runtime/life.js';
+import { createRooms, furniture, sunAt } from '../runtime/rooms.js';
 import { misfit } from '../pipelines/characters/run.mjs';
 import { sourcesOf } from '../shared/steps.mjs';
 
@@ -33,4 +34,11 @@ test('swarms: every kind stays together near its home, turns, never goes through
   for (const kind of kinds) { const room = kind === 'bird' ? [40, 12, 40] : [9, 3, 9], s = createSwarm({ kind, count: 250, room, size: kind === 'bird' ? 0.6 : 0.3 }); let inside = 0, wide = 0; const begin = performance.now(); for (let t = 0; t < 14; t += 1 / 60) { s.update(1 / 60, { fear: [[0, 0, 0, 1.5]] }); if (t > 3) for (let i = 0; i < s.places.length; i += 3) { const d = Math.hypot(s.places[i], s.places[i + 1], s.places[i + 2]); if (d < 1.2) inside++; wide = Math.max(wide, d / room[0]); } }
     assert.ok(s.places.every(Number.isFinite) && wide < 1.8 && inside < 250 * 660 * 0.001, `${kind}: ${wide.toFixed(2)} ${inside}`); assert.ok((performance.now() - begin) / 840 < 40, 'far too slow'); }      // here 0.4 ms; the limit is wide because test computers are slow and busy
   const g = loft([{ x: 0, high: 0.1, wide: 0.1 }, { x: 1, high: 1, wide: 1 }, { x: 2, high: 0.1, wide: 0.1 }]), n = g.attributes.normal, p = g.attributes.position; for (let i = 14; i < 28; i++) assert.ok(n.getY(i) * p.getY(i) + n.getZ(i) * p.getZ(i) > 0, 'a loft looks outward');
+});
+
+test('rooms: a wall keeps its openings free, every piece of furniture stands on the floor, few draw calls; the sun is where it really is', () => {
+  const r = createRooms({ high: 2.6, walls: [{ from: [0, 0], to: [6, 0], thick: 0.3, open: [{ at: 1, wide: 2, low: 0.9, high: 2.2 }, { at: 4, wide: 0.9, bare: true, high: 2.1 }] }], floors: [{ room: 'A', area: [0, 0, 6, 4] }], things: [['sofa', 2, 2, 90], ['table', 4, 2, 0, { seats: 6 }], ['lamp', 1, 1], ['shelf', 5, 3]] }), ray = new THREE.Raycaster(), hits = (x, y) => { ray.set(new THREE.Vector3(x, y, 6), new THREE.Vector3(0, 0, -1)); return ray.intersectObject(r.object, true).filter((h) => Math.abs(h.point.z) < 0.2 && !h.object.material.transparent).length; }; r.object.updateMatrixWorld(true);
+  assert.equal(hits(4.45, 1), 0, 'the bare opening is open'); assert.equal(hits(1.5, 1.6), 0, 'one looks through the window'); assert.ok(hits(0.5, 1) > 0 && hits(1.5, 0.4) > 0 && hits(4.45, 2.4) > 0, 'wall beside, below and above'); assert.ok(r.solid.children.length < 25, String(r.solid.children.length));
+  for (const k of ['bed', 'sofa', 'armchair', 'table', 'kitchen', 'island', 'bath', 'basin', 'toilet', 'shower', 'desk', 'shelf', 'wardrobe', 'rug', 'lamp', 'plant', 'tv', 'bike', 'bench', 'car']) { const b = new THREE.Box3().setFromObject(furniture(k), true); assert.ok(b.min.y > -0.03 && b.min.y < 0.45 && b.max.y < 2.4, `${k} ${b.min.y} ${b.max.y}`); } assert.throws(() => furniture('throne'), /no furniture/);
+  assert.ok(Math.abs(sunAt(52.5, 172, 12).up - 60.9) < 0.3); assert.ok(sunAt(52.5, 355, 8).up < 1); assert.ok(sunAt(52.5, 80, 7).way[0] > 0.8, 'it rises in the east'); assert.ok(sunAt(-33, 355, 12).way[2] < 0, 'in Sydney it stands in the north');
 });

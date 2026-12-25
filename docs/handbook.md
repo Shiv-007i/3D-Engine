@@ -9,6 +9,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **a website with 3D** that a client pays for | [The idea and the taste](web/idea.md), then [the page](web/page.md) | `node cli.mjs new site my_shop` |
 | **a product configurator** (what clients ask for most) | the head of [`configure.js`](../runtime/configure.js), then [`sites/keys`](../sites/keys/main.js) | `node cli.mjs new site my_product keys` |
 | **2.5D: a painted place one walks into**, all hours of the day | the head of [`layers.js`](../runtime/layers.js), then [`sites/cabin/world.js`](../sites/cabin/world.js) | `node cli.mjs new site my_place cabin` |
+| **a house, a flat, a hotel room to look into** | the head of [`rooms.js`](../runtime/rooms.js), then [`sites/house/plan.js`](../sites/house/plan.js) | `node cli.mjs new site my_house house` |
 | to know if a website is good enough to hand over | [Numbers and checklist](web/numbers.md) | `node cli.mjs visit <address>` |
 | prices, what juries count, what to hand over | [Selling](web/selling.md) | |
 | **things to throw and break**, on a page or in a small game | [Physics on a page](web/page.md#physics-on-a-page) | `node cli.mjs site play` |

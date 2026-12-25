@@ -16,7 +16,7 @@ Needs the free MPFB add-on once: `blender --online-mode --command extension inst
 ## What to change
 
 - **Another colour or crest:** only the job, `3d/characters/<id>.json`. `azure_samurai` is `crimson_ronin` with other colours.
-- **Another build:** `body` in the job (all 0 to 1). The clothes fit themselves again.
+- **Another build:** `body` in the job (all 0 to 1). **The outfit `ronin` only fits bodies close to the example (height 0.62, weight 0.42, muscle 0.62)**: it still has fixed measures in it. Tried: on a tall, heavy body (0.8 each) the hat hangs round the neck and the cloak goes through him, and the check says so; on a short, slim one (0.3, 0.25, 0.35) the numbers are fine but the shoulder plates sit at the elbows. Look at the picture.
 - **Other clothes:** copy `outfits/ronin.py` and set `outfit` in the job. Its tools, all in `build.py`:
   `loft` (rings along a way: sleeves, trousers, robe), `ribbon` (a band laid on a surface), `panel` in the outfit (cloth from the belt),
   `piece` (turns a grid into cloth), `chain` and `hang` (bones for what swings), `like_body` (moves with the body below it).

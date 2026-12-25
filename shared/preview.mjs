@@ -19,7 +19,7 @@ export async function serve(root, port, page = 'viewer') {
 
 // shots: what stands behind the ? of the viewer's address, one for each picture.
 // The page sends its picture itself once the asset is drawn, so a slow computer gives a late picture and never an empty one.
-export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H], page = 'viewer', path: file = '', take = null, patience = 60 } = {}) {
+export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W, H], window = [W, H], page = 'viewer', path: file = '', take = null, patience = 150 } = {}) {
   const browser = BROWSER;
   if (!browser) throw new Error('no Chrome or Edge found for the preview');
   const server = await serve(root, 5191, page), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
@@ -50,6 +50,7 @@ export async function preview(root, out, shots, { columns = 2, tile: [w, h] = [W
     clearTimeout(clock);
     if (chrome && chrome.exitCode === null) { chrome.kill(); await once(chrome, 'exit'); }
     await server.close();
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    // Windows may hold the browser's folder a little longer; that must not spoil a finished picture
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { console.error(`note: ${dir} can be deleted later`); }
   }
 }

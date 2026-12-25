@@ -7,16 +7,20 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | You want | Read | Start with |
 |---|---|---|
 | **a website with 3D** that a client pays for | [The idea and the taste](web/idea.md), then [the page](web/page.md) | `node cli.mjs new site my_shop` |
-| **a product configurator** (what clients ask for most) | the head of [`configure.js`](../runtime/configure.js), then [`sites/keys`](../sites/keys/main.js) | `node cli.mjs new site my_product keys` |
-| **2.5D: a painted place one walks into**, all hours of the day | the head of [`layers.js`](../runtime/layers.js), then [`sites/cabin/world.js`](../sites/cabin/world.js) | `node cli.mjs new site my_place cabin` |
-| **a house, a flat, a hotel room to look into** | the head of [`rooms.js`](../runtime/rooms.js), then [`sites/house/plan.js`](../sites/house/plan.js) | `node cli.mjs new site my_house house` |
-| **a side-scrolling game in painted 2.5D: ride, run, ski, fly** | the heads of [`slope.js`](../runtime/slope.js) and [`layers.js`](../runtime/layers.js) (`endless`, `cut`), then [`sites/lift`](../sites/lift/main.js) | `node cli.mjs new site my_ride lift` |
-| **particles that become things: science, music, technology, the invisible** | the head of [`cloud.js`](../runtime/cloud.js), then [`sites/dust`](../sites/dust/main.js) | `node cli.mjs new site my_story dust` |
-| **flowers, bouquets, petals, anything that blooms** | the head of [`flowers.js`](../runtime/flowers.js), then [`sites/flowers`](../sites/flowers/main.js) | `node cli.mjs new site my_flowers flowers` |
-| **a driving game, delivery, chase, racing in streets** | the heads of [`drive.js`](../runtime/drive.js), [`town.js`](../runtime/town.js), [`traffic.js`](../runtime/traffic.js), then [`sites/warm`](../sites/warm/main.js) | `node cli.mjs new site my_drive warm` |
-| **words as 3D things: balloons, blocks, titles** | the head of [`letters.js`](../runtime/letters.js), then [`sites/balloon`](../sites/balloon/main.js) | `node cli.mjs new site my_words balloon` |
-| **an app, a map, delivery, a town seen from above (isometric)** | the heads of [`town.js`](../runtime/town.js) and [`traffic.js`](../runtime/traffic.js), then [`sites/courier`](../sites/courier/main.js) | `node cli.mjs new site my_app courier` |
-| **a drink, food or cosmetics in a can** | the head of [`can.js`](../runtime/can.js), then [`sites/soda`](../sites/soda/main.js) | `node cli.mjs new site my_drink soda` |
+| **a product configurator** (what clients ask for most) | the head of [`configure.js`](../runtime/configure.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **anything cut from paper: theatre, board games, posters with depth** | the head of [`paper.js`](../runtime/paper.js) | draw on a canvas, it is cut out, gets a white edge, thickness and shadows |
+| **bottles, glasses, liquids** | the head of [`glass.js`](../runtime/glass.js) | with `createStudio`, mood `jewel`, `sharp: 512` |
+| **the deep sea that glows: jellyfish, coral** | the head of [`reef.js`](../runtime/reef.js) | dark water only |
+| **the page itself: index.html and style.css from a short text** | the head of [`shared/page.mjs`](../shared/page.mjs) | `node cli.mjs page my_site` |
+| **2.5D: a painted place one walks into**, all hours of the day | the head of [`layers.js`](../runtime/layers.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **a house, a flat, a hotel room to look into** | the head of [`rooms.js`](../runtime/rooms.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **a side-scrolling game in painted 2.5D: ride, run, ski, fly** | the heads of [`slope.js`](../runtime/slope.js) and [`layers.js`](../runtime/layers.js) (`endless`, `cut`) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **particles that become things: science, music, technology, the invisible** | the head of [`cloud.js`](../runtime/cloud.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **flowers, bouquets, petals, anything that blooms** | the head of [`flowers.js`](../runtime/flowers.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **a driving game, delivery, chase, racing in streets** | the heads of [`drive.js`](../runtime/drive.js), [`town.js`](../runtime/town.js), [`traffic.js`](../runtime/traffic.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **words as 3D things: balloons, blocks, titles** | the head of [`letters.js`](../runtime/letters.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **an app, a map, delivery, a town seen from above (isometric)** | the heads of [`town.js`](../runtime/town.js) and [`traffic.js`](../runtime/traffic.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
+| **a drink, food or cosmetics in a can** | the head of [`can.js`](../runtime/can.js) | `node cli.mjs new site my_site` and the lines in the head of the file |
 | to know if a website is good enough to hand over | [Numbers and checklist](web/numbers.md) | `node cli.mjs visit <address>` |
 | prices, what juries count, what to hand over | [Selling](web/selling.md) | |
 | **things to throw and break**, on a page or in a small game | [Physics on a page](web/page.md#physics-on-a-page) | `node cli.mjs site play` |
@@ -33,7 +37,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **fish, birds, butterflies in great numbers** | the head of [`life.js`](../runtime/life.js) | `runtime/life.js` |
 | **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js) | `runtime/ocean.js` |
 | **cups, bowls, glaze, gold in the cracks** | the head of [`cup.js`](../runtime/cup.js) | `runtime/cup.js` |
-| **a small game with everything round it** | the head of [`game.js`](../runtime/game.js), then [`sites/shoal`](../sites/shoal/main.js) | `node cli.mjs new game my_game` |
+| **a small game with everything round it** | the head of [`game.js`](../runtime/game.js) | `node cli.mjs new game my_game` |
 | to know if a game or page breaks when people play with it | - | `node cli.mjs monkey <address>` |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |
 | **a game or film in pixel art, painted, or drawn with ink** | [Pixel art, ink, paint and 2D](look/pixel-and-2d.md) | `demo`, then `?look=pixel`, `paint` or `ink` |

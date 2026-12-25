@@ -42,7 +42,7 @@ const examples = (kind) => fs.readdirSync(path.join(ENGINE, '3d', kind)).filter(
 async function main() {
   if (KINDS[command]) return (await import(`./pipelines/${KINDS[command]}/run.mjs`)).run(project, named(rest[0]));
   if (command === 'list') return [...Object.entries(KINDS).map(([k, dir]) => `${k}: ${examples(dir).join(', ')}`), `site: ${(await import('./sites/new.mjs')).sites().join(', ')}`].forEach((l) => console.log(l));
-  if (command === 'new' && rest[0] === 'game') { rest[0] = 'site'; rest[2] ??= 'shoal'; }
+  if (command === 'new' && rest[0] === 'game') { rest[0] = 'site'; rest[2] ??= fs.existsSync(new URL('./sites/shoal', import.meta.url)) ? 'shoal' : 'play'; }
   if (command === 'new' && rest[0] === 'site') {
     const { newSite } = await import('./sites/new.mjs');
     return console.log(JSON.stringify({ ...newSite(project, named(rest[1]), rest[2]), next: `cd ${rest[1]}, npm install --ignore-scripts, npm run dev` }));

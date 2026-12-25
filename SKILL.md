@@ -55,7 +55,7 @@ Choose one guide and read only that one:
 - **a 3D model written in code** (lamp, machine, boat, prop): `{ENGINE}/docs/look/models.md`, and look with `model <file.js>`
 - **hulls, rocks, islands, rails, ropes; joining parts; smoke, spray; fish, birds:** the heads of `{ENGINE}/runtime/parts.js`, `merge.js`, `drift.js`, `life.js`
 - **a loading page, animated type, transitions, a film or trailer:** `{ENGINE}/docs/look/motion.md`; the heads of `{ENGINE}/runtime/curtain.js` and `timeline.js`
-- **the shell of a small game:** the head of `{ENGINE}/runtime/game.js`; `{ENGINE}/sites/shoal/main.js` shows it in use
+- **the shell of a small game:** the head of `{ENGINE}/runtime/game.js`
 - **Japanese cups, kintsugi, glazes:** the head of `{ENGINE}/runtime/cup.js`
 - **hundreds or thousands of falling things:** the head of `{ENGINE}/runtime/solid.js` (Box3D)
 - **pixel textures painted on 3D things:** the head of `{ENGINE}/runtime/paint.js`, and `{ENGINE}/docs/look/surfaces.md`

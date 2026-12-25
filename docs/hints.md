@@ -19,7 +19,7 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | It has it, use it | You put it together from its parts | It cannot; do not promise it |
 |---|---|---|
 | sea, sky, floating ships, lighthouse beam (`ocean.js`) | a whole ship: `hull` + boxes + `rail` + `rope` + `still` | a model from a photo or a sentence |
-| Japanese cups that break and are mended (`cup.js`); cold cans, fruit, ice (`can.js`); words as balloons and blocks (`letters.js`); an isometric town with riders, cars, people (`town.js`, `traffic.js`); a car with drift, bumps, tyre marks (`drive.js`); flowers that open, age and fall, bouquets (`flowers.js`); 70,000 grains that take any shape (`cloud.js`); endless painted mountains, a course, a rider (`layers.js`, `slope.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
+| Japanese cups that break and are mended (`cup.js`); cold cans, fruit, ice (`can.js`); words as balloons and blocks (`letters.js`); an isometric town with riders, cars, people (`town.js`, `traffic.js`); a car with drift, bumps, tyre marks (`drive.js`); flowers that open, age and fall, bouquets (`flowers.js`); 70,000 grains that take any shape (`cloud.js`); endless painted mountains, a course, a rider (`layers.js`, `slope.js`); cut paper with edges and shadows (`paper.js`); bottles with liquid (`glass.js`); glowing jellyfish and coral (`reef.js`); a cup that really falls (`cup.drop`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
 | breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, flats and furniture from a floor plan: `rooms.js`; shops, streets from recipes: `building` | clothes that fit every body: only near the example |
 | studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js`; painted landscapes in 2.5D: `layers.js` | walking and running as good as a big game |
@@ -46,6 +46,19 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - Something must fly behind the hero (`createScarf`): it shows speed, direction and joy.
 - What was collected must change the last picture: here every lantern lights a window.
 
+## Cut paper
+
+- Three to five layers a figure, 4 to 6 cm apart; `lay(c, size)` before each shape gives the soft shadow between them.
+- White edges make everything look like a toy. Bright flat colours, large eyes, few details.
+- Words before a busy picture: a thick edge of their own (`-webkit-text-stroke` with `paint-order: stroke fill`), like a sticker.
+- Lamps belong to the audience: when the view turns round the stage, turn the lights with it.
+- Seat holders, boards, frames: one instanced mesh each; every actor is one mesh because its layers share one picture.
+
+## Glass
+
+- Clear glass shows only solid things behind it: a liquid must not be transparent itself.
+- Something large and plain behind the bottle (a disc of light) is what makes glass look like glass.
+
 ## Dust, particles
 
 - `createCloud` with shapes in the order of the story; `cloud.morph(now.dust)` follows the scrolling. Five to seven shapes are a story, twenty are a screensaver.
@@ -60,14 +73,14 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - One flower that fills the screen needs `fine: 2`; in a bouquet 1 is enough.
 - Light from behind (`studio.rim`, dusk) makes petals glow; light from the front alone makes paper.
 - Odd numbers, one large kind, one small, one green. Fifteen stems are a rich bouquet; nine look fresh.
-- Pictures for buttons can be taken by the engine itself at the start (`toDataURL` in `sites/flowers`): no image files, always the true thing.
+- Pictures for buttons can be taken by the engine itself at the start (`toDataURL`): no image files, always the true thing.
 
 ## Driving
 
 - Let a robot play first: `steerTo` along `town.route`. If it reaches 20 doors in 150 s with traffic, people can play. It found two bugs that no picture shows.
 - Thin things must give way. A lamp post that holds a car is never fun.
 - A slide keeps most of its speed, or nobody slides.
-- Seen from above, houses hide the car: draw it a second time with `GreaterDepth` before the car itself (`sites/warm`), and it glows through walls.
+- Seen from above, houses hide the car: draw it a second time with `GreaterDepth` before the car itself, and it glows through walls.
 - On a phone the finger shows where to go on the screen (`steerTo`), not left and right of the car.
 - One number that sinks (the heat of a pizza) makes a game out of a drive.
 
@@ -130,7 +143,7 @@ Measure, outline, detail, and look after each step: `node cli.mjs model my_lamp.
 
 ## A small game
 
-- `createGame` (`game.js`) is the shell: title over the living world, start, pause, end with counted numbers, again; `input.x, input.y, input.to, input.go` are the same for keys, mouse, finger and gamepad; `?auto=1` starts at once so that a camera can watch. You write `begin`, `update(dt, input, game)` and `idle`. Example: `sites/shoal/main.js`, a hundred lines.
+- `createGame` (`game.js`) is the shell: title over the living world, start, pause, end with counted numbers, again; `input.x, input.y, input.to, input.go` are the same for keys, mouse, finger and gamepad; `?auto=1` starts at once so that a camera can watch. You write `begin`, `update(dt, input, game)` and `idle`. Example: `runtime/game.js`, a hundred lines.
 - The world behind the title is the first promise: let it live in `idle`.
 - Earned something: a movement, a light, a short word (`game.say`), all at once.
 - Before you show it: `node cli.mjs judge <address>`, then `node cli.mjs monkey <address>`.

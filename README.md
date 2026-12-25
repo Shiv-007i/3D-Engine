@@ -32,50 +32,6 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![A stall where everything can be broken](docs/proof/play.webp)
 
-**The page clients ask for most, a product configurator:** `node cli.mjs site keys`. A keyboard of 68 keys, true to size. Type on your own keyboard and this one types along, look at its seven layers, choose keycaps, case and switches, save a picture, send the link. The choices, the price, the link and the picture come from [`configure.js`](runtime/configure.js).
-
-![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
-
-**A ski game in painted 2.5D:** `node cli.mjs site lift`. "Last Lift": one button, one mountain, from sunset to the northern lights; every lantern you bring lights a window in the village. Paintings that never end ([`layers.js`](runtime/layers.js), `endless`), a course, a rider and a scarf ([`slope.js`](runtime/slope.js)).
-
-![Last Lift: title, four hours of one run, on a phone](docs/proof/lift.webp)
-
-**Dust that takes shapes:** `node cli.mjs site dust`. 72,000 grains are a star, a supernova, a galaxy, a planet, a tree and two people looking up, while people scroll; one draw call, about 1 ms a picture. [`cloud.js`](runtime/cloud.js) also turns any model you have built into dust (`fromObject`).
-
-![Dust: star, supernova, galaxy, planet, tree, two people, seats under a dome](docs/proof/dust.webp)
-
-**Flowers that live:** `node cli.mjs site flowers`. A peony opens, ages and lets its petals fall while people scroll; then they tie their own bouquet from nine kinds, with paper and ribbon. Every petal hangs on its own hinge, one kind is one draw call: [`flowers.js`](runtime/flowers.js).
-
-![Tuesday: a bouquet, day one, day four, day nine, a bouquet to tie](docs/proof/flowers.webp)
-
-**A driving game:** `node cli.mjs site warm`. "Still Warm": pizzas through the evening town before they go cold, with drifting, traffic, tyre marks, a shift of two and a half minutes. The same town as below, one more file: [`drive.js`](runtime/drive.js), a car that grips, slides and bumps without a physics library.
-
-![Still Warm: title, three moments of a shift, on a phone](docs/proof/warm.webp)
-
-**3D letters, foil balloons:** `node cli.mjs site balloon`. Type any word and it inflates in front of you; push the letters, burst one. [`letters.js`](runtime/letters.js) makes balloons and cut-out blocks from any font the page has loaded, in any script, emoji too.
-
-![Huff: words of foil, flat and full](docs/proof/balloon.webp)
-
-**Apps, maps, delivery, in isometric 2.5D:** `node cli.mjs site courier`. A small town that works: click a house and the nearest rider sets off, close the busiest street and the ways bend. Streets, houses and shortest ways: [`town.js`](runtime/town.js); riders, cars, people and orders: [`traffic.js`](runtime/traffic.js). Good for city and tower-defence games too.
-
-![Kerbo: a town by day, near, in the evening, at night](docs/proof/courier.webp)
-
-**Drinks, food, cosmetics:** `node cli.mjs site soda`. A cold can whose flavour changes while you scroll: label and page along one and the same wavy edge. Printed aluminium, drops of dew that hang and run, slices of fruit, ice, a six-pack to fill: [`can.js`](runtime/can.js). You draw the label on an ordinary 2D canvas.
-
-![Pomp: three flavours, the opening, a six-pack](docs/proof/soda.webp)
-
-**Real estate:** `node cli.mjs site house`. A house with three furnished flats, built from [three floor plans](sites/house/plan.js). Lift the floors off, look into every room, move the hour and see where the true sun falls, in June or in December; at night the lamps go on. The sizes in the table are counted from the plan. Walls, windows, twenty kinds of furniture and the sun: [`rooms.js`](runtime/rooms.js).
-
-![Hill Street 9: roof flat, middle flat by day and by night, December, phone](docs/proof/house.webp)
-
-**2.5D, for places, hotels, travel, books:** `node cli.mjs site cabin`. Fourteen flat paintings stand in real space, the camera walks between them, and scrolling moves the sun from the morning mist to the northern lights. The paintings hold light instead of colours, so one painting has every hour of the day. 19 draw calls, 6,000 triangles, no picture file: [`layers.js`](runtime/layers.js).
-
-![Tarn: one day at a cabin, painted by code](docs/proof/cabin.webp)
-
-**A whole small game:** `node cli.mjs site shoal`. Five hundred fish follow your hand out of the deep, up to the moon. Loading page, title, pause, end, keys, mouse, touch and gamepad come from the engine; the game itself is [a hundred lines](sites/shoal/main.js). `node cli.mjs new game my_game` copies it for you.
-
-![Shoal: out of the dark, past the hunter, into the moonlight](docs/proof/shoal.webp)
-
 **Films, too:** `node cli.mjs film <address> trailer.mp4 fps=60 blur=8` turns any page, game or scene into a real video, picture by picture, with motion blur as from a camera. This one, sixteen seconds, is [one file of code](films/kintsugi/main.js):
 
 ![Twelve moments of a film about a tea bowl](docs/proof/film.webp)
@@ -295,7 +251,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/balloon/`](sites/balloon/LICENSE), [`sites/warm/`](sites/warm/LICENSE), [`sites/flowers/`](sites/flowers/LICENSE), [`sites/dust/`](sites/dust/LICENSE), [`sites/lift/`](sites/lift/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

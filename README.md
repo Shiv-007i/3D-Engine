@@ -32,6 +32,14 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![A stall where everything can be broken](docs/proof/play.webp)
 
+**A whole small game:** `node cli.mjs site shoal`. Five hundred fish follow your hand out of the deep, up to the moon. Loading page, title, pause, end, keys, mouse, touch and gamepad come from the engine; the game itself is [a hundred lines](sites/shoal/main.js). `node cli.mjs new game my_game` copies it for you.
+
+![Shoal: out of the dark, past the hunter, into the moonlight](docs/proof/shoal.webp)
+
+**Films, too:** `node cli.mjs film <address> trailer.mp4 fps=60 blur=8` turns any page, game or scene into a real video, picture by picture, with motion blur as from a camera. This one, sixteen seconds, is [one file of code](films/kintsugi/main.js):
+
+![Twelve moments of a film about a tea bowl](docs/proof/film.webp)
+
 The bowl has no model file and no photograph: it is drawn by [a hundred lines of code](runtime/cup.js), which know four forms, six glazes and the steps of kintsugi. **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
 
 ## How it works
@@ -155,10 +163,24 @@ Threads, woven patterns, stitched seams, laced armour and lacquer are drawn by t
 
 ![Four forms, six glazes; whole, cracked, broken, lacquer, gold](docs/proof/cups.webp)
 
+- **Living things in great numbers:** shoals, flocks, butterflies that keep together and part: [`life.js`](runtime/life.js)
+- **Hulls of any size, rocks, islands, railings, ropes:** [`parts.js`](runtime/parts.js); hundreds of parts become a few draw calls with [`merge.js`](runtime/merge.js)
+
+![A trawler, a dinghy and a freighter from the same few numbers](docs/proof/parts.webp)
+
+- **Smoke, spray, steam, dust, embers** that tear like real ones: [`drift.js`](runtime/drift.js)
+- **Loading pages that are a scene:** [`curtain.js`](runtime/curtain.js). **Motion, shots, films:** [`timeline.js`](runtime/timeline.js). **The shell of a game:** [`game.js`](runtime/game.js). **No freezes:** [`warm.js`](runtime/warm.js)
+
+![Loading pages: a horizon, a crack that fills with gold, a ring, folded paper](docs/proof/curtains.webp)
+
 - **Breaking any solid thing into pieces that fit:** [`shatter.js`](runtime/shatter.js)
 - **Painting pixel textures by themselves:** [`paint.js`](runtime/paint.js), in nine materials. [How painters think](docs/look/surfaces.md#painted-pixels-on-3d)
 
 ![Six samurai find their way round a shrine and knock barrels over](docs/proof/crowd.webp)
+
+**Eyes for agents.** An agent cannot see what it writes. Three commands show it: `model lamp.js` (a model from every side, with its faults), `judge <address>` (all moments of a site or game on one sheet, with the true cost of a picture and every freeze), `monkey <address>` (an impatient child plays it: all keys, pause, window sizes, swipes).
+
+![A lantern written in code, seen from every side](docs/proof/model.webp)
 
 **Making a whole game?** [How an agent makes a 3D game with this engine](docs/making-games.md): the order of work, which tool for what, the traps, and what we learned.
 
@@ -233,7 +255,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

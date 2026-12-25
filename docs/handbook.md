@@ -22,6 +22,8 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **fish, birds, butterflies in great numbers** | the head of [`life.js`](../runtime/life.js) | `runtime/life.js` |
 | **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js) | `runtime/ocean.js` |
 | **cups, bowls, glaze, gold in the cracks** | the head of [`cup.js`](../runtime/cup.js) | `runtime/cup.js` |
+| **a small game with everything round it** | the head of [`game.js`](../runtime/game.js), then [`sites/shoal`](../sites/shoal/main.js) | `node cli.mjs new game my_game` |
+| to know if a game or page breaks when people play with it | - | `node cli.mjs monkey <address>` |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |
 | **a game or film in pixel art, painted, or drawn with ink** | [Pixel art, ink, paint and 2D](look/pixel-and-2d.md) | `demo`, then `?look=pixel`, `paint` or `ink` |
 | **sprite sheets for a 2D game** | [the same page](look/pixel-and-2d.md#sprite-sheets) | `node cli.mjs sprites crimson_ronin walk,slant` |

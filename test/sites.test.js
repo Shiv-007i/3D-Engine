@@ -34,6 +34,7 @@ test('new site: a folder that stands on its own and never overwrites', () => {
     assert.ok(id !== 'my_stall' || /crashcat/.test(fs.readFileSync(path.join(to, 'package.json'), 'utf8')), 'the physics comes along');
     for (const f of [...fs.readdirSync(to).filter((n) => n.endsWith('.js') && n !== 'vite.config.js'), ...made.engine.map((e) => `engine/${e}`)]) for (const [, link] of fs.readFileSync(path.join(to, f), 'utf8').matchAll(/from '(\.[^']+)'/g)) assert.ok(fs.existsSync(path.resolve(to, path.dirname(f), link)), `${f} wants ${link}`);
     }
+    const game = newSite(dir, 'my_game', 'shoal'); for (const f of ['main.js', 'index.html', 'LICENSE', 'engine/game.js', 'engine/life.js', 'engine/curtain.js']) assert.ok(fs.existsSync(path.join(dir, 'my_game', f)), f); assert.deepEqual(game.assets, []);
     assert.throws(() => newSite(dir, 'my_shop'), /exists already/); assert.throws(() => newSite(dir, 'other', 'nothing'), /no example site/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

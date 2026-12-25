@@ -52,6 +52,13 @@ Measure, outline, detail, and look after each step: `node cli.mjs model my_lamp.
 - `createFilm({ camera, shots })` for opening shots and trailers: every shot has seconds, eye, look, lens. `node cli.mjs film <address> out.mp4` makes a real video of it, picture by picture, and a sheet of twelve moments. It films any other page too, with `scroll=0:0,3:0,12:1`.
 - Numbers for motion, loading pages, films: [motion.md](look/motion.md).
 
+## A small game
+
+- `createGame` (`game.js`) is the shell: title over the living world, start, pause, end with counted numbers, again; `input.x, input.y, input.to, input.go` are the same for keys, mouse, finger and gamepad; `?auto=1` starts at once so that a camera can watch. You write `begin`, `update(dt, input, game)` and `idle`. Example: `sites/shoal/main.js`, a hundred lines.
+- The world behind the title is the first promise: let it live in `idle`.
+- Earned something: a movement, a light, a short word (`game.say`), all at once.
+- Before you show it: `node cli.mjs judge <address>`, then `node cli.mjs monkey <address>`.
+
 ## A sea with ships
 
 - `ocean.float(ship, { long, wide, deep })` gives heave, roll, lean in turns, bow wave and wake. The bow looks along +x. Do not move the ship yourself: give `gas` and `helm`.

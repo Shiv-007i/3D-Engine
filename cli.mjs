@@ -16,10 +16,12 @@ const HELP = `3d engine. Run from the project's folder:
   new building|tree|grass|character|animation <id> [from]   start a new one from an example
   sprites <character> [moves] [setting=value ...]   sheets of small pictures for 2D games: walk,run,stand or a sword move; high=64 ways=8 frames=8 palette=dusk
   new site <id> [from]                       a whole 3D website in its own folder: npm install, npm run dev
+  new game <id>                              a whole small game in its own folder: loading page, title, pause, end, keys, mouse, touch
   site [id]                  look at an example site of the engine
   poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
   film <address> <out.mp4> [seconds=15] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]   a real video of a page, a game or a film scene, picture by picture
   model <file.js> [export] [sheet.webp]   a model written in code from every side: size, triangles, open edges, faces turned the wrong way
+  monkey <address>           plays or uses it like an impatient child, laptop and phone: buttons, all keys, pause, window sizes, swipes; says what broke
   judge <address> [sheet]   all moments of a website or a game on one sheet, laptop and phone, with errors, the true cost of a picture, and freezes. A game plays itself with ?auto=1
   visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
   photo <address> [phone]    a picture of any web page, HTML and 3D, and the errors in it
@@ -39,6 +41,7 @@ const examples = (kind) => fs.readdirSync(path.join(ENGINE, '3d', kind)).filter(
 async function main() {
   if (KINDS[command]) return (await import(`./pipelines/${KINDS[command]}/run.mjs`)).run(project, named(rest[0]));
   if (command === 'list') return [...Object.entries(KINDS).map(([k, dir]) => `${k}: ${examples(dir).join(', ')}`), `site: ${(await import('./sites/new.mjs')).sites().join(', ')}`].forEach((l) => console.log(l));
+  if (command === 'new' && rest[0] === 'game') { rest[0] = 'site'; rest[2] ??= 'shoal'; }
   if (command === 'new' && rest[0] === 'site') {
     const { newSite } = await import('./sites/new.mjs');
     return console.log(JSON.stringify({ ...newSite(project, named(rest[1]), rest[2]), next: `cd ${rest[1]}, npm install --ignore-scripts, npm run dev` }));
@@ -89,6 +92,11 @@ async function main() {
   if (command === 'model') {
     if (!/\.m?js$/.test(rest[0] ?? '')) throw new Error('model needs a file with a model in it. For example: model lamp.js, or model parts.js lamp lamp.webp');
     const [name = 'default', sheet = 'model.webp'] = rest[1]?.endsWith('.webp') ? [undefined, rest[1]] : rest.slice(1), seen = await (await import('./shared/model.mjs')).model(path.resolve(project, rest[0]), name, path.resolve(project, sheet)); process.exitCode = seen.problems.length ? 1 : 0;
+    return console.log(JSON.stringify(seen, null, 1));
+  }
+  if (command === 'monkey') {
+    if (!/^https?:/.test(rest[0] ?? '')) throw new Error('monkey needs an address. For example: monkey http://localhost:5173/');
+    const seen = await (await import('./shared/monkey.mjs')).monkey(rest[0]); process.exitCode = seen.problems.length ? 1 : 0;
     return console.log(JSON.stringify(seen, null, 1));
   }
   if (command === 'judge') {

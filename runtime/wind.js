@@ -14,7 +14,7 @@ export const WIND_GLSL = `
 
 // direction: where it blows to. strength: 0 still, 1 a fresh evening breeze, 2 a storm. speed: metres a second that a gust travels
 export class Wind {
-  constructor({ direction = [0.83, 0.55], strength = 1, speed = 7 } = {}) { const l = Math.hypot(...direction); this.uniforms = { uBreeze: { value: new THREE.Vector4(direction[0] / l, direction[1] / l, strength, speed) }, uBlown: { value: 0 } }; }
+  constructor({ direction = [0.83, 0.55], strength = 1, speed = 7 } = {}) { const l = Math.hypot(...direction); if (!(l > 1e-6 && Number.isFinite(l + strength + speed))) throw new Error('Wind: direction must point somewhere, and strength and speed must be numbers. For no wind use strength 0'); this.uniforms = { uBreeze: { value: new THREE.Vector4(direction[0] / l, direction[1] / l, strength, speed) }, uBlown: { value: 0 } }; }
   update(seconds) { this.uniforms.uBlown.value = seconds * this.uniforms.uBreeze.value.w; }
   gust(x, z) {
     const b = this.uniforms.uBreeze.value, u = x + 500 - b.x * this.uniforms.uBlown.value, v = z + 500 - b.y * this.uniforms.uBlown.value;

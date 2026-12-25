@@ -4,11 +4,20 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { faults } from './job.mjs';
 
 export const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const BLENDER = process.env.BLENDER ?? 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe';
+// a program: where the user says it is, in one of the usual places, or on the PATH
+export const program = (told, places, names) => told || places.find((p) => fs.existsSync(p)) || (process.env.PATH ?? '').split(path.delimiter).flatMap((d) => names.map((n) => path.join(d, process.platform === 'win32' ? `${n}.exe` : n))).find((p) => fs.existsSync(p)) || null;
+export const BLENDER = program(process.env.BLENDER, ['C:/Program Files/Blender Foundation/Blender 5.1/blender.exe', '/Applications/Blender.app/Contents/MacOS/Blender'], ['blender']) ?? 'blender';
+// what Vite 8 needs, and nothing older than 22 was tried
+export const nodeFits = (version) => { const [major, minor] = version.split('.').map(Number); return major > 22 || (major === 22 && minor >= 12); };
 export const SCANS = path.join(ENGINE, 'textures');
 export const slashes = (file) => file.replaceAll('\\', '/');
+
+let running = null;      // the report of the build that is going on
+// a build that stops on the way says so in its report, or yesterday's "ok" would still stand there
+export function failed(error) { if (running) fs.writeFileSync(running.file, JSON.stringify({ ...running.report, status: 'failed', error: error.message.slice(0, 600) }, null, 2) + '\n'); }
 
 export function open(project, kind, id) {
   const root = path.join(project, '3d'), jobFile = path.join(root, kind, `${id}.json`);
@@ -18,19 +27,26 @@ export function open(project, kind, id) {
   fs.mkdirSync(out, { recursive: true });
   // the viewer asks this file what kind of thing it shows
   const reportFile = path.join(out, 'report.json');
-  if (!fs.existsSync(reportFile)) fs.writeFileSync(reportFile, JSON.stringify({ asset: id, kind }));
+  running = { file: reportFile, report: { asset: id, kind, status: 'running', started: new Date().toISOString() } };
+  fs.writeFileSync(reportFile, JSON.stringify(running.report, null, 2) + '\n');
   let job;
   try { job = JSON.parse(fs.readFileSync(jobFile, 'utf8')); } catch (e) { throw new Error(`${slashes(jobFile)}: ${e.message}`); }
+  const wrong = faults(job, path.join(ENGINE, '3d', kind));
+  if (wrong.length) throw new Error(`${slashes(jobFile)}\n  ${wrong.join('\n  ')}`);
   const file = (name) => path.join(work, name);
   const stampFile = file('stamps.json'), stamps = fs.existsSync(stampFile) ? JSON.parse(fs.readFileSync(stampFile, 'utf8')) : {};
   const seconds = {};
+  // another Blender or other packages can give another result from the same files
+  const TOOLS = [BLENDER, fs.existsSync(BLENDER) ? fs.statSync(BLENDER).size : 0, JSON.parse(fs.readFileSync(path.join(ENGINE, 'package.json'), 'utf8')).dependencies];
 
   async function step(name, inputs, settings, outputs, run) {
-    const hash = createHash('sha1').update(JSON.stringify(settings));
+    const hash = createHash('sha256').update(JSON.stringify([settings, TOOLS]));
     for (const f of inputs) hash.update(fs.readFileSync(f));
     const stamp = hash.digest('hex');
-    if (stamps[name] === stamp && outputs.every((f) => fs.existsSync(f))) return void (seconds[name] = 'unchanged');
+    if (stamps[name] === stamp && outputs.every((f) => fs.existsSync(f) && fs.statSync(f).size)) return void (seconds[name] = 'unchanged');
     const start = Date.now();
+    // stopped half way, a step must count as not done, whatever lies there
+    delete stamps[name]; fs.writeFileSync(stampFile, JSON.stringify(stamps));
     await run();
     stamps[name] = stamp;
     fs.writeFileSync(stampFile, JSON.stringify(stamps));
@@ -53,7 +69,7 @@ export function open(project, kind, id) {
   function finish({ files, metrics, problems, ...more }) {
     const near = (f) => slashes(path.relative(project, f));
     const report = { asset: id, kind, ...more, status: problems.length ? 'needs_work' : 'ok', files: files.map(near), preview: near(`${path.join(out, id)}.webp`), metrics, problems };
-    fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n'); running = null;
     console.log(JSON.stringify({ ...report, seconds }));
     process.exitCode = problems.length ? 1 : 0;
   }

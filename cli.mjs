@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ENGINE, slashes } from './shared/steps.mjs';
+import { header } from './shared/skill.mjs';
+import { ENGINE, failed, slashes } from './shared/steps.mjs';
 
 const KINDS = { building: 'buildings', tree: 'trees', grass: 'grass', character: 'characters', animation: 'animations' };
 const HELP = `3d engine. Run from the project's folder:
@@ -29,8 +30,9 @@ async function main() {
   if (KINDS[command]) return (await import(`./pipelines/${KINDS[command]}/run.mjs`)).run(project, named(rest[0]));
   if (command === 'list') return Object.entries(KINDS).forEach(([k, dir]) => console.log(`${k}: ${examples(dir).join(', ')}`));
   if (command === 'new') {
-    const dir = KINDS[rest[0]], id = named(rest[1]);
-    if (!dir) throw new Error(HELP);
+    const dir = KINDS[rest[0]];
+    if (!dir) throw new Error(`new needs a kind: ${Object.keys(KINDS).join(', ')}. For example: new tree my_tree`);
+    const id = named(rest[1]);
     const from = named(rest[2] ?? examples(dir)[0]), to = path.join(project, '3d', dir);
     if (!examples(dir).includes(from)) throw new Error(`no example ${from}; there are: ${examples(dir).join(', ')}`);
     if (fs.existsSync(path.join(to, `${id}.json`))) throw new Error(`${id} exists already`);
@@ -44,6 +46,7 @@ async function main() {
     return;
   }
   if (command === 'view') {
+    if (!fs.existsSync(path.join(project, '3d/out')) || !fs.readdirSync(path.join(project, '3d/out')).length) throw new Error('nothing is made here yet. Begin with: list, then new tree my_tree');
     const { serve } = await import('./shared/preview.mjs');
     const server = await serve(path.join(project, '3d'), 5190);
     return console.log(`http://localhost:${server.config.server.port}/?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`);
@@ -57,12 +60,13 @@ async function main() {
   if (command === 'check') return (await import('./shared/check.mjs')).check();
   if (command === 'tools') return (await import('./shared/tools.mjs')).tools(rest);
   if (command === 'install') {
-    const dir = path.join(os.homedir(), '.claude/skills/3d-engine');
+    const text = fs.readFileSync(path.join(ENGINE, 'SKILL.md'), 'utf8'), dir = path.join(os.homedir(), '.claude/skills/3d-engine');
+    header(text);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'SKILL.md'), fs.readFileSync(path.join(ENGINE, 'SKILL.md'), 'utf8').replaceAll('{ENGINE}', slashes(ENGINE)));
+    fs.writeFileSync(path.join(dir, 'SKILL.md'), text.replaceAll('{ENGINE}', slashes(ENGINE)));
     return console.log(slashes(path.join(dir, 'SKILL.md')));
   }
   console.log(HELP);
 }
 
-main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+main().catch((e) => { failed(e); console.error(e.message); process.exitCode = 1; });

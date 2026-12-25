@@ -12,3 +12,5 @@ assets/
 clips/
 # outside tools are fetched only when asked for: node cli.mjs tools
 tools/
+# a map of the code for AI agents: graphify extract . --code-only
+graphify-out/

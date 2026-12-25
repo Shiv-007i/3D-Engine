@@ -1,6 +1,10 @@
 ---
 name: 3d-engine
-description: Make game-ready 3D assets from short text files with one command, in any project folder. Has a building pipeline (houses, gates, walls, props with painted textures and baked light), a tree pipeline (cherry, ginkgo, pine and others, with wind and cheap forests of hundreds of trees for Three.js), a character pipeline (anime-shaded people with fitted clothes, Mixamo bones and moving cloth), a grass pipeline (meadows that bend in the wind), a motion system for sword fighters (44 hand-made moves, combos, steps from real speed), clips for everyday movement, open anime faces, and one wind for everything. Also explains how to research and make good movement for any game: cars, jets, animals, machines. Use when a project needs a 3D building, prop, tree, forest, character or character animation made, changed or checked.
+description: >-
+  Make game-ready 3D assets from short text files with one command, in any project folder, and build browser games with them.
+  Buildings, trees and forests, grass, anime-shaded characters with moving cloth, sword-fighter movement, animation clips, wind.
+  Also explains how the best sword fights, bosses, effects and movement of any kind (people, cars, jets, animals) are made.
+  Use when a project needs a 3D building, prop, tree, forest, character, animation, fight or boss made, changed or checked.
 ---
 
 # 3D engine

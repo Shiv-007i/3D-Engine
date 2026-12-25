@@ -8,9 +8,19 @@ import { ENGINE, slashes } from './steps.mjs';
 export const TOOLS = JSON.parse(fs.readFileSync(path.join(ENGINE, 'tools.json'), 'utf8'));
 export const folder = (id) => path.join(ENGINE, 'tools', id);
 
+const ask = (id, ...a) => { try { return execFileSync('git', ['-C', folder(id), ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+// what differs from the version that was looked at; nothing is ever repaired by itself, it may be somebody's work
+export function drift(id) {
+  const at = ask(id, 'rev-parse', 'HEAD');
+  if (at !== TOOLS[id].commit) return `is at ${at.slice(0, 9) || 'no version'}, expected ${TOOLS[id].commit.slice(0, 9)}`;
+  return ask(id, 'status', '--porcelain', '--untracked-files=no') ? 'its files were changed by hand' : '';
+}
+
 // for pipelines: where the tool lies, or how to get it
 export function need(id) {
   if (!fs.existsSync(path.join(folder(id), '.git'))) throw new Error(`this job needs ${TOOLS[id].name}, about ${TOOLS[id].megabytes} MB. Get it with: node cli.mjs tools add ${id}`);
+  const d = drift(id);
+  if (d) console.error(`note: ${TOOLS[id].name} ${d}`);
   return folder(id);
 }
 

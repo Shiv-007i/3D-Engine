@@ -39,7 +39,7 @@ node cli.mjs demo      # http://localhost:5200: a short film at a shrine; press 
 npm test               # robots run, roll, jump and fight through the same world
 ```
 
-This needs only [Node.js](https://nodejs.org/) 22 or newer and a browser. Everything in the demo was made by the pipelines here.
+This needs only [Node.js](https://nodejs.org/) 22.12 or newer and a browser. Everything in the demo was made by the pipelines here.
 What was checked, and what was not: [docs/proof](docs/proof/README.md).
 
 ## Set up

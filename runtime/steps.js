@@ -14,9 +14,25 @@ const damp = (half, dt) => { const y = (4 * 0.69314718) / half / 2, e = Math.exp
 const log = (q, out) => { const s = q.w < 0 ? -1 : 1, l = Math.hypot(q.x, q.y, q.z), a = l < 1e-8 ? 2 : (2 * Math.atan2(l, q.w * s)) / l; return out.set(q.x * s * a, q.y * s * a, q.z * s * a); };
 const exp = (v, out) => { const a = v.length(), s = a < 1e-8 ? 0.5 : Math.sin(a / 2) / a; return out.set(v.x * s, v.y * s, v.z * s, Math.cos(a / 2)); };
 
+// Half a file, a web page that says 404, or another skeleton: say so here and not in the middle of a step.
+function unpack(buffer, places) {
+  const no = (why) => { throw new Error(`steps file: ${why}`); };
+  if (!(buffer?.byteLength > 4)) no('it is empty');
+  const long = new DataView(buffer).getUint32(0, true);
+  if (long + 4 > buffer.byteLength) no('this is no steps file, or only part of one');
+  let h; try { h = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, long))); } catch { no('its header cannot be read'); }
+  if (!Array.isArray(h.bones) || !Array.isArray(h.clips) || !(h.frames > 0)) no('its header lacks bones, clips or frames');
+  const rest = buffer.byteLength - 4 - long, want = h.frames * (6 + h.bones.length * 4) * 2;
+  if (rest !== want) no(`${rest} bytes of movement, expected ${want}`);
+  if (h.clips.some((c) => !(c.start >= 0 && c.count > 0 && c.start + c.count <= h.frames))) no('a clip lies outside the file');
+  const lost = [...new Set([...h.bones, 'Hips', 'LeftFoot', 'RightFoot'])].filter((b) => !places[b]);
+  if (lost.length) no(`the character has no ${lost.join(', ')}`);
+  return { h, raw: new Int16Array(buffer.slice(4 + long)) };
+}
+
 export class Steps {
   constructor(buffer, places) {
-    const long = new DataView(buffer).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, long))), raw = new Int16Array(buffer.slice(4 + long));
+    const { h, raw } = unpack(buffer, places);
     Object.assign(this, h); this.raw = raw; this.N = 6 + h.bones.length * 4; this.down = Uint8Array.from(atob(h.down), (c) => c.charCodeAt(0));
     this.index = Object.fromEntries(h.bones.map((b, i) => [b, i])); this.clipOf = new Uint16Array(h.frames); h.clips.forEach((c, i) => this.clipOf.fill(i, c.start, c.start + c.count));
     const d = (a, b) => places[b].clone().sub(places[a]); this.legs = ['Left', 'Right'].map((S) => [[0, d('Hips', `${S}UpLeg`)], [this.index[`${S}UpLeg`], d(`${S}UpLeg`, `${S}Leg`)], [this.index[`${S}Leg`], d(`${S}Leg`, `${S}Foot`)]]);

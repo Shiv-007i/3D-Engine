@@ -22,10 +22,13 @@ async function fetchClip(name) {
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`not a clip name: ${name}`);
   const file = path.join(SOURCE, `${name}.glb`);
   if (fs.existsSync(file)) return file;
-  const reply = await fetch(`${ORIGIN}/${name}.glb`);
+  const reply = await fetch(`${ORIGIN}/${name}.glb`, { signal: AbortSignal.timeout(60000) });
   if (!reply.ok) throw new Error(`Mesh2Motion has no clip ${name}`);
   fs.mkdirSync(SOURCE, { recursive: true });
-  fs.writeFileSync(file, Buffer.from(await reply.arrayBuffer()));
+  // a GLB says in its head how long it is, so half a file is noticed before it is kept
+  const glb = Buffer.from(await reply.arrayBuffer());
+  if (glb.length < 12 || glb.toString('latin1', 0, 4) !== 'glTF' || glb.readUInt32LE(8) !== glb.length) throw new Error(`${name}.glb did not arrive whole; try again`);
+  fs.writeFileSync(file, glb);
   return file;
 }
 

@@ -19,6 +19,7 @@ const HELP = `3d engine. Run from the project's folder:
   site [id]                  look at an example site of the engine
   poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
   film <address> <out.mp4> [seconds=15] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1]   a real video of a page, a game or a film scene, picture by picture
+  model <file.js> [export] [sheet.webp]   a model written in code from every side: size, triangles, open edges, faces turned the wrong way
   judge <address> [sheet]   all moments of a website or a game on one sheet, laptop and phone, with errors, the true cost of a picture, and freezes. A game plays itself with ?auto=1
   visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
   photo <address> [phone]    a picture of any web page, HTML and 3D, and the errors in it
@@ -84,6 +85,11 @@ async function main() {
     const settings = Object.fromEntries(rest.slice(2).map((r) => { const [k, ...v] = r.split('='); return [k, /^\d+(\.\d+)?$/.test(v.join('=')) ? +v.join('=') : v.join('=')]; }));
     const made = await (await import('./shared/film.mjs')).film(rest[0], path.resolve(project, rest[1]), settings); process.exitCode = made.problems.length ? 1 : 0;
     return console.log(JSON.stringify(made, null, 1));
+  }
+  if (command === 'model') {
+    if (!/\.m?js$/.test(rest[0] ?? '')) throw new Error('model needs a file with a model in it. For example: model lamp.js, or model parts.js lamp lamp.webp');
+    const [name = 'default', sheet = 'model.webp'] = rest[1]?.endsWith('.webp') ? [undefined, rest[1]] : rest.slice(1), seen = await (await import('./shared/model.mjs')).model(path.resolve(project, rest[0]), name, path.resolve(project, sheet)); process.exitCode = seen.problems.length ? 1 : 0;
+    return console.log(JSON.stringify(seen, null, 1));
   }
   if (command === 'judge') {
     if (!/^https?:/.test(rest[0] ?? '')) throw new Error('judge needs an address. For example: judge http://localhost:5173/ sheet.webp');

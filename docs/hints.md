@@ -41,6 +41,10 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - Gold needs movement to be gold: turn the cup slowly, or let a light pass by, while gold goes from 0 to 1. Come nearer in that moment.
 - Another `seed` breaks another way. Try three and take the most beautiful break.
 
+## A model nobody has yet
+
+Measure, outline, detail, and look after each step: `node cli.mjs model my_lamp.js` shows it from every side and names faults. The whole way, with the right tool for every shape: [look/models.md](look/models.md).
+
 ## A loading page and motion
 
 - `createCurtain` (`curtain.js`) at once, before anything heavy: `scene: 'horizon' | 'crack' | 'iris' | 'sheet'` or your own small drawing. Build everything inside `await curtain.step(weight, () => ...)`; the progress is then true. `await curtain.open({ during(k) { camera moves in } })` leads into the first picture and sets `window.ready`.

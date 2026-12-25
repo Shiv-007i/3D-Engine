@@ -25,9 +25,9 @@ function player(self, { loop = false, onEnd = null } = {}) {
   self.play = (from = 0) => { now = from; last = performance.now(); cancelAnimationFrame(id); id = requestAnimationFrame(tick); return self; }; self.stop = () => { cancelAnimationFrame(id); id = 0; }; return self;
 }
 export function createTimeline(moments, options = {}) {
-  const list = moments.map((m) => ({ for: 0.6, ...m, ease: easeOf(m.ease ?? 'enter') })).sort((a, b) => a.at - b.at); let before = -1;
-  return player({ length: options.length ?? max(...list.map((m) => m.at + m.for)), seek(t) {      // things that have not begun stand at their beginning; going back is as right as going on
-    for (const m of [...list].reverse()) if (t < m.at && before >= m.at) m.do(m.ease(0), 0); for (const m of list) if (t >= m.at && (t < m.at + m.for || before < m.at + m.for || before > t)) m.do(m.ease(clamp((t - m.at) / (m.for || 1e-6))), t - m.at); else if (before < 0 && t < m.at) m.do(m.ease(0), 0); before = t; } }, options);
+  const list = moments.map((m) => ({ for: 0.6, ...m, ease: easeOf(m.ease ?? 'enter') })).sort((a, b) => a.at - b.at);
+  // every moment is worked out from nothing, so jumping, scrubbing back and playing always give the same: first what has not begun, last one first, then what has begun, in its order
+  return player({ length: options.length ?? max(...list.map((m) => m.at + m.for)), seek(t) { for (let i = list.length - 1; i >= 0; i--) if (list[i].at > t) list[i].do(list[i].ease(0), 0); for (const m of list) if (m.at <= t) m.do(m.ease(clamp((t - m.at) / (m.for || 1e-6))), t - m.at); } }, options);
 }
 export function createFilm({ camera, shots, update = () => {}, draw = () => {}, sway = 0.004, ...options }) {
   const V = (a) => new THREE.Vector3(...a), two = (v) => (Array.isArray(v[0]) ? v : [v, v]), list = []; let start = 0; for (const s of shots) { if (!(s.for > 0)) throw new Error('film: every shot needs for: seconds'); const eye = two(s.eye), look = two(s.look ?? [0, 0, 0]); list.push({ ...s, start, path: eye.length > 2 ? new THREE.CatmullRomCurve3(eye.map(V), false, 'centripetal') : new THREE.LineCurve3(...eye.map(V)), aim: look.length > 2 ? new THREE.CatmullRomCurve3(look.map(V)) : new THREE.LineCurve3(...look.map(V)), lens: [s.lens ?? 32].flat(), ease: easeOf(s.ease ?? 'glide') }); start += s.for; }

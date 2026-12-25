@@ -25,6 +25,7 @@ node "{ENGINE}/cli.mjs" check                         what works on this compute
 node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes and warnings
 node "{ENGINE}/cli.mjs" new site my_shop              a whole 3D website for one thing, in its own folder; put any .glb in its place
 node "{ENGINE}/cli.mjs" new site my_hero wanderer     the same for a figure in moving clothes
+node "{ENGINE}/cli.mjs" new site my_machine watch      the same for a machine of many parts that opens and closes; cut.js cuts gears, plates, rings, screws
 node "{ENGINE}/cli.mjs" poster my_shop                its still first picture, again after every change of the first scene
 node "{ENGINE}/cli.mjs" visit <address>               tests a website: weight, speed, phone, no motion, no 3D
 node "{ENGINE}/cli.mjs" photo <address> [phone]       a picture of any page, and its errors
@@ -63,4 +64,4 @@ Choose one guide and read only that one:
 4. Never print mesh data. Start from the nearest example, not from nothing.
 5. **Outside tools only if this project needs them.** Read the tool's warning in `cli.mjs tools` first. Never fetch RGBMocap (about 20 GB) or use ml-Inbetweener (not for projects that earn money) without a clear yes from the owner.
 6. Record every outside texture or model with its licence.
-7. Files from `runtime/`, `sites/bowl/` and `sites/wanderer/` are MIT: they may go into games and websites that are sold; copy `runtime/LICENSE` along. Models made with the engine belong to the user. The rest is GPL-3.0-or-later. The example models are for learning: replace them before something is sold.
+7. Files from `runtime/` and the example sites are MIT: they may go into games and websites that are sold; copy `runtime/LICENSE` along. Models made with the engine belong to the user. The rest is GPL-3.0-or-later. The example models are for learning: replace them before something is sold.

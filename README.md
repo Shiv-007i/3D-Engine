@@ -24,7 +24,11 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![A tea bowl, broken into twelve pieces and mended with gold as you scroll; laptop and phone](docs/proof/bowl.webp)
 
-This bowl has no model file and no photograph: it is drawn by [100 lines of code](sites/bowl/bowl.js). **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
+**Want to see what is possible?** `node cli.mjs site watch`: a mechanical watch that really runs and shows your time. While you scroll it comes apart into 193 pieces, shows its tick in slow motion, shows the triangles it is drawn with, and closes again. Every part is cut by code, all of it weighs 0.28 MB: [cut.js](sites/watch/cut.js), [watch.js](sites/watch/watch.js).
+
+![A watch that takes itself apart: seven scenes](docs/proof/watch.webp)
+
+The bowl has no model file and no photograph: it is drawn by [100 lines of code](sites/bowl/bowl.js). **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
 
 ## How it works
 
@@ -213,9 +217,9 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 
-- The finished examples in `3d/out`, the two samurai of the example site among them, belong to the engine and are there to learn from. Put your own thing in their place before you sell a page. The tea bowl is code and MIT, so it may stay.
+- The finished examples in `3d/out`, the two samurai of the example site among them, belong to the engine and are there to learn from. Put your own thing in their place before you sell a page. The tea bowl and the watch are code and MIT, so they may stay.
 - Parts by other people keep their own licences: [docs/licences.md](docs/licences.md).

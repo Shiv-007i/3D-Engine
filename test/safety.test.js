@@ -16,9 +16,9 @@ const cli = (cwd, ...a) => spawnSync(process.execPath, [path.join(ENGINE, 'cli.m
 const temp = (t) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; };
 
 test('what goes into games and sites is MIT and takes nothing from the GPL part', () => {
-  const inside = (d) => fs.readdirSync(path.join(ENGINE, d), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).map((f) => path.join(ENGINE, d, f)), allowed = [path.join(ENGINE, 'runtime'), path.join(ENGINE, 'sites', 'wanderer'), path.join(ENGINE, 'sites', 'bowl')];
-  for (const d of ['runtime', 'sites/wanderer', 'sites/bowl']) assert.match(fs.readFileSync(path.join(ENGINE, d, 'LICENSE'), 'utf8'), /^MIT License/);
-  for (const f of [...inside('runtime'), ...inside('sites/wanderer'), ...inside('sites/bowl')]) for (const [, from] of fs.readFileSync(f, 'utf8').matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g)) {
+  const inside = (d) => fs.readdirSync(path.join(ENGINE, d), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).map((f) => path.join(ENGINE, d, f)), allowed = [path.join(ENGINE, 'runtime'), path.join(ENGINE, 'sites', 'wanderer'), path.join(ENGINE, 'sites', 'bowl'), path.join(ENGINE, 'sites', 'watch')];
+  for (const d of ['runtime', 'sites/wanderer', 'sites/bowl', 'sites/watch']) assert.match(fs.readFileSync(path.join(ENGINE, d, 'LICENSE'), 'utf8'), /^MIT License/);
+  for (const f of [...inside('runtime'), ...inside('sites/wanderer'), ...inside('sites/bowl'), ...inside('sites/watch')]) for (const [, from] of fs.readFileSync(f, 'utf8').matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g)) {
     if (from[0] === '.') assert.ok(allowed.some((a) => path.resolve(path.dirname(f), from).startsWith(a + path.sep)), `${f} takes ${from} from the GPL part`);
     else assert.match(from, /^(three|@dimforge\/rapier3d-compat|@recast-navigation\/)/, `${f}: is the licence of ${from} written down?`);
   }

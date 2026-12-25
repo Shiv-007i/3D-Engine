@@ -13,7 +13,8 @@ const W = 960, H = 600;
 
 export async function serve(root, port, page = 'viewer') {
   root = path.resolve(root);      // a short path would be looked for in the page's own folder, and every model would be missing
-  const server = await createServer({ configFile: false, root: path.join(ENGINE, page), publicDir: path.join(root, 'out'), cacheDir: path.join(ENGINE, 'node_modules/.vite'), logLevel: 'silent', server: { port, fs: { allow: [ENGINE, root] } } });
+  // every page keeps its own prepared packages: two servers at once would throw away each other's
+  const server = await createServer({ configFile: false, root: path.join(ENGINE, page), publicDir: path.join(root, 'out'), cacheDir: path.join(ENGINE, 'node_modules/.vite', page.replace(/\W+/g, '_')), logLevel: 'silent', server: { port, fs: { allow: [ENGINE, root] } } });
   await server.listen();
   return server;
 }

@@ -2,7 +2,8 @@
 
 ```
 node cli.mjs site                    look at the first example: a tea bowl, five pictures, made of code alone
-node cli.mjs site wanderer           the second: a figure in moving clothes, six pictures
+node cli.mjs site watch              a machine: 193 parts that run, come apart and close, seven pictures
+node cli.mjs site wanderer           another: a figure in moving clothes, six pictures
 node cli.mjs new site my_shop        copy the bowl into your project; then: npm install, npm run dev
 node cli.mjs new site my_hero wanderer
 ```
@@ -26,6 +27,17 @@ const stage = createStage({ canvas, update, shots: {
 [`stage.js`](../../runtime/stage.js) does the rest: blends camera and colours, stands still while people read, answers the pointer, makes room for the text on the `side` you name, moves the subject up on phones, jumps cleanly when a menu link is clicked, lowers the sharpness if the computer is slow, and stops all of it for people who asked for less motion.
 
 **Order of work (ours).** 1. All text in HTML, readable without any 3D. 2. The shots as still pictures: `?still=cloth` shows one. Photograph them all, on laptop and phone, and only go on when each is good alone. 3. Then the movement between them. 4. Poster, speed, `visit`.
+
+## A thing that comes apart
+
+[`sites/watch`](../../sites/watch/watch.js) shows how (ours):
+- **Every part knows three things:** its place, where it flies, and on which part of the way it travels. One number, `apart`, moves them all; scrolling only changes that number.
+- **An order that makes sense:** cover, small things on top, screws (they turn while they come out), then what they held. Never all at once: that looks like an accident.
+- **Keep a line.** Parts of one axle stay on one line, like beads; loose small things may scatter.
+- Leave 0.1 to 0.2 of the way between neighbours, so that the eye can follow.
+- **Many of the same in one go:** screws, links and jewels are `InstancedMesh`. The watch takes 57 draws instead of 231; with its shadow twice that.
+- Bring a few parts back together in the middle of the page, near and working. That is what people remember.
+- **Real metal** needs three things: long bright windows to mirror (`createStudio`, mood `jewel`, `sharp: 512`), a thin sloped edge on every part, and brushed lines that follow the shape (`anisotropy`).
 
 ## Scrolling
 

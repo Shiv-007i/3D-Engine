@@ -7,7 +7,7 @@ import { EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { quantize, resample } from '@gltf-transform/functions';
 import { gltf, standardErrors } from '../../shared/gltf.mjs';
 import { preview } from '../../shared/preview.mjs';
-import { ENGINE, open } from '../../shared/steps.mjs';
+import { ENGINE, open, STORE } from '../../shared/steps.mjs';
 import { skeleton } from '../characters/movement.mjs';
 import { act, script } from './act.mjs';
 import { dull, feel } from './feel.mjs';
@@ -15,7 +15,7 @@ import { bladeOf, clearArms, fist, hold, learnFist, secondHand, spot, wearer } f
 import { calibrate, clip, wear } from './retarget.mjs';
 
 const RATE = 30,
-  SOURCE = path.join(ENGINE, 'clips/source');
+  SOURCE = path.join(STORE, 'clips/source');
 const ORIGIN =
   'https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations';
 const here = (name) => path.join(ENGINE, 'pipelines/animations', name);
@@ -172,7 +172,9 @@ async function make(w, fit, c) {
 }
 
 export async function run(project, id) {
-  if (JSON.parse(fs.readFileSync(path.join(project, '3d/animations', `${id}.json`), 'utf8')).library)
+  const jobFile = path.join(project, '3d/animations', `${id}.json`);
+  // a missing or broken file is told by open()
+  if (fs.existsSync(jobFile) && /"library"\s*:/.test(fs.readFileSync(jobFile, 'utf8')))
     return (await import('./library.mjs')).library(project, id);
   const { job, root, out, step, finish } = open(project, 'animations', id);
   const body = path.join(root, 'out', job.character, `${job.character}.glb`),

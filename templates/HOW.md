@@ -17,6 +17,6 @@ npm run build     # the finished page, in dist/: put that folder on any web host
 5. **The still picture that shows before the 3D is there:** `npx agent-3d poster <this folder>`. Make it again whenever the first scene changes.
 6. **Is it good enough?** `npm run build`, `npm run preview`, then `npx agent-3d visit http://localhost:4173/`
 
-`<engine>` is the folder of https://github.com/Shiv-007i/3D-Engine. Its handbook helps with taste, light and speed: https://github.com/Shiv-007i/3D-Engine/blob/main/docs/README.md
+Made with https://github.com/Shiv-007i/3D-Engine. Its handbook helps with taste, light and speed: https://github.com/Shiv-007i/3D-Engine/blob/main/docs/README.md
 
-You may sell this site. Leave the `LICENSE` files and the `OFL-*.txt` beside the fonts where they are.
+You may sell this. Leave `engine/LICENSE` where it is, and `OFL-*.txt` beside the fonts if there are any.

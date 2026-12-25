@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { ENGINE } from '../../shared/steps.mjs';
+import { STORE } from '../../shared/steps.mjs';
 
 const STYLE = 'https://zenodo.org/records/8127870/files/100STYLE.zip?download=1',
   CMU = 'https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data';
@@ -35,7 +35,7 @@ function table() {
 
 export function recording(source, name) {
   if (!/^[A-Za-z0-9_]+$/.test(name)) throw new Error(`not a recording: ${name}`);
-  const file = path.join(ENGINE, 'clips', source, `${name}.bvh`);
+  const file = path.join(STORE, 'clips', source, `${name}.bvh`);
   if (fs.existsSync(file)) return file;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (source === 'cmu') fs.writeFileSync(file, curl(`${CMU}/${name.split('_')[0].padStart(3, '0')}/${name}.bvh`));

@@ -1,9 +1,9 @@
 # Websites: how the page is built
 
 ```
-agent-3d site                    look at the first example: a tea bowl, five pictures, made of code alone
-agent-3d site watch              a machine: 193 parts that run, come apart and close, seven pictures
-agent-3d site play               a playground: throw, lift and break painted things, five places
+agent-3d site                    look at the template "product": a tea bowl, five pictures, made of code alone
+agent-3d site machine            a machine: 193 parts that run, come apart and close, seven pictures
+agent-3d site playground         a playground: throw, lift and break painted things, five places
 agent-3d site character           another: a figure in moving clothes, six pictures
 agent-3d new site my_shop        copy the bowl into your project; then: npm install, npm run dev
 agent-3d new site my_hero character

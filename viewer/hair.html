@@ -16,7 +16,7 @@
   // Runs mesh-2-hair on a head with sculpted hair: /hair.html?head=/work/head.glb&cards=180&strands=4000 . Made by pipelines/hair/run.mjs, not opened by hand
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-  import * as H from '../tools/mesh-2-hair/packages/plugin-mesh2hair/src/mesh2hair/index.ts';
+  import * as H from '@tools/mesh-2-hair/packages/plugin-mesh2hair/src/mesh2hair/index.ts';
   const q = new URLSearchParams(location.search),
     loader = new GLTFLoader(),
     send = (to, type, body) => fetch(to, { method: 'POST', headers: { 'content-type': type }, body });

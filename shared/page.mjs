@@ -4,20 +4,29 @@
 // main.js stays yours: createStage with the same shots. --ground and --ink are the colours; set them in update() (now.ground, now.ink) and everything follows
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
-  esc = (t) =>
-    String(t)
-      .replace(/&(?!\w+;)/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/"/g, '&quot;');
+const esc = (t) =>
+  String(t)
+    .replace(/&(?!\w+;)/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/"/g, '&quot;');
 export function page(site) {
-  const dir = fs.existsSync(path.resolve(site)) ? path.resolve(site) : path.join(ENGINE, 'sites', site),
+  const dir = path.resolve(site),
     file = path.join(dir, 'page.json');
   if (!fs.existsSync(file)) throw new Error(`page: ${file.replace(/\\/g, '/')} does not exist`);
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
   for (const k of ['title', 'about', 'mark', 'colour', 'ink', 'head', 'text', 'sections'])
     if (!d[k]) throw new Error(`page: page.json needs ${k}`);
+  // these stand inside attributes and CSS as they are
+  for (const v of [
+    d.lang,
+    d.colour,
+    d.ink,
+    d.cta?.[1],
+    d.head,
+    d.text,
+    d.sections.map((s) => [s.id, s.shot, s.side, s.long, s.idb]),
+  ].flat(3))
+    if (/["'<>;{}]/.test(String(v ?? ''))) throw new Error(`page: page.json has a sign that cannot stand there: ${v}`);
   const [head, headFile, headWeight = 400] = d.head,
     [text, files] = d.text,
     [plain, bold] = [files].flat(),

@@ -19,6 +19,7 @@ export async function visit(url) {
   try {
     const laptop = await eye.photo(url, { ...base, then: `await new Promise(r=>setTimeout(r,2500));${SCROLL}` }),
       v = laptop.value;
+    if (!v?.scroll) throw new Error(`visit: the page did not start. ${laptop.errors.join('; ')}`.trim());
     const phone = await eye.photo(url, {
         ...base,
         width: 390,

@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 import { openEye } from './photo.mjs';
-import { CACHE, ENGINE, MAY_READ } from './steps.mjs';
+import { addressOf, CACHE, ENGINE, MAY_READ } from './steps.mjs';
 
 export async function poster(folder) {
   const dir = path.resolve(folder),
@@ -22,17 +22,17 @@ export async function poster(folder) {
     logLevel: 'silent',
     server: { port: 5241, fs: { allow: inside ? MAY_READ : [dir] } },
   });
-  await server.listen();
   const eye = await openEye(),
     files = [],
     problems = [];
   try {
+    await server.listen();
     for (const [name, width, height] of [
       ['poster', 1600, 1000],
       ['poster-tall', 780, 1688],
     ]) {
       const phone = height > width,
-        r = await eye.photo(`http://localhost:${server.config.server.port}/?still=0`, {
+        r = await eye.photo(`${addressOf(server)}?still=0`, {
           width: phone ? width / 2 : width,
           height: phone ? height / 2 : height,
           ratio: phone ? 2 : 1,

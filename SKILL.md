@@ -46,12 +46,12 @@ Before changing a pipeline read `{ENGINE}/docs/history.md`: what was tried and w
 
 Choose one guide and read only that one:
 
-- **which building block for what:** `{ENGINE}/docs/runtime.md`, one line for each of more than fifty; then the first lines of that file
+- **which building block for what:** `{ENGINE}/docs/runtime.md`, one line for each of fifty; then the first lines of that file
 - **not sure which page:** `{ENGINE}/docs/README.md`, one line for each question
 - **a website with 3D:** `{ENGINE}/docs/web/idea.md`, then `{ENGINE}/docs/web/page.md`; before handing over `{ENGINE}/docs/web/numbers.md`; prices and contracts `{ENGINE}/docs/web/selling.md`
 - **pixel art, brush strokes, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`
 - **flat, washed out, plastic, flickering; light, shadow, colour:** `{ENGINE}/docs/look/light.md`
-- **things that fall, are thrown, break or hang together:** the head of `{ENGINE}/runtime/play.js` for websites and small games, of `physics.js` for large ones; `new site my_stall playground` shows both with painted pixel textures
+- **things that fall, are thrown, break or hang together:** the head of `{ENGINE}/runtime/play.js` for websites and small games, of `physics.js` for large ones; `new site my_stall playground` shows the small one with painted pixel textures
 - **sea, ships, lighthouse, sky:** the head of `{ENGINE}/runtime/ocean.js`. Do not write water yourself
 - **a 3D model written in code** (lamp, machine, boat, prop): `{ENGINE}/docs/look/models.md`, and look with `model <file.js>`
 - **hulls, rocks, islands, rails, ropes; joining parts; smoke, spray; fish, birds:** the heads of `{ENGINE}/runtime/parts.js`, `merge.js`, `drift.js`, `life.js`

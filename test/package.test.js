@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { all, head, reference } from '../shared/reference.mjs';
 import { ENGINE, slashes } from '../shared/steps.mjs';
 
@@ -26,6 +27,7 @@ test('every building block can be imported by its name, and says in its first li
     assert.ok(head(name).first.length > 25, `${name}.js needs a first line that says what it is for`);
     assert.ok(head(name).names.length, `${name}.js exports nothing`);
     assert.equal(slashes(import.meta.resolve(`agent-3d/${name}`)).endsWith(`runtime/${name}.js`), true);
+    assert.equal(import.meta.resolve(`agent-3d/${name}.js`), import.meta.resolve(`agent-3d/${name}`));
     for (const p of head(name).packages)
       assert.ok(own.dependencies[p], `${name}.js needs ${p}, package.json does not have it`);
   }
@@ -109,6 +111,19 @@ test('the package holds what the commands need, and nothing private', () => {
       !/^(sites|generated|test|tools|textures|clips)\/|\.env|gemini/.test(f),
       `${f} does not belong into the package`,
     );
+});
+
+test('what is fetched stays out of an installed package, and a tool finds three.js from there', (t) => {
+  const dir = temp(t),
+    tool = path.join(dir, 'store/tools/mesh-2-hair');
+  fs.mkdirSync(path.join(tool, '.git'), { recursive: true });
+  fs.writeFileSync(path.join(tool, 'a.mjs'), "import { REVISION } from 'three';\nconsole.log(REVISION);\n");
+  const code = `import { need } from ${JSON.stringify(pathToFileURL(path.join(ENGINE, 'shared/tools.mjs')).href)}; need('mesh-2-hair'); need('mesh-2-hair'); await import(${JSON.stringify(pathToFileURL(path.join(tool, 'a.mjs')).href)})`;
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    encoding: 'utf8',
+    env: { ...process.env, AGENT_3D_HOME: path.join(dir, 'store') },
+  });
+  assert.match(r.stdout, /^188/, r.stderr);
 });
 
 test('every template says what it is, and the list of commands names them', (t) => {

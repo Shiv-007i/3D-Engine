@@ -283,8 +283,6 @@ export function createStage({
     // opens the curtain when the first picture is ready. Until then, and if there is no 3D at all, the page shows its poster
     async start(what) {
       scene = what;
-      document.body.append(veil);
-      document.addEventListener('click', jump);
       try {
         renderer ??= new THREE.WebGLRenderer({
           canvas,
@@ -297,6 +295,8 @@ export function createStage({
         measure();
         return false;
       }
+      document.body.append(veil);
+      document.addEventListener('click', jump);
       ratio = Math.min(devicePixelRatio, most, innerWidth < 700 ? 1.5 : most);
       measure();
       at = target = place(centres, scrollY + height / 2, rest);
@@ -335,6 +335,7 @@ export function createStage({
     still(f, settle = 0) {
       stage.stop();
       frozen = typeof f === 'string' ? names.indexOf(f) : f;
+      if (!(frozen >= 0)) throw new Error(`stage: no picture called ${f}; there are ${names.join(', ')}`);
       at = frozen;
       for (let i = 0; i < settle * 60; i++) update(1 / 60, aim(at, 1 / 60), camera);
       picture(0);

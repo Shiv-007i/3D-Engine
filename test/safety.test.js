@@ -121,3 +121,37 @@ test('a broken steps file and a wind without direction are refused', () => {
   assert.throws(() => new Wind({ direction: [0, 0] }), /direction/);
   assert.equal(new Wind({ strength: 0 }).gust(1, 2), 0);
 });
+
+test('a job cannot point outside its folder', (t) => {
+  const dir = temp(t);
+  assert.equal(cli(dir, 'new', 'animation', 'a1').status, 0);
+  const file = path.join(dir, '3d/animations/a1.json'),
+    job = JSON.parse(fs.readFileSync(file, 'utf8'));
+  fs.writeFileSync(file, JSON.stringify({ ...job, character: '../../else' }));
+  const r = cli(dir, 'animation', 'a1');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /character: a name has only/);
+});
+test('a server says the port it really got, also when its own is taken', async () => {
+  const { serve } = await import('../shared/preview.mjs'),
+    { addressOf } = await import('../shared/steps.mjs');
+  const root = path.join(ENGINE, 'examples/3d'),
+    one = await serve(root, 5290),
+    two = await serve(root, 5290);
+  try {
+    assert.notEqual(addressOf(one), addressOf(two));
+    assert.equal((await fetch(addressOf(two))).status, 200);
+  } finally {
+    await Promise.all([one.close(), two.close()]);
+  }
+});
+test('a browser that does not start is told, and nothing hangs', (t) => {
+  const r = spawnSync(process.execPath, [path.join(ENGINE, 'cli.mjs'), 'photo', 'http://localhost:1/'], {
+    cwd: temp(t),
+    encoding: 'utf8',
+    timeout: 30000,
+    env: { ...process.env, CHROME: path.join(ENGINE, 'no-such-browser') },
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Chrome did not start|no Chrome/);
+});

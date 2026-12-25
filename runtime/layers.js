@@ -378,7 +378,7 @@ const tinted = (v) => {
   if (!v) return new THREE.Color(1, 1, 1);
   const c = new THREE.Color(v),
     l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-  return c.setRGB(...[c.r, c.g, c.b].map((x) => 0.35 + 0.65 * min(2.2, x / l)));
+  return c.setRGB(...[c.r, c.g, c.b].map((x) => 0.35 + 0.65 * min(2.2, x / (l || 1)))); // black has no brightness to divide by
 };
 export function createLayers({ layers, moods, seed = 7, detail = 1 } = {}) {
   const C = (v) => new THREE.Color(v),
@@ -580,6 +580,7 @@ export function createLayers({ layers, moods, seed = 7, detail = 1 } = {}) {
           t.anisotropy = 8;
           t.wrapS = l.endless ? THREE.MirroredRepeatWrapping : THREE.ClampToEdgeWrapping;
           t.wrapT = THREE.ClampToEdgeWrapping;
+          own.tMap.value?.dispose();
           own.tMap.value = t;
           own.uPx.value.set(1 / w, 1 / h);
           tell((i + 1) / made.length, l);

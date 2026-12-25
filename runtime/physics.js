@@ -1,5 +1,5 @@
 // Things that fall, roll and are knocked over: barrels, crates, lanterns. Uses Rapier (npm: @dimforge/rapier3d-compat, Apache-2.0, 1.7 MB packed).
-// Not for walking: demo/physics.js is exact there and needs no library.
+// Not for walking: examples/demo/physics.js is exact there and needs no library.
 //   const physics = await createPhysics({ boxes, posts });         what stands still, as in gltf.asset.extras.solid
 //   const barrel = physics.add(mesh, { shape: 'barrel', weight: 25 });
 //   const hero = physics.person({ radius: 0.32, height: 1.84 });   he pushes things, nothing pushes him

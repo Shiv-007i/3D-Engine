@@ -27,10 +27,14 @@ export async function openEye() {
       { stdio: 'ignore' },
     ),
     file = path.join(dir, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !fs.existsSync(file); i++) await wait(100);
+  let trouble = '';
+  chrome.on('error', (e) => (trouble = e.message));
+  for (let i = 0; i < 100 && !trouble && !fs.existsSync(file); i++) await wait(100);
   if (!fs.existsSync(file)) {
     chrome.kill();
-    throw new Error('Chrome did not start');
+    await wait(300);
+    fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }, () => {});
+    throw new Error(`Chrome did not start${trouble ? `: ${trouble}` : ''}`);
   }
   await wait(50);
   const [port] = fs.readFileSync(file, 'utf8').split('\n');
@@ -59,6 +63,10 @@ export async function openEye() {
       ws.onopen = r;
       ws.onerror = () => j(new Error('no connection to Chrome'));
     });
+    ws.onclose = () => {
+      for (const [, no] of waiting.values()) no(new Error('the page was closed, or it crashed'));
+      waiting.clear();
+    };
     ws.onmessage = ({ data }) => {
       const m = JSON.parse(data);
       if (m.id) {
@@ -76,11 +84,14 @@ export async function openEye() {
         errors.push(`${m.params.entry.text} ${m.params.entry.url ?? ''}`.slice(0, 300));
       if (m.method === 'Network.loadingFinished') bytes += m.params.encodedDataLength;
     };
-    const say = (method, params = {}) =>
-        new Promise((r, j) => {
+    const say = (method, params = {}) => {
+        const answer = new Promise((r, j) => {
           waiting.set(++n, [r, j]);
           ws.send(JSON.stringify({ id: n, method, params }));
-        }),
+        });
+        answer.catch(() => {}); // a question nobody waits for any more must not end the program
+        return answer;
+      },
       run = async (expression, most = 150) => {
         let late;
         const r = await Promise.race([
@@ -178,4 +189,13 @@ export async function openEye() {
       }
     },
   };
+}
+
+// several browsers at once: all of them, or none
+export async function openEyes(many) {
+  const all = await Promise.allSettled(Array.from({ length: many }, openEye)),
+    bad = all.find((r) => r.status === 'rejected');
+  if (!bad) return all.map((r) => r.value);
+  await Promise.all(all.map((r) => r.value?.close()));
+  throw bad.reason;
 }

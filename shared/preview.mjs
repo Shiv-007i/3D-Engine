@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
-import { CACHE, ENGINE, MAY_READ, program } from './steps.mjs';
+import { addressOf, CACHE, ENGINE, MAY_READ, program, slashes, STORE } from './steps.mjs';
 
 export const BROWSER = program(
   process.env.CHROME,
@@ -30,6 +30,7 @@ export async function serve(root, port, page = 'viewer') {
     publicDir: path.join(root, 'out'),
     cacheDir: path.join(CACHE, page.replace(/\W+/g, '_')),
     logLevel: 'silent',
+    resolve: { alias: { '@tools': slashes(path.join(STORE, 'tools')) }, dedupe: ['three'] },
     server: { port, fs: { allow: [...MAY_READ, root] } },
   });
   await server.listen();
@@ -56,7 +57,7 @@ export async function preview(
   if (!browser) throw new Error('no Chrome or Edge found for the preview');
   const server = await serve(root, 5191, page),
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
-  const address = (i) => `http://localhost:${server.config.server.port}/${file}?${shots[i]}&shot=${i}`;
+  const address = (i) => `${addressOf(server)}${file}?${shots[i]}&shot=${i}`;
   const pictures = [];
   let chrome, clock;
   try {
@@ -75,7 +76,11 @@ export async function preview(
             request
               .on('data', (d) => parts.push(d))
               .on('end', () => {
-                fs.writeFileSync(take, Buffer.concat(parts));
+                try {
+                  fs.writeFileSync(take, Buffer.concat(parts));
+                } catch (e) {
+                  reject(e);
+                }
                 response.end();
               });
           },
@@ -110,6 +115,7 @@ export async function preview(
         { stdio: 'ignore' },
       );
       chrome.on('error', reject);
+      chrome.on('exit', (code) => code && reject(new Error(`the browser for the preview stopped (${code})`)));
     });
     const tiles = await Promise.all(
       pictures.map(async (png, i) => ({
@@ -126,7 +132,7 @@ export async function preview(
       .toFile(out);
   } finally {
     clearTimeout(clock);
-    if (chrome && chrome.exitCode === null) {
+    if (chrome?.pid && chrome.exitCode === null && chrome.signalCode === null) {
       chrome.kill();
       await once(chrome, 'exit');
     }

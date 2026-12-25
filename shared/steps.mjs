@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { faults } from './job.mjs';
 
 export const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// a program: where the user says it is, in one of the usual places, or on the PATH
 // npm puts packages inside the engine (a clone) or beside it (installed into a project): the nearest one counts
 export function packageDir(name) {
   for (let dir = ENGINE; ; dir = path.dirname(dir)) {
@@ -18,10 +17,20 @@ export function packageDir(name) {
   }
 }
 const inside = packageDir('three')?.startsWith(ENGINE + path.sep);
-export const MAY_READ = [ENGINE, ...(inside ? [] : [packageDir('three')].filter(Boolean).map((d) => path.dirname(d)))];
-// what Vite prepares: in the clone, or in the temporary folder, because an installed package may be write protected
-export const CACHE = inside ? path.join(ENGINE, 'node_modules/.vite') : path.join(os.tmpdir(), 'agent-3d-vite');
+// what is fetched stays in the clone; an installed package may be write protected, and is thrown away at every update
+export const STORE = process.env.AGENT_3D_HOME || (inside ? ENGINE : path.join(os.homedir(), '.agent-3d'));
+// folders a page of the engine may load files from
+export const MAY_READ = [ENGINE, STORE, ...(inside || !packageDir('three') ? [] : [path.dirname(packageDir('three'))])];
+export function need(name) {
+  const at = packageDir(name);
+  if (!at) throw new Error(`the package ${name} is missing; agent-3d check says what to do`);
+  return at;
+}
+// the port the server really got, also when the one it wanted was taken
+export const addressOf = (server) => `http://localhost:${server.httpServer.address().port}/`;
+export const CACHE = inside ? path.join(ENGINE, 'node_modules/.vite') : path.join(STORE, 'vite');
 
+// a program: where the user says it is, in one of the usual places, or on the PATH
 export const program = (told, places, names) =>
   told ||
   places.find((p) => fs.existsSync(p)) ||
@@ -41,7 +50,7 @@ export const nodeFits = (version) => {
   const [major, minor] = version.split('.').map(Number);
   return major > 22 || (major === 22 && minor >= 12);
 };
-export const SCANS = path.join(ENGINE, 'textures');
+export const SCANS = path.join(STORE, 'textures');
 export const slashes = (file) => file.replaceAll('\\', '/');
 
 let running = null; // the report of the build that is going on
@@ -102,6 +111,11 @@ export function open(project, kind, id) {
   }
   const wrong = faults(job, path.join(ENGINE, 'examples/3d', kind));
   if (wrong.length) throw new Error(`${slashes(jobFile)}\n  ${wrong.join('\n  ')}`);
+  for (const k of ['character', 'outfit'])
+    if (job[k] !== undefined && !/^[a-z0-9_]+$/.test(job[k]))
+      throw new Error(`${slashes(jobFile)}\n  ${k}: a name has only a-z, 0-9 and _`);
+  if (job.recipe !== undefined && !/^[\w-]+\.sculta$/.test(job.recipe))
+    throw new Error(`${slashes(jobFile)}\n  recipe: the name of a .sculta file beside the job`);
   const file = (name) => path.join(work, name);
   const stampFile = file('stamps.json'),
     stamps = readStamps(stampFile);
@@ -139,7 +153,7 @@ export function open(project, kind, id) {
       fs.writeFileSync(file(`${name}.log`), text);
       return text;
     } catch (e) {
-      const text = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+      const text = `${e.stdout ?? ''}${e.stderr ?? ''}` || e.message;
       fs.writeFileSync(file(`${name}.log`), text);
       throw new Error(
         `${name} failed, see ${slashes(file(`${name}.log`))}\n${text.trim().split('\n').slice(-6).join('\n')}`,

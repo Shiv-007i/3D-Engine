@@ -3,10 +3,10 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE, slashes } from './steps.mjs';
+import { ENGINE, need as packageAt, slashes, STORE } from './steps.mjs';
 
 export const TOOLS = JSON.parse(fs.readFileSync(path.join(ENGINE, 'shared/tools.json'), 'utf8'));
-export const folder = (id) => path.join(ENGINE, 'tools', id);
+export const folder = (id) => path.join(STORE, 'tools', id);
 
 const ask = (id, ...a) => {
   try {
@@ -26,12 +26,24 @@ export function drift(id) {
   return ask(id, 'status', '--porcelain', '--untracked-files=no') ? 'its files were changed by hand' : '';
 }
 
+// a tool outside the engine's folder would not find three.js: it gets a link to the one the engine uses
+function lendThree() {
+  if (STORE === ENGINE) return;
+  const link = path.join(STORE, 'node_modules/three'),
+    real = fs.realpathSync(packageAt('three'));
+  if (fs.existsSync(link) && fs.realpathSync(link) === real) return;
+  fs.rmSync(link, { force: true, recursive: false });
+  fs.mkdirSync(path.dirname(link), { recursive: true });
+  fs.symlinkSync(real, link, 'junction');
+}
+
 // for pipelines: where the tool lies, or how to get it
 export function need(id) {
   if (!fs.existsSync(path.join(folder(id), '.git')))
     throw new Error(
       `this job needs ${TOOLS[id].name}, about ${TOOLS[id].megabytes} MB. Get it with: agent-3d tools add ${id}`,
     );
+  lendThree();
   const d = drift(id);
   if (d) console.error(`note: ${TOOLS[id].name} ${d}`);
   return folder(id);

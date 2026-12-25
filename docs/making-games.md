@@ -36,7 +36,7 @@ motion.speed = Math.hypot(enemy.velocity.x, enemy.velocity.z); motion.position.c
 body.move(enemy.position); physics.update(dt);
 ```
 
-Install what you use into the game: `npm i @dimforge/rapier3d-compat` or `npm i @recast-navigation/core @recast-navigation/generators`.
+In a project that has `agent-3d` they are there already. In a copied template, install what you use: `npm i @dimforge/rapier3d-compat` or `npm i @recast-navigation/core @recast-navigation/generators`.
 
 ## Physics: what we measured
 
@@ -65,7 +65,7 @@ Recast needed 0.3 s to understand this world and 0.16 ms a picture for 30 walker
 - **Lamps** fade with the square of the distance. Numbers from old examples are nearly black.
 - **Light twice:** our buildings bring baked light. Add one sun with shadow, no ambient light **(ours)**.
 - **A hidden tab stands still:** no pictures are drawn, so tests in a hidden window see nothing. Compute the moment you want in one go (`?at=6`) and draw once **(ours)**.
-- **Pictures by a robot:** wait for a sign from the page, not for some seconds. Empty pictures were once called "ok" here **(ours)**.
+- **Pictures by a robot:** wait for a sign from the page, not for some seconds. Otherwise an empty picture is called "ok" one day **(ours)**.
 - **Sound** starts only after the first key or click.
 - **Folders:** a missing model is often answered with a web page. "Unexpected token <" means a wrong path, not a broken model **(ours)**.
 
@@ -85,10 +85,10 @@ More on each: [light](look/light.md), [surfaces](look/surfaces.md), [pixel art a
 
 ## Working habits that paid (ours)
 
-- **Measure, then look. Always both.** A figure passed every number with its shoulder plates at the elbows; a cloak looked torn and it was only paint.
+- **Measure, then look. Always both.** A figure can pass every number with its shoulder plates at the elbows, and a cloak that looks torn may only be painted so **(ours)**.
 - **Fix three faults at once,** then make one new picture. After two failed rounds change the way, not the numbers.
 - **Look for a finished tool first** and give it one honest hour. Half of what we planned to build existed.
-- **Say "not tested".** "Fits any body" stood in our pages until somebody tried another body.
+- **Say "not tested".** "Fits any body" is a guess until somebody tried another body.
 - **Every number to tune in one place,** with a fixed random seed, so that a fault can be played again.
 - **Show the owner early.** Their eye finds in seconds what tests do not.
 - Write down what failed, not only what works: [the story so far](history.md).

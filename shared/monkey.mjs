@@ -1,5 +1,5 @@
 // node cli.mjs monkey <address>      plays a game or uses a page like an impatient child: start, all keys at once, pause, window pulled about, wild swipes on a phone. Says what broke
-import { openEye } from './photo.mjs';
+import { openEyes } from './photo.mjs';
 
 // two browsers: a tab in the background is put to sleep
 const GO = /^(set sail|play|start|begin|launch|enter|fold|wake|go|dive|fly)/i,
@@ -15,7 +15,7 @@ export async function monkey(
     ready = 'window.ready||(document.documentElement.classList.contains("live")&&!document.querySelector("[role=progressbar]"))||(document.readyState==="complete"&&performance.now()>9000)',
   } = {},
 ) {
-  const eyes = await Promise.all([openEye(), openEye()]),
+  const eyes = await openEyes(2),
     problems = new Set(),
     notes = {},
     bad = (t) => problems.add(t);

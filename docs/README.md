@@ -60,5 +60,5 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 
 ## How far to trust it
 
-Written on 25 December 2026 from about 180 saved pages: measured award sites, makers' reports, forum threads, papers and repositories. Gemini workers read and summed them up; Claude wrote these pages, checked the claims that surprised it at the source, and tried what is marked **(ours)** in this engine.
+Written in December 2026 from about 180 public pages: measured award sites, makers' reports, forum threads, papers and repositories. AI agents read and summed them up; surprising claims were checked at the source, and what is marked **(ours)** was tried in this engine.
 Many pages on this subject are advertisements. A number from a seller is marked as such. Reddit, Codrops and Medium refused automatic visits and X was seen only through search, so what is said there is missing here.

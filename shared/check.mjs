@@ -9,9 +9,13 @@ import { drift, folder, TOOLS } from './tools.mjs';
 
 const under = (dir, name, deep = 4) => {
   if (deep < 0 || !fs.existsSync(dir)) return false;
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .some((e) => e.isDirectory() && (e.name === name || under(path.join(dir, e.name), name, deep - 1)));
+  try {
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .some((e) => e.isDirectory() && (e.name === name || under(path.join(dir, e.name), name, deep - 1)));
+  } catch {
+    return false; // a folder we may not read
+  }
 };
 const version = (file, ...a) => {
   try {

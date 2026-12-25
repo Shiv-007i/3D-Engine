@@ -21,16 +21,16 @@ export async function film(
   out,
   { seconds = 15, fps = 60, size = '1920x1080', scroll = '', music = '', quality = 16, from = 0, blur = 1 } = {},
 ) {
-  const [width, height] = size.split('x').map(Number),
-    eye = await openEye(),
+  const [width, height] = String(size).split('x').map(Number);
+  if (!(width > 0 && height > 0 && width % 2 === 0 && height % 2 === 0))
+    throw new Error(`film: size is width x height in even numbers, for example 1920x1080, not ${size}`);
+  const eye = await openEye(),
     begin = Date.now(),
     keys = scroll
       ? String(scroll)
           .split(',')
           .map((k) => k.split(':').map(Number))
       : null;
-  if (!(width > 0 && height > 0 && width % 2 === 0 && height % 2 === 0))
-    throw new Error(`film: size is width x height in even numbers, for example 1920x1080, not ${size}`);
   let maker = null;
   try {
     const page = await eye.open(address, {
@@ -91,7 +91,10 @@ export async function film(
       maker.on('error', () => j(new Error('film needs ffmpeg: https://ffmpeg.org (or set FFMPEG to its path)')));
       maker.on('close', (code) => (code ? j(new Error(`ffmpeg: ${trouble.slice(-400)}`)) : r()));
     });
-    done.catch(() => {});
+    // without ffmpeg, or when it stops, writing to it fails: done says why
+    let stopped = false;
+    done.catch(() => (stopped = true));
+    maker.stdin.on('error', () => {});
     await page.run('window.__hold();window.__same=1');
     const soon = (work, what) => {
       let late;
@@ -140,6 +143,7 @@ export async function film(
             'no picture for 40 seconds; was the page loaded anew?',
           ),
           jpg = Buffer.from(data, 'base64');
+        if (stopped) await done;
         if (!maker.stdin.write(jpg)) await Promise.race([new Promise((r) => maker.stdin.once('drain', r)), done]);
         if (!j && i % every === 0 && looks.length < 12) looks.push(jpg);
       }

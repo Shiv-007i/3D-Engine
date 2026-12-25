@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { preview } from '../../shared/preview.mjs';
 import { faults } from '../../shared/faults.mjs';
-import { BLENDER, ENGINE, open, packageDir } from '../../shared/steps.mjs';
+import { BLENDER, ENGINE, need, open } from '../../shared/steps.mjs';
 import { textures } from '../../shared/textures.mjs';
 import { check } from './check.mjs';
 import { pack } from './pack.mjs';
@@ -21,7 +21,7 @@ export async function run(project, id) {
     paint = file('textures');
   await step('model', [recipe], 0, [raw], () =>
     tool('model', process.execPath, [
-      path.join(packageDir('sculta-3d') ?? '', 'bin/sculta.mjs'),
+      path.join(need('sculta-3d'), 'bin/sculta.mjs'),
       'eval',
       '--strict',
       '--scene',
@@ -50,7 +50,9 @@ export async function run(project, id) {
         baked,
         light,
       ]);
-      fs.writeFileSync(file('bake.json'), text.match(/^RESULT (.*)$/m)[1]);
+      const result = text.match(/^RESULT (.*)$/m);
+      if (!result) throw new Error(`Blender ended without a result, see ${file('bake.log')}`);
+      fs.writeFileSync(file('bake.json'), result[1]);
     },
   );
   const { lightScale } = JSON.parse(fs.readFileSync(file('bake.json'), 'utf8'));

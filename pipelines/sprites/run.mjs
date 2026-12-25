@@ -5,7 +5,7 @@ import { PALETTES } from '../../runtime/look.js';
 import { MOVES } from '../../runtime/swordplay.js';
 import { openEye } from '../../shared/photo.mjs';
 import { serve } from '../../shared/preview.mjs';
-import { ENGINE, slashes } from '../../shared/steps.mjs';
+import { addressOf, ENGINE, slashes } from '../../shared/steps.mjs';
 
 const GIVEN = { high: 64, wide: 0, ways: 8, frames: 8, tilt: 28, metres: 0, palette: '' };
 
@@ -37,9 +37,10 @@ export async function run(project, id, moves, given = {}) {
     files = [],
     problems = [];
   fs.mkdirSync(to, { recursive: true });
-  const server = await serve(root, 5193),
-    eye = await openEye();
+  const eye = await openEye();
+  let server;
   try {
+    server = await serve(root, 5193);
     await Promise.all(
       moves.map(async (act) => {
         // a cut needs room for the blade; a walk does not
@@ -62,7 +63,7 @@ export async function run(project, id, moves, given = {}) {
         const {
           value: [sheets, seconds, failed],
           errors,
-        } = await eye.photo(`http://localhost:${server.config.server.port}/sprites.html?${query}`, {
+        } = await eye.photo(`${addressOf(server)}sprites.html?${query}`, {
           ready: 'window.sheets||window.failed',
           ask: '[window.sheets,window.seconds,window.failed]',
           patience: 90,
@@ -107,7 +108,7 @@ export async function run(project, id, moves, given = {}) {
     );
   } finally {
     await eye.close();
-    await server.close();
+    await server?.close();
   }
   console.log(
     JSON.stringify({

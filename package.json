@@ -37,6 +37,7 @@
     ".": "./runtime/index.js",
     "./*.wasm": "./runtime/*.wasm",
     "./package.json": "./package.json",
+    "./*.js": "./runtime/*.js",
     "./*": "./runtime/*.js"
   },
   "files": [

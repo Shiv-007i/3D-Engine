@@ -30,7 +30,7 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 ## A page with one thing in the middle
 
 - `createStage` reads the page: one `<section data-shot="name">` for each picture, one shot of the same name with `eye`, `look`, `lens` and `side`. `side` is where the words stand; the object moves to the other half by itself.
-- **Put the state of the object into the shots.** Every number you add is blended between two sections and handed to `update(dt, now)`: `{ eye, look, side: 'left', apart: 0.8, lacquer: 0, gold: 0, turn: 1.2, back: '#24304a' }`. Then words and picture can never disagree, and scrolling back works by itself.
+- **Put the state of the object into the shots.** Every number you add is blended between two sections and handed to `update(dt, now, camera)`: `{ eye, look, side: 'left', apart: 0.8, lacquer: 0, gold: 0, turn: 1.2, ground: '#24304a' }`. Then words and picture can never disagree, and scrolling back works by itself.
 - One shot, one thought. Vary them like a film: wide, close, wide, very close at the climax, wide and calm at the end. `lens` 24 to 30 for calm pictures of things, `via` for a way round.
 - Things of other scenes: `stage.only(object, 'gallery')` draws them only there. A neighbour looking into the wrong picture is the most common ugly surprise.
 - `createStudio` is the photographer: start with `soft`, and give the page a background with a tone between the cup and the light. `night` and `jewel` are nearly black; take them only for a dark page.
@@ -42,9 +42,9 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 
 - Play it with numbers before you paint: `robot` rides twelve courses in half a second and tells falls, turns, time. Then paint.
 - One button is enough: press, hold, let go. On a phone `tap: true` in `createGame`.
-- The hour of the day follows the way (`world.mood`): sunset at the start, night at the end. Nobody notices that it is always the same four paintings.
+- The hour of the day follows the way (`world.mood`): sunset at the start, night at the end. Four painted layers are enough for a whole game: the change of light hides that they repeat.
 - Something must fly behind the hero (`createScarf`): it shows speed, direction and joy.
-- What was collected must change the last picture: here every lantern lights a window.
+- What was collected must change the last picture: in the template `game`, every light that was collected shines in the last picture.
 
 ## Cut paper
 
@@ -77,7 +77,7 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 
 ## Driving
 
-- Let a robot play first: `steerTo` along `town.route`. If it reaches 20 doors in 150 s with traffic, people can play. It found two bugs that no picture shows.
+- Let a robot play first: `steerTo` along `town.route`. If it reaches 20 doors in 150 s with traffic, people can play. Such a robot finds faults that no picture shows: a corner that holds the car for good, an order that can never be reached.
 - Thin things must give way. A lamp post that holds a car is never fun.
 - A slide keeps most of its speed, or nobody slides.
 - Seen from above, houses hide the car: draw it a second time with `GreaterDepth` before the car itself, and it glows through walls.
@@ -143,7 +143,7 @@ Measure, outline, detail, and look after each step: `agent-3d model my_lamp.js` 
 
 ## A small game
 
-- `createGame` (`game.js`) is the shell: title over the living world, start, pause, end with counted numbers, again; `input.x, input.y, input.to, input.go` are the same for keys, mouse, finger and gamepad; `?auto=1` starts at once so that a camera can watch. You write `begin`, `update(dt, input, game)` and `idle`. Example: `runtime/game.js`, a hundred lines.
+- `createGame` (`game.js`) is the shell: title over the living world, start, pause, end with counted numbers, again; `input.x, input.y, input.to, input.go` are the same for keys, mouse, finger and gamepad; `?auto=1` starts at once so that a camera can watch. You write `begin`, `update(dt, input, game)` and `idle`. Example: `runtime/game.js`.
 - The world behind the title is the first promise: let it live in `idle`.
 - Earned something: a movement, a light, a short word (`game.say`), all at once.
 - Before you show it: `agent-3d judge <address>`, then `agent-3d monkey <address>`.

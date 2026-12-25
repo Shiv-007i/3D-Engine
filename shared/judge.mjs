@@ -2,7 +2,7 @@
 // A page that scrolls is photographed at nine places. A page that does not is taken for a game: it is opened with ?auto=1 and photographed while it plays itself.
 import path from 'node:path';
 import sharp from 'sharp';
-import { openEye } from './photo.mjs';
+import { openEyes } from './photo.mjs';
 import { readable } from './readable.mjs';
 
 // counts draw calls and triangles, and waits for the graphics card at the end of every picture; otherwise only the work of the processor would be seen
@@ -21,7 +21,7 @@ export async function judge(
   } = {},
 ) {
   const url = new URL(address),
-    eyes = await Promise.all([openEye(), openEye()]),
+    eyes = await openEyes(2),
     shots = [],
     words = [],
     problems = new Set(),
@@ -53,6 +53,8 @@ export async function judge(
       ask: `({...window.__cost,gl:0,game:document.documentElement.scrollHeight<innerHeight*1.5})`,
     });
     for (const e of first.errors) problems.add(e.slice(0, 400));
+    if (!first.value?.ms?.length)
+      throw new Error(`judge: the page draws nothing in 3D. ${[...problems].join('; ')}`.trim());
     const { ms, calls, tris, game } = first.value,
       cost = {
         picture_ms: +at(ms, 0.5).toFixed(1),

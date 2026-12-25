@@ -10,7 +10,7 @@ Describe what you want. Your agent builds the website, the game or the model, lo
 ![three.js 0.188](https://img.shields.io/badge/three.js-0.188-black)
 ![runtime MIT, tools GPL](https://img.shields.io/badge/licence-runtime%20MIT%20%C2%B7%20tools%20GPL--3.0-1556c9)
 
-<img src="docs/images/parts-wall.webp" alt="Twelve pictures made by the engine: a painted lake, a pop-up book, a glowing reef, a glass bottle, a little town, foil letters, a mechanical watch, a stall with crates, a bouquet, a house, a mended bowl, a cave of cut paper" width="100%">
+<img src="docs/images/parts-wall.webp" alt="Twelve pictures made by the engine: a painted lake, a pop-up book, a glowing reef, a glass bottle, a little town, foil letters, the inside of a watch, a stall with crates, a bouquet, a house, a mended bowl, a cave of cut paper" width="100%">
 
 <sub>Everything in these pictures is drawn by code: no model files, no photographs.</sub>
 
@@ -20,7 +20,7 @@ Describe what you want. Your agent builds the website, the game or the model, lo
 
 An AI agent can write three.js, but it starts from nothing each time and cannot see what it made. This engine gives it both:
 
-- **Building blocks.** More than fifty parts: sea, towns, flowers, glass, cut paper, physics, camera, light. Each file begins with its own short manual.
+- **Building blocks.** Fifty parts: sea, towns, flowers, glass, cut paper, physics, camera, light. Each file begins with its own short manual.
 - **Eyes.** Commands that photograph a page or model, measure its speed, find text nobody can read, and play it like an impatient child.
 - **Machines.** Short text files become houses, trees, grass and characters, ready for a game.
 - **Taste.** Short guides on light, colour, movement, layout and speed, written for agents.

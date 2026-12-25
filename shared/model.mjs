@@ -6,7 +6,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 import { openEye } from './photo.mjs';
-import { ENGINE, MAY_READ, packageDir, slashes } from './steps.mjs';
+import { ENGINE, addressOf, MAY_READ, need, slashes } from './steps.mjs';
 
 export async function model(file, name = 'default', sheet = 'model.webp') {
   if (!fs.existsSync(file)) throw new Error(`${slashes(file)} does not exist`);
@@ -20,8 +20,8 @@ export async function model(file, name = 'default', sheet = 'model.webp') {
       logLevel: 'silent',
       resolve: {
         alias: [
-          { find: /^three\/addons\//, replacement: `${slashes(packageDir('three'))}/examples/jsm/` },
-          { find: /^three$/, replacement: `${slashes(packageDir('three'))}/build/three.module.js` },
+          { find: /^three\/addons\//, replacement: `${slashes(need('three'))}/examples/jsm/` },
+          { find: /^three$/, replacement: `${slashes(need('three'))}/build/three.module.js` },
         ],
         dedupe: ['three'],
       },
@@ -36,7 +36,7 @@ export async function model(file, name = 'default', sheet = 'model.webp') {
   try {
     await server.listen();
     const r = await eye.photo(
-        `http://localhost:${server.httpServer.address().port}/viewer/model.html?file=${encodeURIComponent(`/@fs/${slashes(real).replace(/^\//, '')}`)}&name=${name}`,
+        `${addressOf(server)}viewer/model.html?file=${encodeURIComponent(`/@fs/${slashes(real).replace(/^\//, '')}`)}&name=${encodeURIComponent(name)}`,
         {
           width: 2080,
           height: 880,

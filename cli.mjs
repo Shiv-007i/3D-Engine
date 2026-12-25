@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { header } from './shared/skill.mjs';
-import { ENGINE, failed, slashes } from './shared/steps.mjs';
+import { addressOf, ENGINE, failed, slashes } from './shared/steps.mjs';
 
 const KINDS = {
   building: 'buildings',
@@ -20,15 +20,15 @@ START
   new site <id> [template]     a 3D website in its own folder: product, machine, character, playground
   new game <id>                a small whole game in its own folder
   new <kind> <id> [example]    a job file for a model; kinds: tree, building, grass, character, animation
-  site [template]              look at a template before you copy it
+  site [template]              look at a template before you copy it (also: game)
   demo                         play the demo world
 
 MAKE
   tree | building | grass | character | animation <id>      make 3d/<kind>s/<id>.json
   view [id]                    walk round the finished models in the browser
-  sprites <character> [moves] [high=64 ways=8 frames=8 palette=dusk]      sheets for 2D games: walk,run,stand or a sword move
+  sprites <character> [moves] [high=64 ways=8 frames=8 tilt=28 palette=dusk]      sheets for 2D games: walk,run,stand or a sword move
   page <folder>                index.html and style.css of a scroll website from <folder>/page.json
-  film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]      a video, picture by picture
+  film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=1] [music=file]      a video, picture by picture; blur=8 for soft movement
   poster <folder>              the still picture a website shows before its 3D is there
   hair <head.glb> [cards]      hair cards from sculpted hair (needs the tool mesh-2-hair)
 
@@ -74,7 +74,7 @@ async function main() {
     return console.log(
       JSON.stringify({
         ...newSite(project, named(rest[1]), rest[2]),
-        next: `cd ${rest[1]}, npm install --ignore-scripts, npm run dev`,
+        next: `cd ${rest[1]}, npm install, npm run dev`,
       }),
     );
   }
@@ -104,16 +104,16 @@ async function main() {
     const { serve } = await import('./shared/preview.mjs');
     const server = await serve(path.join(project, '3d'), 5190);
     return console.log(
-      `http://localhost:${server.config.server.port}/?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`,
+      `${addressOf(server)}?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`,
     );
   }
   if (command === 'site') {
     const { serve } = await import('./shared/preview.mjs'),
       { sites } = await import('./shared/new-site.mjs'),
-      id = rest[0] ?? sites()[0];
+      id = rest[0] ?? 'product';
     if (!sites().includes(id)) throw new Error(`no template ${id}; there are: ${sites().join(', ')}`);
     const server = await serve(path.join(ENGINE, 'examples/3d'), 5201, `templates/${id}`);
-    return console.log(`http://localhost:${server.config.server.port}/`);
+    return console.log(addressOf(server));
   }
   if (command === 'sprites') {
     const moves =
@@ -207,7 +207,7 @@ async function main() {
   if (command === 'demo') {
     const { serve } = await import('./shared/preview.mjs');
     const server = await serve(path.join(ENGINE, 'examples/3d'), 5200, 'examples/demo');
-    return console.log(`http://localhost:${server.config.server.port}/`);
+    return console.log(addressOf(server));
   }
   if (command === 'hair') return (await import('./pipelines/hair/run.mjs')).run(project, rest[0], rest[1]);
   if (command === 'faults') {

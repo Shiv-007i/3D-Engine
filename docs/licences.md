@@ -17,5 +17,7 @@ The engine itself is under the GNU GPL, version 3 or later: see [LICENSE](../LIC
 | [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) at 88284c2 | meadow, maple_red, camellia; the tool itself is not in the repo | MIT, what it makes too |
 | [Humanoit](https://github.com/azakhary/humanoit) at 31ebd49, anime head and hair only | `runtime/vendor/anime-face.js`, licence inside the file | MIT |
 | sword moves, combos and the way he walks | written by hand by the owner of this repo | own work |
+| [Rapier](https://github.com/dimforge/rapier) 0.21.0 | `runtime/physics.js` loads it; not copied into the repo | Apache-2.0 |
+| [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) 0.44.0 and [Recast](https://github.com/recastnavigation/recastnavigation) | `runtime/paths.js` loads it; not copied into the repo | MIT and Zlib |
 | three 0.188.0, @gltf-transform 4.5.1, meshoptimizer 1.3.0, vite 8.4.6 | viewer and packing | MIT |
 | sharp 0.35.6, gltf-validator 2.0.0-dev.3.10 | pictures and checking | Apache-2.0 |

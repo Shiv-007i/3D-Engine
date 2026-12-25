@@ -12,6 +12,7 @@ export const BROWSER = program(process.env.CHROME, ['C:/Program Files/Google/Chr
 const W = 960, H = 600;
 
 export async function serve(root, port, page = 'viewer') {
+  root = path.resolve(root);      // a short path would be looked for in the page's own folder, and every model would be missing
   const server = await createServer({ configFile: false, root: path.join(ENGINE, page), publicDir: path.join(root, 'out'), cacheDir: path.join(ENGINE, 'node_modules/.vite'), logLevel: 'silent', server: { port, fs: { allow: [ENGINE, root] } } });
   await server.listen();
   return server;

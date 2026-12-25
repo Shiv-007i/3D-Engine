@@ -4,7 +4,7 @@ description: >-
   Make game-ready 3D assets from short text files with one command, in any project folder, and build browser games with them.
   Buildings, trees and forests, grass, anime-shaded characters with moving cloth, sword-fighter movement, animation clips, wind.
   Also explains how the best sword fights, bosses, effects and movement of any kind (people, cars, jets, animals) are made.
-  Use when a project needs a 3D building, prop, tree, forest, character, animation, fight or boss made, changed or checked.
+  Use when a project needs a 3D building, prop, tree, forest, character, animation, fight or boss made, or a 3D browser game with physics and enemies that find their way.
 ---
 
 # 3D engine
@@ -30,6 +30,7 @@ Before changing a pipeline read `{ENGINE}/docs/story.md`: what was tried and why
 
 Choose one guide and read only that one:
 
+- **a whole game, enemies that find their way, things that fall, or "why does it look cheap":** `{ENGINE}/docs/making-games.md`
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`
 - tree, forest: `{ENGINE}/pipelines/trees/GUIDE.md`
 - person: `{ENGINE}/pipelines/characters/GUIDE.md`

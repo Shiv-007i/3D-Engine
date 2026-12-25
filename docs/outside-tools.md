@@ -56,6 +56,24 @@ It turns a video into movement on bones, on your own computer. Before a test:
 - FlowHMR lets you use the movement in a game, but its weights are for non-commercial use.
 - A film gives honest timing, not anime timing. Push the poses and holds afterwards: see [How to make things move](animation.md).
 
+## Eleven more, looked at for making whole games
+
+Looked at on 25 December 2026. "Tried" means run on the laptop with an RTX 4050 (6 GB).
+
+| Tool | Verdict | Licence | How far |
+|---|---|---|---|
+| [Rapier](https://github.com/dimforge/rapier) | **In use:** `runtime/physics.js`, things that fall and are pushed | Apache-2.0 | tried |
+| [Recast](https://github.com/recastnavigation/recastnavigation), through [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | **In use:** `runtime/paths.js`, finding the way | Zlib, MIT | tried |
+| [Jolt](https://github.com/jrouwe/JoltPhysics) | Good and fast. Rapier was simpler to use and more exact with our first settings. Look again for cars, or soft bodies | MIT | tried |
+| [godogen](https://github.com/htdt/godogen) | **Learned from:** give an agent tools and traps, no step-by-step orders. Its author wrote those first and threw them away. Its local generators want about 130 GB of disk | MIT | read |
+| [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | **Learned from:** one page of plan, see it before calling it done, "not assessed" instead of a guess. 49 agents and 75 skills are too much for a small game, as its own test shows | MIT | read |
+| [Material Maker](https://github.com/RodZill4/material-maker) | Fine for people. As a command it wrote no file in five tries and crashed; its list of faults has others with the same | MIT | tried, 1.8 for Windows |
+| [Blockbench](https://github.com/JannisX11/blockbench) | Skip: blocky models drawn by hand, no command line found. Sculta does this for agents | GPL-3.0 | read |
+| [TRELLIS](https://github.com/microsoft/TRELLIS) | Link only: a picture becomes a model. Wants 16 GB of graphics memory and Linux | MIT, some parts their own | read |
+| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | Link only: runs picture, sound and 3D models. Useful with a strong card; the models are many GB, each with its own licence | GPL-3.0 | read |
+| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Link only, **the best hope for free music:** says it runs with 6 GB or less. The weights take 4.7 GB of memory; the download was not measured | MIT | read |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) | Skip for new work: given up by its makers in August 2026, and every recording carries a hidden mark. 3 to 4 GB | MIT | read |
+
 ## Lessons from a big open world
 
 Pearl Abyss explained at G-CON 2026 how Crimson Desert was built ([Inven Global](https://www.invenglobal.com/articles/28837/if-you-can-see-it-in-the-distance-you-should-be-able-to-go-there-the-unspoken-narrative-of-crimson-desert), [Digital Today](https://www.digitaltoday.co.kr/en/view/128096/pearl-abyss-reveals-how-it-built-200-sq-km-open-world-for-crimson-desert)). What carries over to a browser game:

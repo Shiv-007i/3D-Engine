@@ -84,6 +84,13 @@ Clothes fit bodies close to the example; other builds are not solved. Needs Blen
 
 [`runtime/`](runtime) holds what a Three.js game loads: moving cloth, one wind for everything, forests, grass, anime shading, sword light and petals.
 
+- **Finding the way:** [`paths.js`](runtime/paths.js) lets enemies and villagers walk round houses and each other. It reads the collision boxes that every building brings along. 30 walkers cost 0.16 ms a picture.
+- **Loose things:** [`physics.js`](runtime/physics.js) makes barrels and crates fall, roll and fly when struck.
+
+![Six samurai find their way round a shrine and knock barrels over](docs/proof/crowd.webp)
+
+**Making a whole game?** [How an agent makes a 3D game with this engine](docs/making-games.md): the order of work, which tool for what, the traps, and what we learned.
+
 ## Try it
 
 ```
@@ -136,7 +143,7 @@ node cli.mjs install    # lets Claude Code use the engine in every project
 cli.mjs               the one way in
 pipelines/<kind>/     one folder for each pipeline, most with a GUIDE.md
 shared/               steps, textures, preview, glTF, outside tools
-runtime/              for the game: motion, combos, cloth, wind, grass, forests, petals, sword light, faces, anime shading
+runtime/              for the game: motion, combos, cloth, wind, paths, physics, grass, forests, petals, sword light, faces, anime shading
 tools.json            outside tools with versions and warnings; they land in tools/, which is not in the repo
 viewer/               the page that shows finished assets
 3d/                   the examples

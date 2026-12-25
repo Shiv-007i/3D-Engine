@@ -72,9 +72,17 @@ Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with 
 - **Proxies without instance data for the horizon.** Our far trees already cost two triangles each. Worth it for tens of thousands of trees.
 - **Teya Conceptor.** A drawing tool for artists; OBJ without UVs, no way to run it from a script, no licence on its page.
 
+## Eleven tools at once
+
+- **Tested in our own world, not on their pages.** Three ways to walk through the shrine, the same random route: ours never entered a wall, Rapier 1 cm, Jolt 14.6 cm with our first settings. So walking stays ours, and Rapier does what we cannot: falling and rolling.
+- **More planning made a worse game.** Two projects for agents found it independently: one threw away its step-by-step orders, the other saw its 30-document game come last. [Making games](making-games.md) holds tools and traps only.
+- **A command line on paper is not a command line.** Material Maker has one, and it crashed.
+- **The same slip twice is a fault of the tool.** A short folder path gave empty previews without a word, two times; now `preview.mjs` makes it a full one.
+
 ## Still open
 
 - Villagers: the open face is too heavy for a crowd, and there is one face shape.
 - One set of textures for a whole village instead of one for each house.
-- Water, height fog, sound.
+- Water, height fog, sound. Music might come from ACE-Step, sounds from nothing we found.
+- Textures that an agent can describe in words; Material Maker was the hope.
 - A weak laptop and a phone were never tried.

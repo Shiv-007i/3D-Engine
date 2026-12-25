@@ -13,6 +13,18 @@ For houses, gates, walls, bridges, furniture and other built things. About 100 s
 
 Shapes are in the recipe; colours, light and budget in the job. `&light=0` in the viewer shows it without baked light.
 
+## Another look without another shape
+
+`texture` under `materials` takes the name of any of the 878 textures of [Poly Haven](https://polyhaven.com/textures), fetched once. Many are worn or mossy already, the cheapest way to make a house look old:
+
+```json
+"plaster": { "texture": "worn_mossy_plasterwall", "metres": 2.4, "tint": [232, 216, 186], "keep": 0.6, "contrast": 1.2 }
+```
+
+`keep` is how much of its own colour stays (0 only the tint, 1 all), `contrast` how strong its marks are. List of all names: https://api.polyhaven.com/assets?t=textures
+
+![The same house, four names changed](../../docs/proof/textures.webp)
+
 ## Sculta: what costs time if you do not know it
 
 - `npx sculta spec` in the engine's folder is the whole language, about 700 words. `--topic curves|uv|scene|deform` for more.

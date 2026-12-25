@@ -39,6 +39,7 @@ Choose one guide and read only that one:
 - movement of a person who does not fight: `{ENGINE}/docs/animation.md`, then `{ENGINE}/pipelines/animations/GUIDE.md`
 - movement of anything else (car, jet, animal, door, camera): `{ENGINE}/docs/animation.md`. There is no pipeline for these; it says which way to make them
 - designing a fight, a boss, an effect, a world or the sound of a hit: `{ENGINE}/docs/craft/README.md` first, then only the one page it names. Open `docs/craft/notes/` only for a detail
+- **what must be downloaded, from where, and what must not:** `{ENGINE}/docs/downloads.md`
 - simulated garments, realistic hair, or any outside tool, and lessons for big worlds: `{ENGINE}/docs/outside-tools.md` (what was tried, what to skip, licence traps)
 
 ## Rules that keep it cheap

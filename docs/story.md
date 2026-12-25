@@ -79,10 +79,14 @@ Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with 
 - **A command line on paper is not a command line.** Material Maker has one, and it crashed.
 - **The same slip twice is a fault of the tool.** A short folder path gave empty previews without a word, two times; now `preview.mjs` makes it a full one.
 
+## "Nobody has built that"
+
+Five tools were written up as missing after one quick search. The owner asked: are you sure? A proper search found something for every one of them, and one was here all along: the engine had not "seven textures", it can use all 878 of Poly Haven by name. **Before you call something missing, search in the words of the people who would have built it, and read your own code.**
+
 ## Still open
 
 - Villagers: the open face is too heavy for a crowd, and there is one face shape.
 - One set of textures for a whole village instead of one for each house.
-- Water, height fog, sound. Music might come from ACE-Step, sounds from nothing we found.
-- Textures that an agent can describe in words; Material Maker was the hope.
+- Water, height fog, sound. Music might come from ACE-Step, sounds from [plinkfx](downloads.md).
+
 - A weak laptop and a phone were never tried.

@@ -126,6 +126,8 @@ node cli.mjs install    # lets Claude Code use the engine in every project
 | characters | Blender and its free MPFB add-on |
 | grass, outside plants | `node cli.mjs tools add procthreetree` (6 MB) |
 
+**Links, commands and sizes for everything, and what to leave alone: [What to download](docs/downloads.md).**
+
 `node cli.mjs tools` lists every outside tool we looked at, with size, licence and warnings. Nothing is fetched by itself.
 **Take one only if your project needs it.** RGBMocap (about 20 GB), ml-Inbetweener (not for projects that earn money) and NeXus (paid) are links only: ask the owner of the project first.
 

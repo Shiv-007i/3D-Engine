@@ -20,6 +20,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | quick search in models: `faults` | 2.7 | MIT |
 | [Rapier](https://github.com/dimforge/rapier) | things that fall: `runtime/physics.js` | 15 | Apache-2.0 |
 | [crashcat](https://github.com/isaac-mason/crashcat) | throwing and breaking on websites: `runtime/play.js` | 4.8, a page gets 0.06 | MIT |
+| [Box3D](https://github.com/erincatto/box3d) | thousands of falling things: `runtime/solid.js`. It has no version for browsers; we compiled one from its source | 6, a page gets 0.23 | MIT |
 | [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | finding the way: `runtime/paths.js` | under 0.1, its parts more | MIT |
 
 ## 2. Install when you need it
@@ -30,6 +31,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | a new open anime face | [Humanoit](https://github.com/azakhary/humanoit), head only | `node cli.mjs tools add humanoit` | 5 (20) | MIT for this part. **Its bodies bring Epic's contract** | tried, in use |
 | hair cards on a sculpted head | [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | `node cli.mjs tools add mesh-2-hair` | 22 | MIT | tried |
 | one simple garment with real folds | [FashionCraft](https://github.com/opopina/fashioncraft) | `node cli.mjs tools add fashioncraft` | 52, program 65 more | MIT | tried |
+| a building that collapses, for a film or as an animated model | [Physika](https://github.com/voyager-so/physika) 0.3.0 | in a folder of its own: `uv venv phys`, `uv pip install --python phys/Scripts/python.exe --only-binary :all: physika` | 51 with Python parts | MIT or Apache-2.0, its Blender part GPL-3.0 | tried: a concrete wall of 70 pieces struck by a weight, 0.8 s, saved as an animated GLB of 0.34 MB (`physika export wall.vsim --gltf wall.glb`). Worked out beforehand, never live. Young project: pin the version |
 | UV for a model that has none | [foil](https://github.com/codepawl/foil) | `node cli.mjs tools add foil` | 4 | MIT | tried |
 | darkness in corners, live | [n8ao](https://github.com/N8python/n8ao) | `npm i n8ao` | 1 | CC0 | read; much used |
 | many screen effects at once | [postprocessing](https://github.com/pmndrs/postprocessing) | `npm i postprocessing` | 2.8 | Zlib | read; much used. One look: use `runtime/look.js` |
@@ -119,19 +121,18 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [Motion-Matching](https://github.com/orangeduck/Motion-Matching) | steps from recordings; the method is already in `runtime/steps.js` | 58 | MIT |
 | [NeDO for Blender](https://github.com/Ni-zav/nedo-blender) | baked cloth for films | 5 | GPL-3.0 |
 | [Jolt for the browser](https://github.com/jrouwe/JoltPhysics.js) | physics; look again for cars | npm 47 | MIT |
-| [Box3D](https://github.com/erincatto/box3d) | the new physics engine by the maker of Box2D, excellent for large piles. In C; no official version for browsers yet: look again | 6 | MIT |
-| [Physika](https://github.com/voyager-so/physika) | collapsing buildings, liquids and cloth worked out beforehand in Python or Blender, saved as glTF. Not live. Three months old; read only | 7 | MIT or Apache-2.0, the Blender part GPL-3.0 |
-| [MakeHuman](https://github.com/makehumancommunity/makehuman) | where our human body comes from. The program itself has rested since August 2024; **we use its successor MPFB, with the same bodies** | 73 | program AGPL, bodies CC0 |
+| [MakeHuman](https://github.com/makehumancommunity/makehuman) | where our human body comes from. The program itself has rested since August 2024; **we use its successor MPFB: its body has the same 19,158 points, compared one by one** | 73 | program AGPL, bodies CC0 |
 | [Moonfang](https://github.com/ZeebStripe/moonfang), [Subcraft](https://github.com/Aalzard/subcraft) | programs for painting on 3D by hand | 2 and 502 | MIT, Apache-2.0 |
 
-### Five physics engines, measured here
+### Six physics engines, measured here
 
 RTX 4050 laptop, Node 24, one thread, 25 December 2026. Middle and slow step in ms: 400 boxes falling into a pile, 250 broken pieces; how far the top of a tower of 14 boxes wandered in ten seconds; what a page has to load, packed.
 
 | | Pile | Pieces | Tower | Load |
 |---|---|---|---|---|
+| **Box3D 0.1, our build** | **0.8 / 1.0** | **0.6 / 1.3** | 5 cm | 0.23 MB |
 | Rapier 0.21, SIMD | 1.4 / 3.6 | 0.8 / 3.3 | 5 cm | 1.7 MB |
-| Rapier 0.21 | 0.2 / 5.9 | 2.1 / 4.2 | 5 cm | 1.7 MB |
+| Rapier 0.21, without | 0.2 / 5.9 | 2.1 / 4.2 | 5 cm | 1.7 MB |
 | Jolt 1.1.2 | 2.3 / 7.1 | 2.0 / 5.9 | 3 cm | 0.96 MB |
 | **crashcat 0.0.6** | 3.3 / 10.2 | 4.1 / 9.1 | 3 cm | **0.06 MB** |
 | cannon-es 0.20 | 10.8 / 19.4 | not tried | fell over | 0.04 MB |

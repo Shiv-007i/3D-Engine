@@ -44,6 +44,9 @@ Choose one guide and read only that one:
 - **pixel art, brush strokes, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`
 - **flat, washed out, plastic, flickering; light, shadow, colour:** `{ENGINE}/docs/look/light.md`
 - **things that fall, are thrown, break or hang together:** the head of `{ENGINE}/runtime/play.js` for websites and small games, of `physics.js` for large ones; `new site my_stall play` shows both with painted pixel textures
+- **sea, ships, lighthouse, sky:** the head of `{ENGINE}/runtime/ocean.js`. Do not write water yourself
+- **Japanese cups, kintsugi, glazes:** the head of `{ENGINE}/runtime/cup.js`
+- **hundreds or thousands of falling things:** the head of `{ENGINE}/runtime/solid.js` (Box3D)
 - **pixel textures painted on 3D things:** the head of `{ENGINE}/runtime/paint.js`, and `{ENGINE}/docs/look/surfaces.md`
 - **cloth, armour, materials, UV:** `{ENGINE}/docs/look/surfaces.md`
 - **a whole game, enemies that find their way, things that fall, or "why does it look cheap":** `{ENGINE}/docs/making-games.md`

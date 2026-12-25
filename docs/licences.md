@@ -24,6 +24,7 @@ The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). 
 | Dela Gothic One and Murecho, Latin letters only, from Fontsource | the example website `bowl` | SIL OFL 1.1 |
 | Big Shoulders Display and Barlow, Latin letters only, from Fontsource | the example website `watch` | SIL OFL 1.1 |
 | Pixelify Sans and Atkinson Hyperlegible, Latin letters only, from Fontsource | the example website `play` | SIL OFL 1.1 |
+| [Box3D](https://github.com/erincatto/box3d) at 804557e | `runtime/vendor/box3d/box3d.wasm`, compiled by us, its licence beside it | MIT |
 | [crashcat](https://github.com/isaac-mason/crashcat) 0.0.6 and its `mathcat` | `runtime/play.js` loads it; not copied into the repo | MIT |
 | three 0.188.0, @gltf-transform 4.5.1, meshoptimizer 1.3.0, vite 8.4.6 | viewer and packing | MIT |
 | sharp 0.35.6, gltf-validator 2.0.0-dev.3.10 | pictures and checking | Apache-2.0 |

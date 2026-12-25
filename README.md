@@ -32,7 +32,7 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![A stall where everything can be broken](docs/proof/play.webp)
 
-The bowl has no model file and no photograph: it is drawn by [100 lines of code](sites/bowl/bowl.js). **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
+The bowl has no model file and no photograph: it is drawn by [a hundred lines of code](runtime/cup.js), which know four forms, six glazes and the steps of kintsugi. **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
 
 ## How it works
 
@@ -146,6 +146,15 @@ Threads, woven patterns, stitched seams, laced armour and lacquer are drawn by t
 - **Finding the way:** [`paths.js`](runtime/paths.js) lets enemies and villagers walk round houses and each other. It reads the collision boxes that every building brings along. 30 walkers cost 0.16 ms a picture.
 - **Loose things in a big game:** [`physics.js`](runtime/physics.js) makes barrels and crates fall, roll and fly when struck (Rapier).
 - **Throwing and breaking, light enough for a website:** [`play.js`](runtime/play.js) (crashcat, 0.06 MB). Pick up, throw, tie together, let float, break.
+- **Thousands of hard things at once:** [`solid.js`](runtime/solid.js), our own browser build of Box3D: the quickest of six engines we measured, 0.23 MB
+- **A living sea,** with sky, foam, floating ships and the beam of a lighthouse, in four moods: [`ocean.js`](runtime/ocean.js)
+
+![Dusk, night and storm](docs/proof/sea.webp)
+
+- **Japanese cups that break and are mended with gold,** step by step as the craft does it: [`cup.js`](runtime/cup.js)
+
+![Four forms, six glazes; whole, cracked, broken, lacquer, gold](docs/proof/cups.webp)
+
 - **Breaking any solid thing into pieces that fit:** [`shatter.js`](runtime/shatter.js)
 - **Painting pixel textures by themselves:** [`paint.js`](runtime/paint.js), in nine materials. [How painters think](docs/look/surfaces.md#painted-pixels-on-3d)
 

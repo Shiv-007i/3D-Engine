@@ -9,7 +9,7 @@ import { WARDROBE } from '../runtime/fabric.js';
 import { place } from '../runtime/stage.js';
 import { openEye } from '../shared/photo.mjs';
 import { BROWSER, serve } from '../shared/preview.mjs';
-import { createBowl } from '../sites/bowl/bowl.js';
+import { createCup, forms, glazes } from '../runtime/cup.js';
 import { lathe, rod, slab, circle, teeth, wheel } from '../runtime/cut.js';
 import { createWatch } from '../sites/watch/watch.js';
 import { newSite } from '../sites/new.mjs';
@@ -38,8 +38,9 @@ test('new site: a folder that stands on its own and never overwrites', () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the bowl: twelve closed pieces that fit together, standing on the ground', async () => {
-  const { object, pieces, set } = await createBowl(); assert.equal(pieces.length, 12); set({ apart: 0 }); object.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(object);
+test('the cups: every form and glaze is made; twelve closed pieces that fit together, standing on the ground', async () => {
+  for (const [i, form] of forms.entries()) { const c = await createCup({ form, glaze: glazes[i], pieces: 8 }); assert.equal(c.pieces.length, 8); } await assert.rejects(createCup({ form: 'mug' }), /form is chawan/); await assert.rejects(createCup({ glaze: 'pink' }), /glaze is tenmoku/);
+  const { object, pieces, set } = await createCup(); assert.equal(pieces.length, 12); set({ apart: 0 }); object.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(object);
   assert.ok(Math.abs(box.min.y) < 0.01 && Math.abs(box.max.x - box.min.x - 1) < 0.04, 'one wide, on the ground');
   for (const { mesh } of pieces) for (const n of ['position', 'normal']) assert.ok(mesh.geometry.attributes[n].array.every(Number.isFinite), n);
 });

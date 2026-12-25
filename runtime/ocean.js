@@ -518,11 +518,40 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
       new THREE.MeshBasicMaterial({ color: C(colour).multiplyScalar(3) }),
     );
     flare.position.set(...at);
-    object.add(beam, glow, flare);
+    // the light in the air round the lamp: small from the side, dazzling when the beam sweeps over us
+    const halo = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        uniforms: { uColour: { value: C(colour) }, uHit: { value: 0 }, uStrong: m.uniforms.uStrong },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec2 vAt; uniform float uHit;
+          void main(){
+            vAt=position.xy; vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.); v.xy+=position.xy*(7.+16.*uHit);
+            gl_Position=projectionMatrix*v;
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vAt; uniform vec3 uColour; uniform float uHit,uStrong;
+          void main(){
+            float r=length(vAt); float soft=pow(max(1.-r,0.),3.);
+            float ray=exp(-abs(vAt.y)*46.)*pow(max(1.-abs(vAt.x),0.),2.)*uHit;
+            gl_FragColor=vec4(uColour*(soft*(.35+1.5*uHit)+ray*.8)*uStrong,1.);
+          }
+        `,
+      }),
+    );
+    halo.position.set(...at);
+    halo.frustumCulled = false;
+    halo.renderOrder = 6;
+    object.add(beam, glow, flare, halo);
     lamp = {
       beam,
       glow,
       flare,
+      halo,
       every,
       power,
       strong(v) {
@@ -545,7 +574,7 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         hit = Math.abs(to.dot(U.uLampWay.value));
       if (to.dot(U.uLampWay.value) < 0) U.uLampWay.value.negate();
       U.uLampColour.value.copy(lamp.flare.material.color).multiplyScalar(lamp.power / 3);
-      lamp.flare.scale.setScalar(1 + 2.6 * hit ** 90);
+      lamp.halo.material.uniforms.uHit.value = hit ** 90;
     }
   }
   const ocean = {

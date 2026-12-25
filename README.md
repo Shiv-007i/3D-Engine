@@ -10,7 +10,7 @@ Describe what you want. Your agent builds the website, the game or the model, lo
 ![three.js 0.188](https://img.shields.io/badge/three.js-0.188-black)
 ![runtime MIT, tools GPL](https://img.shields.io/badge/licence-runtime%20MIT%20%C2%B7%20tools%20GPL--3.0-1556c9)
 
-<img src="docs/images/parts-wall.webp" alt="Twelve pictures made by the engine: a painted lake, a pop-up book, a glowing reef, a glass bottle, a little town, foil letters, the inside of a watch, a stall with crates, a bouquet, a house, a mended bowl, a cave of cut paper" width="100%">
+<img src="docs/images/parts-wall.webp" alt="Twelve pictures made by the engine: a painted lake, a pop-up book, a glowing reef, a glass bottle, a little town, foil letters, the inside of a watch, a stall with crates, a bouquet, a house, a ship and a lighthouse at night, a cave of cut paper" width="100%">
 
 <sub>Everything in these pictures is drawn by code: no model files, no photographs.</sub>
 

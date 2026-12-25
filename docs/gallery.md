@@ -4,7 +4,7 @@ What the building blocks look like. Everything here is made by the engine; the n
 
 | | |
 |---|---|
-| ![Twelve building blocks](images/parts-wall.webp) | **Many parts:** [layers](../runtime/layers.js), [popup](../runtime/popup.js), [reef](../runtime/reef.js), [glass](../runtime/glass.js), [town](../runtime/town.js), [letters](../runtime/letters.js), [cut](../runtime/cut.js), [play](../runtime/play.js), [flowers](../runtime/flowers.js), [rooms](../runtime/rooms.js), [cup](../runtime/cup.js), [paper](../runtime/paper.js) |
+| ![Twelve building blocks](images/parts-wall.webp) | **Many parts:** [layers](../runtime/layers.js), [popup](../runtime/popup.js), [reef](../runtime/reef.js), [glass](../runtime/glass.js), [town](../runtime/town.js), [letters](../runtime/letters.js), [cut](../runtime/cut.js), [play](../runtime/play.js), [flowers](../runtime/flowers.js), [rooms](../runtime/rooms.js), [ocean](../runtime/ocean.js), [paper](../runtime/paper.js) |
 | ![A trawler and a lighthouse at dusk, noon, night and in a storm](images/sea.webp) | **Sea** with sky, foam, floating ships and a lighthouse, in four moods: [ocean](../runtime/ocean.js). The ship is made of [parts](../runtime/parts.js): [the code](../examples/sea/main.js), `agent-3d demo sea` |
 | ![A trawler, a dinghy and a freighter](images/parts.webp) | **Hulls, rocks, islands, rails, ropes** from a few numbers: [parts](../runtime/parts.js) |
 | ![Whole, cracked, broken, lacquer, gold](images/cups.webp) | **Bowls** that break and are mended with gold: [cup](../runtime/cup.js) |

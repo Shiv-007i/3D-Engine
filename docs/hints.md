@@ -18,11 +18,11 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | It has it, use it | You put it together from its parts | It cannot; do not promise it |
 |---|---|---|
 | sea, sky, floating ships, lighthouse beam (`ocean.js`) | a whole ship: `hull` + boxes + `rail` + `rope` + `still` | a model from a photo or a sentence |
-| Japanese cups that break and are mended (`cup.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people, faces, animals |
+| Japanese cups that break and are mended (`cup.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
 | breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, shops, streets from recipes: `building` | clothes that fit every body: only near the example |
 | studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js` | walking and running as good as a big game |
-| smoke, spray, steam, dust, embers (`drift.js`) | trees, meadows, sword fighters from job files | sound |
+| shoals of fish, flocks of birds, butterflies (`life.js`); smoke, spray, steam, dust, embers (`drift.js`) | trees, meadows, sword fighters from job files | sound |
 
 What is missing you build yourself with plain three.js. That is fine: the engine never stands in the way.
 

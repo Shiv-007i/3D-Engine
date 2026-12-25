@@ -19,6 +19,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | what this engine can and cannot do | [the table](hints.md#what-it-can-do-and-what-it-cannot) | - |
 | **a 3D model written in code** | [Building 3D models from code](look/models.md) | `node cli.mjs model <file.js>` |
 | **a loading page, motion, a film or trailer** | [Motion graphics](look/motion.md) | `node cli.mjs film <address> out.mp4` |
+| **fish, birds, butterflies in great numbers** | the head of [`life.js`](../runtime/life.js) | `runtime/life.js` |
 | **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js) | `runtime/ocean.js` |
 | **cups, bowls, glaze, gold in the cracks** | the head of [`cup.js`](../runtime/cup.js) | `runtime/cup.js` |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |

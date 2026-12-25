@@ -64,6 +64,9 @@ export async function openEye() {
     await new Promise((r, j) => {
       ws.onopen = r;
       ws.onerror = () => j(new Error('no connection to Chrome'));
+    }).catch(async (e) => {
+      await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`).catch(() => {});
+      throw e;
     });
     ws.onclose = () => {
       for (const [, no] of waiting.values()) no(new Error('the page was closed, or it crashed'));

@@ -1,4 +1,4 @@
-// Motion graphics: moments, shots and easing. Every moment can be asked for on its own, so the same scene can be played, scrubbed by scrolling, and filmed (node cli.mjs film).
+// Motion graphics: moments, shots and easing. Every moment can be asked for on its own, so the same scene can be played, scrubbed by scrolling, and filmed (agent-3d film).
 //   const tl = createTimeline([{ at: 0, for: 1.2, ease: 'enter', do: (k) => { title.position.y = mix(-1, 0, k); } }, ...]);  tl.play();
 //       tl.seek(3.2);
 //   const eyeX = track([[0, 5], [2, 1, 'glide'], [4, 0, 'settle']]);  eyeX(1.3)              a value along keys: number, list or '#colour'

@@ -527,7 +527,7 @@ export function createCloud({
       }
     `,
     fragmentShader:
-      'varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.12,r);gl_FragColor=vec4(vC*a,1.);\n#include <colorspace_fragment>\n}',
+      'varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.12,1.,r));gl_FragColor=vec4(vC*a,1.);\n#include <colorspace_fragment>\n}',
   });
   const object = new THREE.Points(g, mat);
   object.frustumCulled = false;

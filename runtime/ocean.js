@@ -212,7 +212,7 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
           // foam: on crests that break, in streaks along the wind, round the hull and in the trail
           vec2 fp=vFlat*.55;
           float net=1.-abs(n2(fp+w*.12)*2.-1.),fine=n2(vFlat*2.6-w*.3),lace=smoothstep(.35,.95,net*.62+fine*.5);
-          float white=smoothstep(.82-.012*uWind,.3,J+fine*.12)*lace*1.3+smoothstep(.42,.0,J)*.7+smoothstep(.62,1.,
+          float white=(1.-smoothstep(.3,max(.301,.82-.012*uWind),J+fine*.12))*lace*1.3+(1.-smoothstep(.0,.42,J))*.7+smoothstep(.62,1.,
               crest+fine*.16-.05)*lace*smoothstep(8.,14.,uWind)*.95*mid;
           float streak=smoothstep(.72,.95,n2(vec2(dot(vFlat,uDrift)*.05,dot(vFlat,vec2(-uDrift.y,
               uDrift.x))*.42)))*smoothstep(7.,15.,uWind)*.22*lace;
@@ -279,7 +279,7 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
           float dark=1.-smoothstep(.005,.018,dot(uTop,vec3(.33)));
           if(dark>0.&&d.y>.02){
             vec2 p=vec2(atan(d.z,d.x)*90.,d.y*150.); float k=h2(floor(p)); vec2 f=fract(p)-.5;
-            c+=vec3(.8,.88,1.)*step(.985,k)*smoothstep(.22,.0,length(f))*dark*smoothstep(.02,.3,
+            c+=vec3(.8,.88,1.)*step(.985,k)*(1.-smoothstep(.0,.22,length(f)))*dark*smoothstep(.02,.3,
                 d.y)*(.6+.4*sin(uTime*2.+k*400.));
           }
           gl_FragColor=vec4(c,1.);
@@ -433,7 +433,7 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         s.vy += ((want - s.y) * 7.5 * heavy - s.vy * 2.7 * heavy) * dt;
         s.y += s.vy * dt;
         const tp = atan2(bow - stern, L * 2) + (s.speed / speed) * 0.02,
-          tr = atan2(right - left, W * 2) * 0.62 + ((s.helm * s.speed) / speed) * 0.13;
+          tr = atan2(left - right, W * 2) * 0.62 + ((s.helm * s.speed) / speed) * 0.13;
         s.vp += ((tp - s.pitch) * 5.5 * heavy - s.vp * 2.2 * heavy) * dt;
         s.pitch += s.vp * dt;
         s.vr += ((tr - s.roll) * 3.8 * heavy - s.vr * 1.15 * heavy) * dt;

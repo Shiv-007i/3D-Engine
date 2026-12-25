@@ -10,7 +10,7 @@ description: >-
 
 # 3D engine
 
-The engine is in `{ENGINE}`. Run it from the folder of the project that needs the asset; everything it makes goes into that project's `3d/` folder.
+The engine is in `{ENGINE}`. Run it from the folder of the project that needs the asset; models it makes go into that project's `3d/` folder, pictures and new projects beside it.
 
 ```
 node "{ENGINE}/cli.mjs" list                          examples to start from

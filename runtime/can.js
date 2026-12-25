@@ -88,7 +88,7 @@ export function createCan({ form = 'slim', labels = [], pixels = 2048, metal = 0
           vec2 o=vec2((fract(w)-x)/8.,p.y-y); float s=.011+.006*r; if(o.y<0.)o.y*=1.15; else o.y*=.6; h=lens(o,s,h);
           float side=o.x/(s*.55);
           if(abs(side)<1.&&o.y>0.&&o.y<.3){
-            float k=(1.-side*side)*smoothstep(.3,0.,o.y)*s*.4; if(k>h.x)h=vec3(k,side*.4*smoothstep(.3,0.,o.y),0.);
+            float k=(1.-side*side)*(1.-smoothstep(0.,.3,o.y))*s*.4; if(k>h.x)h=vec3(k,side*.4*(1.-smoothstep(0.,.3,o.y)),0.);
           }
         }
         return h;

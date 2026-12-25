@@ -389,8 +389,7 @@ const SKY = `
     c=mix(c,mix(mix(uAir,uTop,.35),uLow*.55+uGlow*.55,smoothstep(-.02,.1,k-under2)),band*.8);
     if(uStar>.01){
       vec2 g=q*70.; vec2 i=floor(g); float r=lh(i); vec2 o=fract(g)-.5-(vec2(lh(i+3.),lh(i+9.))-.5)*.7;
-      c+=vec3(.85,.92,1.)*step(.955,r)*smoothstep(.13*lh(i+5.)+.03,0.,
-          length(o))*uStar*(.55+.45*sin(uTime*1.7+r*300.))*smoothstep(.05,.3,q.y)*(1.-band);
+      c+=vec3(.85,.92,1.)*step(.955,r)*(1.-smoothstep(0.,.13*lh(i+5.)+.03,length(o)))*uStar*(.55+.45*sin(uTime*1.7+r*300.))*smoothstep(.05,.3,q.y)*(1.-band);
     }
     if(uAurora>.01){
       float a=0.; vec3 e=vec3(0.);

@@ -33,7 +33,7 @@ It runs on your own computer. No account, no key, no cloud.
 npm install --allow-git=root github:Shiv-007i/3D-Engine
 ```
 
-That puts it into your project under the name `agent-3d`. (npm 12 wants the flag for anything that comes from GitHub; older versions ignore it.) With all tools it takes about 140 MB on the disk. What you make does not carry that weight: a website made with it needs three.js and nothing else.
+That puts it into your project under the name `agent-3d`. (npm 12 wants the flag for anything that comes from GitHub; older versions ignore it.) It takes about 140 MB on the disk. What you make does not carry that weight: a website made with it needs three.js, and one small physics package if things fall in it.
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and, for the pictures, Chrome or Edge.
 
@@ -107,8 +107,8 @@ The whole page, about 60 lines, is in [Getting started](docs/getting-started.md#
 npx agent-3d judge  http://localhost:5173     # every moment on one sheet, speed, stops, unreadable text
 npx agent-3d monkey http://localhost:5173     # clicks, types, resizes and pauses without mercy
 npx agent-3d visit  http://localhost:4173     # weight, slow phone, no motion, no 3D
-npx agent-3d model  lamp.js                   # a model from all sides, with holes and floating parts
-npx agent-3d film   http://localhost:5173 trailer.mp4 seconds=15 blur=8
+npx agent-3d model  lamp.js                   # a model from all sides; finds holes and floating parts
+npx agent-3d film   http://localhost:5173 trailer.mp4 seconds=15     # a video
 ```
 
 ![A lantern written in code, seen from every side](docs/images/model.webp)
@@ -120,9 +120,9 @@ npx agent-3d new tree my_tree sakura_pink     # copy an example job
 npx agent-3d tree my_tree                     # build it: model, far version, picture, report
 ```
 
-| To make | The agent writes about | Also needed |
+| To make | Length of the text file | Also needed |
 |---|---|---|
-| a meadow | 250 letters | one small tool, `agent-3d tools add procthreetree` |
+| a meadow | about 250 letters | one small tool, `agent-3d tools add procthreetree` |
 | a tree | 650 letters | |
 | a character in existing clothes | 400 letters | [Blender](https://www.blender.org) 5.1 and its MPFB add-on |
 | a house with baked light | 8,600 letters | Blender 5.1 |

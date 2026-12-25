@@ -53,7 +53,7 @@ const wayMat = (colour, ghost, uLines, uTime) =>
       varying float vFar; varying float vSide; uniform vec3 uColour; uniform float uDone,uLines,uTime;
       void main(){
         if(vFar<uDone)discard; float dash=.78+.22*smoothstep(.3,.5,abs(fract(vFar*.4-uTime*1.4)-.5));
-        float edge=smoothstep(1.,.8,abs(vSide)); gl_FragColor=vec4(uColour*dash,edge*uLines*${ghost ? '.26' : '.95'});
+        float edge=(1.-smoothstep(.8,1.,abs(vSide))); gl_FragColor=vec4(uColour*dash,edge*uLines*${ghost ? '.26' : '.95'});
         \n#include <colorspace_fragment>\n
       }
     `,

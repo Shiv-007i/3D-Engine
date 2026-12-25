@@ -124,7 +124,7 @@ export async function preview(
         { stdio: 'ignore' },
       );
       chrome.on('error', reject);
-      chrome.on('exit', (code) => code && reject(new Error(`the browser for the preview stopped (${code})`)));
+      chrome.on('exit', (code) => reject(new Error(`the browser for the preview stopped (${code})`)));
     });
     const tiles = await Promise.all(
       pictures.map(async (png, i) => ({
@@ -143,7 +143,7 @@ export async function preview(
     clearTimeout(clock);
     if (chrome?.pid && chrome.exitCode === null && chrome.signalCode === null) {
       chrome.kill();
-      await once(chrome, 'exit');
+      await Promise.race([once(chrome, 'exit').catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
     }
     await server.close();
     // Windows may hold the browser's folder a little longer; that must not spoil a finished picture

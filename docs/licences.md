@@ -1,6 +1,6 @@
 # Licences
 
-The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and `templates/`, is under the MIT licence: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. Below is what comes from others, or is only used as a tool.
+The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and `templates/`, is under the MIT licence: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. The finished example characters are there to learn from: make your own for what you sell. Below is what comes from others, or is only used as a tool.
 
 | What | Used for | Licence |
 |---|---|---|

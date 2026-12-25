@@ -98,7 +98,7 @@ const key = studio.key.intensity,
       vertexShader:
         'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:
-        'varying vec3 v;uniform vec3 uC;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float l=.55+.6*smoothstep(1.3,.0,length(v.xy-vec2(-.25,.12)));gl_FragColor=vec4(uC*l+(h(gl_FragCoord.xy)-.5)/255.,1.);\n#include <colorspace_fragment>\n}',
+        'varying vec3 v;uniform vec3 uC;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float l=.55+.6*(1.-smoothstep(.0,1.3,length(v.xy-vec2(-.25,.12))));gl_FragColor=vec4(uC*l+(h(gl_FragCoord.xy)-.5)/255.,1.);\n#include <colorspace_fragment>\n}',
     }),
   );
 wall.renderOrder = -9;

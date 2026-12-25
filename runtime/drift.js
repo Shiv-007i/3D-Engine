@@ -118,7 +118,7 @@ export function createDrift({ kind = 'smoke', most = 160, colour = null, size = 
         void main(){
           float r=length(vAt); if(r>1.)discard; vec2 q=vAt*2.4+vSeed*41.;
           float n=dn(q+vAge*.8)*.55+dn(q*2.3-vAge)*.3+dn(q*5.1)*.15; n=clamp((n-.5)*1.9+.5,0.,1.);
-          float body=smoothstep(1.,.15,r+(n-.5)*.9*${F(k.torn > 0 ? 1 : 0)});
+          float body=(1.-smoothstep(.15,1.,r+(n-.5)*.9*${F(k.torn > 0 ? 1 : 0)}));
           float hole=smoothstep(vAge*.75*${F(k.torn)}+.02,vAge*.75*${F(k.torn)}+.4,n+.12);
           float a=body*mix(1.,hole,${F(k.torn)})*smoothstep(0.,.08,vAge)*pow(max(1.-vAge,0.),1.3)*${F(k.thick)};
           if(a<.004)discard; vec3 c=uColour*${k.glow ? '3.' : 'uLight*(.6+.75*n+.2*vAt.y)'}; gl_FragColor=vec4(c,a);

@@ -318,12 +318,14 @@ export function createStage({
           pointer.y = (e.clientY / height) * 2 - 1;
         }
       });
+      let lost = false;
       canvas.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
+        lost = true;
         stage.stop();
         root.classList.add('flat');
       });
-      document.addEventListener('visibilitychange', () => (document.hidden ? stage.stop() : stage.go()));
+      document.addEventListener('visibilitychange', () => (document.hidden || lost ? stage.stop() : stage.go()));
       picture(0);
       root.classList.add('live');
       stage.go();

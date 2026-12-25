@@ -43,6 +43,15 @@ export const all = () =>
     .map((f) => f.slice(0, -3))
     .sort();
 
+const main = (names) => {
+  const maker = (n) => /^(create|load)[A-Z]/.test(n) || /^[A-Z][a-z]/.test(n),
+    sorted = [...names.filter(maker), ...names.filter((n) => !maker(n))];
+  return `${sorted
+    .slice(0, 6)
+    .map((x) => `\`${x}\``)
+    .join(', ')}${names.length > 6 ? ` and ${names.length - 6} more` : ''}`;
+};
+
 export function reference() {
   const rest = new Set(all()),
     out = [];
@@ -51,12 +60,10 @@ export function reference() {
     for (const n of names) {
       rest.delete(n);
       const h = head(n),
-        needs = h.packages.length ? ` Needs ${h.packages.map((p) => `\`${p}\``).join(', ')}.` : '';
+        needs = h.packages.length ? ` Uses ${h.packages.map((p) => `\`${p}\``).join(', ')}.` : '';
       out.push(
-        `| [\`agent-3d/${n}\`](../runtime/${n}.js) | ${h.first.replaceAll('|', '\\|')}${needs} | ${h.names
-          .slice(0, 6)
-          .map((x) => `\`${x}\``)
-          .join(', ')} |`,
+        // what makes something comes first, helpers after it
+        `| [\`agent-3d/${n}\`](../runtime/${n}.js) | ${h.first.replaceAll('|', '\\|')}${needs} | ${main(h.names)} |`,
       );
     }
   };

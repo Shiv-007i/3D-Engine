@@ -129,7 +129,7 @@ const FINAL = {
       vec2 cell=floor(vUv*uLow+uShift)+.5,uv=clamp(cell/uLow,0.,1.),s=1./uLow; gl_FragColor=texture2D(tPicture,uv);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      vec3 c=gl_FragColor.rgb; vec2 b=bends(uv,s); float far=smoothstep(uNearFar.y*.5,uNearFar.y*.2,deep(uv));
+      vec3 c=gl_FragColor.rgb; vec2 b=bends(uv,s); float far=(1.-smoothstep(uNearFar.y*.2,uNearFar.y*.5,deep(uv)));
       // a neighbour lies far behind: dark line on this side. A ridge towards the eye: light line
       c=mix(c,c*.22,step(.045,b.x)*uLine*far);
       c=mix(c,min(vec3(1.),c*1.35+.05),step(.0035,b.x)*(1.-step(.045,b.x))*step(b.y,.002)*uEdge*far);
@@ -200,7 +200,7 @@ const FINAL = {
       gl_FragColor=texture2D(tPicture,uv);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      vec3 c=gl_FragColor.rgb; float g=grey(c),d=deep(uv),sky=smoothstep(uNearFar.y*.6,uNearFar.y*.3,d);
+      vec3 c=gl_FragColor.rgb; float g=grey(c),d=deep(uv),sky=(1.-smoothstep(uNearFar.y*.3,uNearFar.y*.6,d));
       float tone=floor(sqrt(clamp(g,0.,1.))*uTones+.35+blot(at*.02)*.12)/uTones; tone*=tone;
       vec3 flat_=c*(tone+.06)/(g+.06); float grain=blot(at*.9)*.5+blot(at*.31)*.5; vec3 paper=uPaper*(.93+.1*grain);
       vec3 wet=paper*mix(vec3(1.),clamp(flat_*1.12+.04,0.,1.),uWash*(.86+.2*blot(at*.012)));

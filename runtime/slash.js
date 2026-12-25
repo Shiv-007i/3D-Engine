@@ -1,4 +1,5 @@
-// The light a fast blade leaves behind. const slash = createSlash({ tint: 0xff6b1f }); scene.add(slash.mesh); each picture slash.update(dt, guard, tip, cutting), in world space.
+// The light a fast blade leaves behind.
+//   const slash = createSlash({ tint: 0xff6b1f }); scene.add(slash.mesh); each picture slash.update(dt, guard, tip, cutting), in world space.
 import * as THREE from 'three';
 const LIFE = 0.2,
   MOST = 160,
@@ -30,8 +31,8 @@ export function createSlash({ tint = 0xff6b1f } = {}) {
         float h(float n){ return fract(sin(n*91.7)*4375.5); }
         void main(){
           float a=vFade.x,across=vFade.y,inner=1.-a*.85,streak=mix(1.,step(1.-a*1.5,h(floor(across*22.))),
-              smoothstep(.75,.2,a));
-          float body=smoothstep(inner,1.,across),core=smoothstep(.8,.95,across)*smoothstep(1.,.985,across);
+              (1.-smoothstep(.2,.75,a)));
+          float body=smoothstep(inner,1.,across),core=smoothstep(.8,.95,across)*(1.-smoothstep(.985,1.,across));
           gl_FragColor=vec4((mix(uTint,mix(uTint,vec3(1.),.55),body)*body*.6+vec3(1.1,1.02,
               .95)*core)*streak*smoothstep(0.,.25,a),1.);
         }

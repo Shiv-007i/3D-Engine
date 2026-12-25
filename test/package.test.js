@@ -130,6 +130,19 @@ test('what is fetched stays out of an installed package, and a tool finds three.
     env: { ...process.env, AGENT_3D_HOME: path.join(dir, 'store') },
   });
   assert.match(r.stdout, /^188/, r.stderr);
+  // the engine moved: the link is made anew, and where it led before stays whole
+  const link = path.join(dir, 'store/node_modules/three'),
+    other = path.join(dir, 'other');
+  fs.mkdirSync(other);
+  fs.writeFileSync(path.join(other, 'keep.txt'), 'x');
+  fs.unlinkSync(link);
+  fs.symlinkSync(other, link, 'junction');
+  const again = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    encoding: 'utf8',
+    env: { ...process.env, AGENT_3D_HOME: path.join(dir, 'store') },
+  });
+  assert.match(again.stdout, /^188/, again.stderr);
+  assert.ok(fs.existsSync(path.join(other, 'keep.txt')));
 });
 
 test('every template says what it is, and the list of commands names them', (t) => {

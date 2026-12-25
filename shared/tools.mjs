@@ -32,7 +32,10 @@ function lendThree() {
   const link = path.join(STORE, 'node_modules/three'),
     real = fs.realpathSync(packageAt('three'));
   if (fs.existsSync(link) && fs.realpathSync(link) === real) return;
-  fs.rmSync(link, { force: true, recursive: false });
+  // an old link is taken away as a link, so that nothing it points to is ever touched
+  if (fs.lstatSync(link, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(link);
+  if (fs.existsSync(link))
+    throw new Error(`${slashes(link)} is in the way: a folder that is no link. Move it, then try again`);
   fs.mkdirSync(path.dirname(link), { recursive: true });
   fs.symlinkSync(real, link, 'junction');
 }

@@ -17,10 +17,10 @@ const HELP = `agent-3d: a 3D workshop. Run it from your project's folder.
 
 START
   list                         examples and templates to start from
-  new site <id> [template]     a 3D website in its own folder: product, machine, character, playground
+  new site <id> [template]     a 3D website in its own folder: product, machine, character, playground, game
   new game <id>                a small whole game in its own folder
   new <kind> <id> [example]    a job file for a model; kinds: tree, building, grass, character, animation
-  site [template]              look at a template before you copy it (also: game)
+  site [template]              look at a template before you copy it 
   demo [sea|film|first-page]   play the demo world, or look at a smaller example
 
 MAKE
@@ -118,11 +118,11 @@ async function main() {
   if (command === 'view') {
     if (!fs.existsSync(path.join(project, '3d/out')) || !fs.readdirSync(path.join(project, '3d/out')).length)
       throw new Error('nothing is made here yet. Begin with: list, then new tree my_tree');
-    const { serve } = await import('./shared/preview.mjs');
-    const server = await serve(path.join(project, '3d'), 5190);
-    return console.log(
-      `${addressOf(server)}?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`,
-    );
+    const made = fs.readdirSync(path.join(project, '3d/out')).filter((f) => /^[a-z0-9_]+$/.test(f)),
+      id = named(rest[0] ?? made[0]),
+      { serve } = await import('./shared/preview.mjs'),
+      server = await serve(path.join(project, '3d'), 5190);
+    return console.log(`${addressOf(server)}?asset=${id}`);
   }
   if (command === 'site') {
     const { serve } = await import('./shared/preview.mjs'),

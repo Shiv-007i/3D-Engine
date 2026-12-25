@@ -122,7 +122,7 @@ export function createBottle({
     s.fragmentShader = `varying vec3 vIn;uniform float uLevel,uT;uniform vec2 uTilt;\n${s.fragmentShader}`
       .replace(
         '#include <clipping_planes_fragment>',
-        '#include <clipping_planes_fragment>\nfloat top=.09+.82*uLevel+dot(vIn.xz,uTilt)+.004*sin(vIn.x*18.+uT*3.);if(vIn.y>top)discard;float line=smoothstep(.03,0.,top-vIn.y);',
+        '#include <clipping_planes_fragment>\nfloat top=.09+.82*uLevel+dot(vIn.xz,uTilt)+.004*sin(vIn.x*18.+uT*3.);if(vIn.y>top)discard;float line=(1.-smoothstep(0.,.03,top-vIn.y));',
       )
       .replace(
         '#include <emissivemap_fragment>',

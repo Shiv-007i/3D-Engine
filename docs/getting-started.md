@@ -144,4 +144,4 @@ npx vite build       # the finished page, in dist/
 ## With an AI agent
 
 - **Claude Code:** `agent-3d install` once, then ask for what you want in plain words.
-- **Others:** tell the agent to read `SKILL.md` in the installed package. It lists every command and names the one guide for each task.
+- **Others:** tell the agent to read `SKILL.md` in the installed package. It lists the commands and names the guides for each task.

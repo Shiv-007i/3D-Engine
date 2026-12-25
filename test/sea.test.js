@@ -114,3 +114,33 @@ test(
       }
   },
 );
+
+test('ocean: the deck leans with the wave, not into it', () => {
+  const ocean = createOcean({ wind: 12 }),
+    ship = new THREE.Group(),
+    boat = ocean.float(ship, { long: 24, wide: 7 }),
+    camera = new THREE.PerspectiveCamera(),
+    right = new THREE.Vector3(),
+    left = new THREE.Vector3();
+  let same = 0,
+    all = 0;
+  for (let i = 0; i < 2400; i++) {
+    boat.update(1 / 60, { gas: 0.5 });
+    ocean.update(camera, 1 / 60);
+    ship.updateMatrixWorld();
+    right.set(0, 0, 3).applyMatrix4(ship.matrixWorld);
+    left.set(0, 0, -3).applyMatrix4(ship.matrixWorld);
+    const sea = ocean.height(right.x, right.z) - ocean.height(left.x, left.z);
+    if (Math.abs(sea) < 0.15) continue;
+    all++;
+    if (Math.sign(right.y - left.y) === Math.sign(sea)) same++;
+  }
+  assert.ok(same / all > 0.8, `only ${Math.round((same / all) * 100)} %`);
+});
+test('shaders: no smoothstep from high to low, it is undefined on some graphics cards', () => {
+  for (const f of fs.readdirSync('runtime').filter((f) => f.endsWith('.js')))
+    for (const [text, a, b] of fs
+      .readFileSync(`runtime/${f}`, 'utf8')
+      .matchAll(/smoothstep\((-?[\d.]+), ?(-?[\d.]+),/g))
+      assert.ok(+a <= +b, `${f}: ${text}`);
+});

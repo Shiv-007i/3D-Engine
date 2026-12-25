@@ -44,7 +44,7 @@ Do not fetch these by hand; the pipelines do it once and keep them.
 | `runtime/physics.js` | `npm i @dimforge/rapier3d-compat@0.21.0` |
 | `runtime/paths.js` | `npm i @recast-navigation/core@0.44.0 @recast-navigation/generators@0.44.0` |
 
-Copy the files you need from `runtime/`. A game that is given to others with them must share its own source under the GPL.
+Copy the files you need from `runtime/`, and `runtime/LICENSE` with them. They are MIT: your game may be sold and its code stay closed.
 
 ## 5. Everything else
 

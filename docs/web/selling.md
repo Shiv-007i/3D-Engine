@@ -33,7 +33,7 @@ A juror's list of what loses: effects without order, stutter, broken phone versi
 - which phones and browsers count
 - what later changes cost
 
-**The licence of this engine matters here.** The files in `runtime/` are GPL-3.0-or-later. A site that sends them to its visitors must offer them, and the code built together with them, under the same terms. The owner of the engine may decide otherwise for their own work; everybody else must tell the client **before** the sale. Models made with the engine carry no such duty.
+**You may sell sites made with this engine.** What goes into a site, `runtime/` and the example `sites/wanderer/`, is under the MIT licence: the client's code may stay closed. Leave the licence files with the code, and the letters' `OFL-*.txt` with the fonts. The two samurai of the example are not part of that: put the client's own thing in their place. Models you make with the engine are yours.
 
 ## Hand over
 

@@ -25,7 +25,7 @@ test('new site: a folder that stands on its own and never overwrites', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
   try {
     const made = newSite(dir, 'my_shop'), to = path.join(dir, 'my_shop');
-    for (const f of ['index.html', 'main.js', 'style.css', 'package.json', 'poster.webp', ...made.assets.map((a) => `public/${a}/${a}.glb`)]) assert.ok(fs.existsSync(path.join(to, f)), f);
+    for (const f of ['index.html', 'main.js', 'style.css', 'package.json', 'poster.webp', 'LICENSE', 'engine/LICENSE', 'fonts/OFL-zen-antique.txt', ...made.assets.map((a) => `public/${a}/${a}.glb`)]) assert.ok(fs.existsSync(path.join(to, f)), f);
     for (const f of ['main.js', ...made.engine.map((e) => `engine/${e}`)]) for (const [, link] of fs.readFileSync(path.join(to, f), 'utf8').matchAll(/from '(\.[^']+)'/g)) assert.ok(fs.existsSync(path.resolve(to, path.dirname(f), link)), `${f} wants ${link}`);
     assert.throws(() => newSite(dir, 'my_shop'), /exists already/); assert.throws(() => newSite(dir, 'other', 'nothing'), /no example site/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

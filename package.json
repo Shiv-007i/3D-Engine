@@ -1,7 +1,7 @@
 {
   "name": "3d-engine",
   "private": true,
-  "license": "GPL-3.0-or-later",
+  "license": "(GPL-3.0-or-later AND MIT)",
   "type": "module",
   "engines": {
     "node": ">=22.12"

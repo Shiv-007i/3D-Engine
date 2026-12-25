@@ -1,6 +1,6 @@
 # Licences
 
-The engine itself is under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). Below is what comes from others, or is only used as a tool.
+The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and `sites/wanderer/`, is under the MIT licence since 25 December 2026: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. Below is what comes from others, or is only used as a tool.
 
 | What | Used for | Licence |
 |---|---|---|

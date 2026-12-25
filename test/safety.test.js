@@ -15,6 +15,15 @@ import { Wind } from '../runtime/wind.js';
 const cli = (cwd, ...a) => spawnSync(process.execPath, [path.join(ENGINE, 'cli.mjs'), ...a], { cwd, encoding: 'utf8' });
 const temp = (t) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); return dir; };
 
+test('what goes into games and sites is MIT and takes nothing from the GPL part', () => {
+  const inside = (d) => fs.readdirSync(path.join(ENGINE, d), { recursive: true }).map(String).filter((f) => f.endsWith('.js')).map((f) => path.join(ENGINE, d, f)), allowed = [path.join(ENGINE, 'runtime'), path.join(ENGINE, 'sites', 'wanderer')];
+  for (const d of ['runtime', 'sites/wanderer']) assert.match(fs.readFileSync(path.join(ENGINE, d, 'LICENSE'), 'utf8'), /^MIT License/);
+  for (const f of [...inside('runtime'), ...inside('sites/wanderer')]) for (const [, from] of fs.readFileSync(f, 'utf8').matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g)) {
+    if (from[0] === '.') assert.ok(allowed.some((a) => path.resolve(path.dirname(f), from).startsWith(a + path.sep)), `${f} takes ${from} from the GPL part`);
+    else assert.match(from, /^(three|@dimforge\/rapier3d-compat|@recast-navigation\/)/, `${f}: is the licence of ${from} written down?`);
+  }
+});
+
 test('the skill header can be read, and a broken one is refused', () => {
   const text = fs.readFileSync(path.join(ENGINE, 'SKILL.md'), 'utf8');
   assert.equal(header(text).name, '3d-engine');

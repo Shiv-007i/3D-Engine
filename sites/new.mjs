@@ -10,11 +10,11 @@ export function newSite(project, id, from = 'wanderer') {
   const source = path.join(ENGINE, 'sites', from), to = path.join(project, id); if (fs.existsSync(to)) throw new Error(`${slashes(to)} exists already`);
   const { assets } = JSON.parse(fs.readFileSync(path.join(source, 'site.json'), 'utf8')); fs.cpSync(source, to, { recursive: true }); fs.rmSync(path.join(to, 'site.json'));
   const main = path.join(to, 'main.js'), text = fs.readFileSync(main, 'utf8'), wanted = [...text.matchAll(/'\.\.\/\.\.\/runtime\/([\w-]+\.js)'/g)].map((m) => m[1]), taken = new Set();
-  fs.writeFileSync(main, text.replaceAll("'../../runtime/", "'./engine/")); fs.mkdirSync(path.join(to, 'engine'));
+  fs.writeFileSync(main, text.replaceAll("'../../runtime/", "'./engine/")); fs.mkdirSync(path.join(to, 'engine')); fs.copyFileSync(path.join(ENGINE, 'runtime/LICENSE'), path.join(to, 'engine/LICENSE'));
   while (wanted.length) { const f = wanted.pop(); if (taken.has(f)) continue; taken.add(f); const code = fs.readFileSync(path.join(ENGINE, 'runtime', f), 'utf8'); fs.writeFileSync(path.join(to, 'engine', f), code); for (const m of code.matchAll(/from '\.\/([\w-]+\.js)'/g)) wanted.push(m[1]); }
   for (const a of assets) { fs.mkdirSync(path.join(to, 'public', a), { recursive: true }); fs.copyFileSync(path.join(ENGINE, '3d/out', a, `${a}.glb`), path.join(to, 'public', a, `${a}.glb`)); }
   const own = JSON.parse(fs.readFileSync(path.join(ENGINE, 'package.json'), 'utf8'));
-  fs.writeFileSync(path.join(to, 'package.json'), `${JSON.stringify({ name: id.replaceAll('_', '-'), private: true, type: 'module', license: 'GPL-3.0-or-later', scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' }, dependencies: { three: own.dependencies.three }, devDependencies: { vite: own.devDependencies.vite } }, null, 2)}\n`);
+  fs.writeFileSync(path.join(to, 'package.json'), `${JSON.stringify({ name: id.replaceAll('_', '-'), private: true, type: 'module', scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' }, dependencies: { three: own.dependencies.three }, devDependencies: { vite: own.devDependencies.vite } }, null, 2)}\n`);
   fs.writeFileSync(path.join(to, 'vite.config.js'), "// base: './' lets the finished page lie in any folder of any web server\nexport default { base: './', build: { target: 'es2022', chunkSizeWarningLimit: 900 } };\n");
   fs.writeFileSync(path.join(to, '.gitignore'), 'node_modules/\ndist/\n');
   return { site: slashes(to), engine: [...taken].sort(), assets };

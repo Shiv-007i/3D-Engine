@@ -190,8 +190,13 @@ docs/                 guides, story, licences, proof
 
 ## Licence
 
-Free for everyone under the [GNU GPL, version 3 or later](LICENSE). Use it, change it, share it, also for work that earns money. If you give a changed version to others, give them its source under the same licence.
+Free for everyone, also for work that earns money.
 
-- **Models you make with the pipelines are yours.** The GPL covers this code, not what you create with it.
-- **`runtime/` is code.** A game that contains files from `runtime/` and is given to others, a web page included, must share its own source under the GPL too. A game that only loads models made here need not.
+| What | Licence | In plain words |
+|---|---|---|
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example site [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
+| **models you make** with the pipelines | yours | |
+
+- The finished examples in `3d/out`, the two samurai of the example site among them, belong to the engine and are there to learn from. Put your own thing on a page before you sell it.
 - Parts by other people keep their own licences: [docs/licences.md](docs/licences.md).

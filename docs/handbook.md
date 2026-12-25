@@ -10,6 +10,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **a product configurator** (what clients ask for most) | the head of [`configure.js`](../runtime/configure.js), then [`sites/keys`](../sites/keys/main.js) | `node cli.mjs new site my_product keys` |
 | **2.5D: a painted place one walks into**, all hours of the day | the head of [`layers.js`](../runtime/layers.js), then [`sites/cabin/world.js`](../sites/cabin/world.js) | `node cli.mjs new site my_place cabin` |
 | **a house, a flat, a hotel room to look into** | the head of [`rooms.js`](../runtime/rooms.js), then [`sites/house/plan.js`](../sites/house/plan.js) | `node cli.mjs new site my_house house` |
+| **words as 3D things: balloons, blocks, titles** | the head of [`letters.js`](../runtime/letters.js), then [`sites/balloon`](../sites/balloon/main.js) | `node cli.mjs new site my_words balloon` |
 | **an app, a map, delivery, a town seen from above (isometric)** | the heads of [`town.js`](../runtime/town.js) and [`traffic.js`](../runtime/traffic.js), then [`sites/courier`](../sites/courier/main.js) | `node cli.mjs new site my_app courier` |
 | **a drink, food or cosmetics in a can** | the head of [`can.js`](../runtime/can.js), then [`sites/soda`](../sites/soda/main.js) | `node cli.mjs new site my_drink soda` |
 | to know if a website is good enough to hand over | [Numbers and checklist](web/numbers.md) | `node cli.mjs visit <address>` |

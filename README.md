@@ -36,6 +36,10 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
 
+**3D letters, foil balloons:** `node cli.mjs site balloon`. Type any word and it inflates in front of you; push the letters, burst one. [`letters.js`](runtime/letters.js) makes balloons and cut-out blocks from any font the page has loaded, in any script, emoji too.
+
+![Huff: words of foil, flat and full](docs/proof/balloon.webp)
+
 **Apps, maps, delivery, in isometric 2.5D:** `node cli.mjs site courier`. A small town that works: click a house and the nearest rider sets off, close the busiest street and the ways bend. Streets, houses and shortest ways: [`town.js`](runtime/town.js); riders, cars, people and orders: [`traffic.js`](runtime/traffic.js). Good for city and tower-defence games too.
 
 ![Kerbo: a town by day, near, in the evening, at night](docs/proof/courier.webp)
@@ -275,7 +279,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/balloon/`](sites/balloon/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

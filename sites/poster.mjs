@@ -9,7 +9,7 @@ import { ENGINE } from '../shared/steps.mjs';
 export async function poster(folder) {
   const dir = path.resolve(folder), inside = dir.startsWith(path.join(ENGINE, 'sites')), page = path.join(dir, 'index.html'); if (!fs.existsSync(page)) throw new Error(`poster: no index.html in ${folder}`);
   if (!inside && !fs.existsSync(path.join(dir, 'node_modules'))) throw new Error(`poster: run npm install in ${folder} first`);
-  const server = await createServer({ configFile: false, root: dir, publicDir: inside ? path.join(ENGINE, '3d/out') : path.join(dir, 'public'), cacheDir: path.join(dir, inside ? '../../node_modules/.vite' : 'node_modules/.vite', 'poster'), logLevel: 'silent', server: { port: 5241, fs: { allow: inside ? [ENGINE] : [dir] } } }); await server.listen(); const eye = await openEye(), files = [], problems = [];
+  const server = await createServer({ optimizeDeps: { exclude: ['three'] }, configFile: false, root: dir, publicDir: inside ? path.join(ENGINE, '3d/out') : path.join(dir, 'public'), cacheDir: path.join(dir, inside ? '../../node_modules/.vite' : 'node_modules/.vite', 'poster'), logLevel: 'silent', server: { port: 5241, fs: { allow: inside ? [ENGINE] : [dir] } } }); await server.listen(); const eye = await openEye(), files = [], problems = [];
   try {
     for (const [name, width, height] of [['poster', 1600, 1000], ['poster-tall', 780, 1688]]) {
       const phone = height > width, r = await eye.photo(`http://localhost:${server.config.server.port}/?still=0`, { width: phone ? width / 2 : width, height: phone ? height / 2 : height, ratio: phone ? 2 : 1, phone, ready: 'document.documentElement.classList.contains("done")', then: 'document.querySelectorAll("header,main,footer").forEach(e=>e.style.visibility="hidden")', settle: 900 });

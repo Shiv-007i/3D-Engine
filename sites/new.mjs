@@ -18,7 +18,7 @@ export function newSite(project, id, from = 'bowl') {
   for (const a of assets) { fs.mkdirSync(path.join(to, 'public', a), { recursive: true }); fs.copyFileSync(path.join(ENGINE, '3d/out', a, `${a}.glb`), path.join(to, 'public', a, `${a}.glb`)); }
   const own = JSON.parse(fs.readFileSync(path.join(ENGINE, 'package.json'), 'utf8'));
   fs.writeFileSync(path.join(to, 'package.json'), `${JSON.stringify({ name: id.replaceAll('_', '-'), private: true, type: 'module', scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' }, dependencies: { three: own.dependencies.three, ...Object.fromEntries(packages.map((p) => [p, own.devDependencies[p]])) }, devDependencies: { vite: own.devDependencies.vite } }, null, 2)}\n`);
-  fs.writeFileSync(path.join(to, 'vite.config.js'), "// base: './' lets the finished page lie in any folder of any web server\nexport default { base: './', build: { target: 'es2022', chunkSizeWarningLimit: 900 } };\n");
+  fs.writeFileSync(path.join(to, 'vite.config.js'), "// base: './' lets the finished page lie in any folder of any web server; three is never bundled ahead, or it may be loaded twice\nexport default { base: './', optimizeDeps: { exclude: ['three'] }, build: { target: 'es2022', chunkSizeWarningLimit: 900 } };\n");
   fs.writeFileSync(path.join(to, '.gitignore'), 'node_modules/\ndist/\n');
   return { site: slashes(to), engine: [...taken].sort(), assets };
 }

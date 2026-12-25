@@ -6,6 +6,7 @@
 // shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via: points the camera passes on its way here
 //        tall: { eye, look, lens, via } other values for phones and other tall screens. A wide thing needs them
 //        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ... Missing in a shot: it keeps the value of the shot before
+//        ground and ink, both '#colours': ground is blended, ink is not: halfway between dark on light and light on dark nobody could read. The one that reads better on the present ground is taken, and made stronger if it must (4.5 to 1)
 // only   stage.only(object, 'gallery', 'contact'): the object is drawn only near these pictures, so it never stands in the background of another one
 // rest   0 to 0.45: the part of the way at each end where the camera stands still, so that people can read
 import * as THREE from 'three';
@@ -13,6 +14,12 @@ import { warm } from './warm.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10), own = new Set(['eye', 'look', 'lens', 'side', 'via', 'tall']);
 const read = (v) => (typeof v === 'string' && v[0] === '#' ? new THREE.Color(v) : Array.isArray(v) ? [...v] : v), mix = (a, b, t) => (a?.isColor ? a.clone().lerp(b, t) : Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * t) : typeof a === 'number' ? a + (b - a) * t : t < 0.5 ? a : b);
+
+const bright = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, apart = (a, b) => (Math.max(bright(a), bright(b)) + 0.05) / (Math.min(bright(a), bright(b)) + 0.05);
+// the ink (THREE.Color, one of `inks`) that can be read on this ground
+export function inkOn(ground, inks, need = 4.5) {
+  const best = inks.reduce((a, b) => (apart(b, ground) > apart(a, ground) ? b : a)).clone(), end = new THREE.Color(bright(ground) > 0.179 ? 0 : 0xffffff); for (let i = 0; i < 10 && apart(best, ground) < need; i++) best.lerp(end, 0.25 + i * 0.08); return best;
+}
 
 // how far down the story a page is: 2.3 is a bit after the third picture. centres: where the middle of each section lies
 export function place(centres, middle, rest = 0.24) {
@@ -52,7 +59,7 @@ export function createStage({ canvas, shots, update = () => {}, draw = null, ren
     side.setFromMatrixColumn(camera.matrix, 0); up.setFromMatrixColumn(camera.matrix, 1); camera.position.addScaledVector(side, pointer.sx * far).addScaledVector(up, -pointer.sy * far * 0.6); camera.lookAt(look);
     // room for the text: beside the subject on a wide screen, below it on a tall one
     const s = (x) => ({ left: -1, right: 1, middle: 0 })[x] ?? 0, shift = s(a.side) + (s(b.side) - s(a.side)) * t; camera.setViewOffset(width, height, shift * width * 0.17 * (1 - tall), height * 0.15 * tall, width, height);
-    const now = { at: f, speed, shot: names[Math.round(f)] }; for (const k2 of extra) now[k2] = mix(values[one ? 0 : i][k2], values[one ? 0 : i + 1][k2], t); return now;
+    const now = { at: f, speed, shot: names[Math.round(f)] }; for (const k2 of extra) now[k2] = mix(values[one ? 0 : i][k2], values[one ? 0 : i + 1][k2], t); if (now.ink?.isColor && now.ground?.isColor) now.ink = inkOn(now.ground, [values[one ? 0 : i].ink, values[one ? 0 : i + 1].ink]); return now;
   }
   function pinned() {
     for (const p of pins) {

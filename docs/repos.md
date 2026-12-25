@@ -33,8 +33,8 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | one simple garment with real folds | [FashionCraft](https://github.com/opopina/fashioncraft) | `node cli.mjs tools add fashioncraft` | 52, program 65 more | MIT | tried |
 | a building that collapses, for a film or as an animated model | [Physika](https://github.com/voyager-so/physika) 0.3.0 | in a folder of its own: `uv venv phys`, `uv pip install --python phys/Scripts/python.exe --only-binary :all: physika` | 51 with Python parts | MIT or Apache-2.0, its Blender part GPL-3.0 | tried: a concrete wall of 70 pieces struck by a weight, 0.8 s, saved as an animated GLB of 0.34 MB (`physika export wall.vsim --gltf wall.glb`). Worked out beforehand, never live. Young project: pin the version |
 | UV for a model that has none | [foil](https://github.com/codepawl/foil) | `node cli.mjs tools add foil` | 4 | MIT | tried |
-| darkness in corners, live | [n8ao](https://github.com/N8python/n8ao) | `npm i n8ao` | 1 | CC0 | read; much used |
-| many screen effects at once | [postprocessing](https://github.com/pmndrs/postprocessing) | `npm i postprocessing` | 2.8 | Zlib | read; much used. One look: use `runtime/look.js` |
+| darkness in corners, live | [n8ao](https://github.com/N8python/n8ao) | `npm i n8ao --legacy-peer-deps` (it names `postprocessing`, which refuses three 0.188) | 1 | CC0 | read; much used |
+| many screen effects at once | [postprocessing](https://github.com/pmndrs/postprocessing) | `npm i postprocessing` | 2.8 | Zlib | **does not go with three 0.188:** 6.39.6 wants less than 0.188. Use `runtime/look.js`, or the passes in `three/addons` |
 | a smoother wheel | [Lenis](https://github.com/darkroomengineering/lenis) | `npm i lenis` | 0.6 | MIT | read; much used. `stage.js` works without it |
 | timelines for text and pages | [GSAP](https://github.com/greensock/GSAP) | `npm i gsap` | 6 | its own, free also for paid work. **Not for tools that let people build animations by clicking**; Webflow may end or change it | read |
 | sharp text inside the 3D scene | [troika-three-text](https://github.com/protectwise/troika) | `npm i troika-three-text` | 0.9 | MIT | read; much used |
@@ -168,6 +168,8 @@ One run each: good for choosing, not for a ranking.
 | [cannon-es](https://github.com/pmndrs/cannon-es) | tried: slowest of five, a tower of 14 boxes fell over by itself; no change since January 2024 |
 | [DigiHuman](https://github.com/Danial-Kord/DigiHuman) (125 MB) | a webcam on a Unity figure |
 | [NeXus](https://insydium.ltd/products/nexus/), [Teya Conceptor](https://teyaconceptor.com/) | paid; no licence stated |
+
+**Be careful with skills and MCP servers from strangers:** some were made only to run harmful code on the computer of whoever installs them. Read every file first, install nothing that asks for passwords or keys, and never paste "instructions for your agent" from a page.
 
 ## Free models, textures and movement
 

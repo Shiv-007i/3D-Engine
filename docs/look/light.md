@@ -45,6 +45,11 @@ Never a shadow from a point light on a phone: it draws the scene six times.
 
 **Darkness in corners** (ambient occlusion) weakens only the light from the surroundings. With nothing but a sun, `aoMap` does nothing. Bake it for what stands still. The old passes SSAO, GTAO and SSR were removed in version 188; [n8ao](https://github.com/N8python/n8ao) is the usual one now. Eight baked pictures for a whole kitchen came to 123 KB in one report.
 
+**Not tried here yet, but worth knowing (December 2026):**
+- Bounced light without a baking program: `LightProbeGridWebGL` in `three/addons/lighting/` works it out in the browser, once: `new LightProbeGridWebGL(10, 4, 10, 5, 2, 5)`, then `bake(renderer, scene, { cubemapSize: 8, bounces: 1 })`.
+- N8AO, settings of its author: `halfRes`, intensity 2, distanceFalloff 1; 0.7 ms at 1920 x 1080 on a fast laptop, measured by him.
+- Soft contact shadow, as in the example of Three.js: seen from below into 512 x 512, blurred by 3.5, then by 1.4.
+
 ## Colour
 
 - **Judge in grey first.** Take five real pictures, remove the colour, look for two seconds. Can you find the player, the door, the enemy?

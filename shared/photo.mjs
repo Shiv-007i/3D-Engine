@@ -37,8 +37,9 @@ export async function openEye() {
       // slow: { megabits, delay, cpu }, a phone on the move instead of this computer
       if (slow) { await say('Network.setCacheDisabled', { cacheDisabled: true }); await say('Network.emulateNetworkConditions', { offline: false, latency: slow.delay, downloadThroughput: slow.megabits * 125000, uploadThroughput: slow.megabits * 60000 }); await say('Emulation.setCPUThrottlingRate', { rate: slow.cpu }); }
       const begin = Date.now(); await say('Page.navigate', { url }); let ok = false;
-      while (!ok && Date.now() - begin < patience * 1000) { await wait(120); ok = await run(`!!(${ready})`, 12).catch((e) => { if (/endless loop/.test(e.message)) throw e; return false; }); }
-      const seconds = (Date.now() - begin) / 1000; if (!ok) errors.unshift(`not ready after ${patience} s`);
+      let broken = 0; while (!ok && Date.now() - begin < (broken ? Math.min(broken + 2500, begin + patience * 1000) - begin : patience * 1000)) { broken ||= errors.some((e) => /SyntaxError|does not provide an export|status of 5\d\d|Failed to resolve module/.test(e)) ? Date.now() : 0;      // a file that cannot be read will never be ready
+        await wait(120); ok = await run(`!!(${ready})`, 12).catch((e) => { if (/endless loop/.test(e.message)) throw e; return false; }); }
+      const seconds = (Date.now() - begin) / 1000; if (!ok) errors.unshift(broken ? 'the page cannot start: one of its files is broken' : `not ready after ${patience} s`);
       return { say, run, errors, close, seconds, size: () => +(bytes / 1e6).toFixed(2) };
     } catch (e) { await close(); throw e; }
   }

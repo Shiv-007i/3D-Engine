@@ -18,6 +18,7 @@ const HELP = `3d engine. Run from the project's folder:
   view [id]                  walk round the finished assets in the browser
   demo                       play the proof: house, trees and ronin together
   hair <head.glb> [cards]    realistic projects: hair cards from sculpted hair (needs the tool mesh-2-hair)
+  faults <file.glb>          floating parts, posts that stop short, flickering surfaces, holes; at most ten
   check                      what works on this computer, and what is missing
   tools [add <id>]           outside tools: what each is for, its size and its warnings
   install                    let Claude Code use the engine in every project`;
@@ -57,6 +58,12 @@ async function main() {
     return console.log(`http://localhost:${server.config.server.port}/`);
   }
   if (command === 'hair') return (await import('./pipelines/hair/run.mjs')).run(project, rest[0], rest[1]);
+  if (command === 'faults') {
+    if (!/\.glb$/.test(rest[0] ?? '') || !fs.existsSync(rest[0])) throw new Error('faults needs a .glb file. For example: faults 3d/out/my_house/my_house.glb');
+    const found = await (await import('./shared/faults.mjs')).faults(rest[0]);
+    process.exitCode = found.faults.length ? 1 : 0;
+    return console.log(JSON.stringify(found));
+  }
   if (command === 'check') return (await import('./shared/check.mjs')).check();
   if (command === 'tools') return (await import('./shared/tools.mjs')).tools(rest);
   if (command === 'install') {

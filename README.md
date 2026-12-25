@@ -36,6 +36,7 @@ Every pipeline works the same way: it reads one job file, runs only the steps th
 2. **Textures:** free scans from Poly Haven, smoothed like brush work and tinted to the colours in the job.
 3. **Light:** Blender works out the soft light once and stores it in a picture, so the game need not.
 4. **Pack and check:** a near and a far version, boxes for collisions, a budget for triangles and file size.
+5. **Look for faults:** parts that float, posts that stop short, beams through the roof, surfaces that flicker, holes. It names the part and the place, ten at most. Also for any other model: `node cli.mjs faults my_model.glb`
 
 About 100 seconds for a house. Needs Blender. [Guide](pipelines/buildings/GUIDE.md)
 

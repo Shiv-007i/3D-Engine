@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { preview } from '../../shared/preview.mjs';
+import { faults } from '../../shared/faults.mjs';
 import { BLENDER, ENGINE, open } from '../../shared/steps.mjs';
 import { textures } from '../../shared/textures.mjs';
 import { check } from './check.mjs';
@@ -25,7 +26,9 @@ export async function run(project, id) {
   const files = [`${out}.glb`, `${out}.far.glb`];
   await step('pack', [raw, here('solid.mjs'), baked, `${light}.png`, here('pack.mjs'), ...fs.readdirSync(paint).map((f) => path.join(paint, f))], 0, files,
     async () => pack({ baked, textures: paint, light: `${light}.png`, lightScale, solids: await solid(raw), out }));
-  const result = await check(job, out);
+  const result = await check(job, out), wrong = await faults(raw);
+  // looked for in the raw model, where every piece still has its name
+  for (const { part, what, at, ...more } of wrong.faults) result.problems.push(`${part} ${what} at ${at.join(', ')} ${JSON.stringify(more)}`);
   await step('preview', [files[0], path.join(ENGINE, 'viewer/main.js'), shared('preview.mjs')], 0, [`${out}.webp`],
     () => preview(root, `${out}.webp`, ['threequarter', 'front', 'roof', 'game'].map((v) => `asset=${id}&view=${v}`)));
   finish({ files, ...result });

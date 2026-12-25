@@ -79,6 +79,12 @@ Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with 
 - **A command line on paper is not a command line.** Material Maker has one, and it crashed.
 - **The same slip twice is a fault of the tool.** A short folder path gave empty previews without a word, two times; now `preview.mjs` makes it a full one.
 
+## Eyes that look at every piece
+
+The finder for faults was meant to be tested on houses broken on purpose. Before that it named a mirror, a bell rope and paper strips floating in our **good** shrine, and all were true: they had been in every picture since the first day, and neither checks nor eyes had seen them. **Test a checker first on what you believe is fine.** It also proved one of our own "faults" wrong: a ridge lifted by 10 cm still lay on the wavy tiles.
+
+![Above: strips and mirror in the air. Below: repaired](proof/faults.webp)
+
 ## "Nobody has built that"
 
 Five tools were written up as missing after one quick search. The owner asked: are you sure? A proper search found something for every one of them, and one was here all along: the engine had not "seven textures", it can use all 878 of Poly Haven by name. **Before you call something missing, search in the words of the people who would have built it, and read your own code.**

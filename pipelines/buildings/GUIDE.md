@@ -13,6 +13,12 @@ For houses, gates, walls, bridges, furniture and other built things. About 100 s
 
 Shapes are in the recipe; colours, light and budget in the job. `&light=0` in the viewer shows it without baked light.
 
+## Faults
+
+After every build `shared/faults.mjs` looks at each single piece: `floats`, `ends in air`, `pokes` (a little way through the roof), `flickers` (two materials in one plane), `hole`, `inside out`. It says which part, where, and by how many centimetres. Gaps under 2 cm are left alone.
+Tried on ten broken houses it was tuned on (10 found) and on ten broken shrines it had not seen (9 found), with no false alarm. **It misses** a short post whose gap is hidden by a ring round its foot. Roof rules need a material with `roof` in its name.
+Lists of parts share a number: `porch_post 3 of 4` is the third piece of that part.
+
 ## Another look without another shape
 
 `texture` under `materials` takes the name of any of the 878 textures of [Poly Haven](https://polyhaven.com/textures), fetched once. Many are worn or mossy already, the cheapest way to make a house look old:

@@ -16,4 +16,4 @@ cap = [sweep(rect2d(0.5, 0.17), [(x * 1.06, 0, 4.72 + lift(x)) for x in _gx], up
 plaque = box(0.5, 0.12, 0.66, at=(0, -0.02, 4.02)) | m_dark()
 plaque_gold = [box(w, 0.15, h, at=(x, -0.02, z)) for (w, h, x, z) in [(0.56, 0.05, 0, 4.36), (0.56, 0.05, 0, 3.7), (0.05, 0.7, -0.27, 4.02), (0.05, 0.7, 0.27, 4.02)]] | m_gold()
 rope = [sweep(circle2d(0.085 - 0.03 * abs(k + 0.5) / 7, segs=8), [(k * 0.27, -0.14, 3.02 + 0.007 * k * k), (k * 0.27 + 0.29, -0.14, 3.02 + 0.007 * (k + 1) * (k + 1))], up=(0, 0, 1)) for k in [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]] | m_rope()
-shide = [sheet([[(-1.35 + 0.65 * i + 0.05 * (j % 2) + 0.1 * a, -0.16, 2.98 - 0.12 * j) for a in range(2)] for j in range(5)], t=0.008) for i in range(5)] | m_white()
+shide = [sheet([[(-1.35 + 0.65 * i + 0.05 * (j % 2) + 0.1 * a, -0.16, 3.02 + 0.096 * (0.65 * i - 1.35) ** 2 - 0.12 * j) for a in range(2)] for j in range(5)], t=0.008) for i in range(5)] | m_white()

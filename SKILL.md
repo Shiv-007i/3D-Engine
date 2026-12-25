@@ -19,6 +19,7 @@ node "{ENGINE}/cli.mjs" building my_house             make it
 node "{ENGINE}/cli.mjs" character my_hero             make it
 node "{ENGINE}/cli.mjs" grass my_field                make it
 node "{ENGINE}/cli.mjs" animation my_moves            make it
+node "{ENGINE}/cli.mjs" faults my_model.glb           what floats, stops short, flickers or has holes, in a few words
 node "{ENGINE}/cli.mjs" check                         what works on this computer
 node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes and warnings
 node "{ENGINE}/cli.mjs" view my_tree                  walk round it in the browser

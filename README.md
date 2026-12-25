@@ -22,76 +22,67 @@ The agent never sees the thousands of points of a model. It writes the short fil
 | a character in clothes we already have | 400 letters | a person of 37,000 triangles with bones and moving cloth |
 | a lantern | 2,100 letters | a painted model with baked light |
 | a whole house | 8,600 letters | the same, with collision boxes |
-| **new clothes for a character** | **19,500 letters of Python** | the weak spot, see step 2 below |
+| new clothes for a character | 19,500 letters of Python | an outfit of about 60 pieces, the dearest thing here |
 
 These are sizes of the example files in `3d/`, not measured tokens.
 
-## What is built
+## The pipelines
 
-| | Pipeline | Makes | How, in short | State |
-|---|---|---|---|---|
-| **Modelling** | [Buildings](pipelines/buildings/GUIDE.md) | houses, gates, walls, bridges, props | text recipe → Sculta makes the shape → painted textures → soft light baked in Blender → packed and checked | works, needs Blender |
-| | [Trees](pipelines/trees/GUIDE.md) | trees and forests of hundreds | leaf clouds placed in the crown, a branch grown back from each | works |
-| | [Grass](pipelines/grass/GUIDE.md) | meadows that bend in wind and under feet | tiles from ProcThreeTree, sorted so that far grass is cheap | works |
-| | Sculpting | animals, rocks, soft shapes | | **not built yet**, tried once: step 1 |
-| **Characters** | [Characters](pipelines/characters/GUIDE.md) | people with bones and moving cloth | body from MPFB, about 60 pieces of clothing cut to it, painted, packed, tested while moving | works for bodies close to the example |
-| | [Open faces](runtime/face.js) | an anime face that blinks, smiles and talks | from Humanoit | works, heavy: one or two at a time |
-| **Animation** | [Sword fighting](runtime/motion.js) | 44 cuts, combos, walking, running, jumping | written by hand, computed from the real speed | works, best movement here |
-| | [Clips](pipelines/animations/GUIDE.md) | everyday movement | free clips moved onto our bones | works, rather plain |
-| **For the game** | [runtime/](runtime) | cloth, wind, forests, grass, anime shading, sword light, petals | JavaScript for Three.js | works |
+Every pipeline works the same way: it reads one job file, runs only the steps that changed, checks the result and prints one line: `ok`, `needs_work` with the problems, or `failed` with the reason.
+
+### Buildings: houses, gates, walls, bridges, props
+
+1. **Shape:** [Sculta](https://github.com/wrong-nebula/sculta), a free modelling program made for AI agents, turns the text recipe into a model.
+2. **Textures:** free scans from Poly Haven, smoothed like brush work and tinted to the colours in the job.
+3. **Light:** Blender works out the soft light once and stores it in a picture, so the game need not.
+4. **Pack and check:** a near and a far version, boxes for collisions, a budget for triangles and file size.
+
+About 100 seconds for a house. Needs Blender. [Guide](pipelines/buildings/GUIDE.md)
 
 ![A house from the building pipeline](3d/out/house_01/house_01.webp)
-![A samurai from the character pipeline](3d/out/crimson_ronin/crimson_ronin.webp)
+
+### Trees and forests
+
+1. **Grow:** clouds of leaves are spread through the crown, then a branch grows back from each.
+2. **Leaves:** the picture for one leaf card is drawn.
+3. **Far tree:** the tree is photographed from sixteen sides; far away it is only that picture.
+
+About 10 seconds a tree, no Blender. Leaves are stored in random order, so distant trees simply draw fewer. [Guide](pipelines/trees/GUIDE.md)
+
 ![A cherry tree from the tree pipeline](3d/out/sakura_pink/sakura_pink.webp)
 
-## What is still to build, in this order
+### Grass
 
-One step at a time. The next begins when the one before is used and liked.
+One tile of real blades, made with ProcThreeTree and repeated round the camera. It bends in the wind and under feet. [Guide](pipelines/grass/GUIDE.md)
 
-### Step 1: modelling and sculpting (now)
+### Characters
 
-![A fox made from one short text](docs/proof/sculpting.webp)
+1. **Body:** MPFB, a free Blender add-on, makes a body with bones.
+2. **Clothes:** about 60 pieces are cut round that body.
+3. **Paint:** all colours and folds go into one picture.
+4. **Test:** the character runs, stops and spins without a browser, and the program measures whether the cloth goes through the body.
 
-**No new modelling engine is needed.** [Sculta](https://github.com/wrong-nebula/sculta) is free, open, made for AI agents and already in here, but only the building pipeline uses it.
-This fox came from [one text of 1,700 letters](docs/proof/fox.sculta), on the first try, in under 3 seconds, without Blender. It joins soft shapes together like clay (`smooth_add`).
-What it lacks shows what to build: it has plain colours, no textures, no light version, no bones, and its white bib is just a ball stuck on.
+Clothes fit bodies close to the example; other builds are not solved. Needs Blender and MPFB. [Guide](pipelines/characters/GUIDE.md)
 
-To build: **`node cli.mjs model <id>`**, for any single thing, without Blender.
+![A samurai from the character pipeline](3d/out/crimson_ronin/crimson_ronin.webp)
 
-1. `3d/models/<id>.sculta` in, `<id>.glb` out, with a picture and a report like every other pipeline.
-2. Finishing: UVs, small textures, a light version for far away, collision shape, a triangle budget.
-3. The same finishing for a model from anywhere: `node cli.mjs finish some.glb`.
-4. A small library of ready parts, placed by meaning and not by numbers: panel, handle, bolt row, leg, ear, tail, eye. Fewer letters, fewer mistakes.
-5. Warnings from Sculta count as errors: a bevel that was far too big was once quietly changed, ruined the shape and still replaced the good file.
+### Movement
 
-**Done when** a crate, an animal, a rock, a weapon and a piece of furniture each come out good enough to use, from under 2,000 letters each.
+- **Sword fighting:** 44 cuts written by hand, with combos. Steps, runs and jumps are worked out from the real speed. It fits any character with Mixamo's bones. [Code](runtime/motion.js)
+- **Clips:** free recorded movements are moved onto our bones and checked for sliding feet. [Guide](pipelines/animations/GUIDE.md)
 
-What it will not do: fine skin, wrinkles or realistic faces. For those, use a picture-to-3D tool or Blender, then `finish`.
+![Clips from the animation pipeline](3d/out/ronin_moves/ronin_moves.webp)
 
-### Step 2: characters
+### Faces and hair
 
-Today a person in known clothes takes 400 letters, but new clothes take 19,500, and they only fit one build.
+- **Open anime face** that blinks, smiles and talks, from Humanoit. Heavy: one or two at a time. [Code](runtime/face.js)
+- **Hair cards** for realistic heads, with the outside tool mesh-2-hair: `node cli.mjs hair <head.glb>`
 
-1. Cut clothes from the body's own measurements, so that one outfit fits short, tall, slim and heavy people.
-2. Turn the pieces in `outfits/ronin.py` into a wardrobe: coat, robe, trousers, belt, hat, cape, armour, each with a few settings.
-3. Then an outfit is a short list in the character's file, under 1,000 letters, and no Python.
-4. Hair and lighter faces; a simple version for crowds.
-5. Bones for animals and creatures from step 1.
+![Open faces](docs/proof/faces.webp)
 
-**Done when** four different bodies in three outfits pass the cloth test **and** look right in the picture.
+### In the game
 
-### Step 3: animation
-
-1. Describe a movement in a few lines (poses, timing, weight) instead of code.
-2. Everyday movement as lively as the sword fighting: talk, sit, carry, work.
-3. Walks for four legs, birds and creatures.
-4. The same test pictures for every movement, so that old and new can be compared.
-
-**Done when** a new move takes under 1,000 letters and the owner likes it in the game, not only in numbers.
-
-### Not planned
-
-A modelling engine of our own, an image-to-3D model of our own, a website. Good free ones exist: [Modly](https://github.com/lightningpixel/modly) is a desktop app that makes models from pictures (read about, not tried here).
+[`runtime/`](runtime) holds what a Three.js game loads: moving cloth, one wind for everything, forests, grass, anime shading, sword light and petals.
 
 ## Try it
 

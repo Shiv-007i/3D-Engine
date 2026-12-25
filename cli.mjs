@@ -21,6 +21,7 @@ const HELP = `3d engine. Run from the project's folder:
   poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
   film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]   a real video of a page, a game or a film scene, picture by picture
   model <file.js> [export] [sheet.webp]   a model written in code from every side: size, triangles, open edges, faces turned the wrong way
+  page <site>                makes index.html and style.css of a scroll website from sites/<site>/page.json: short words in, a finished page out
   monkey <address>           plays or uses it like an impatient child, laptop and phone: buttons, all keys, pause, window sizes, swipes; says what broke
   judge <address> [sheet]   all moments of a website or a game on one sheet, laptop and phone, with errors, the true cost of a picture, and freezes. A game plays itself with ?auto=1
   visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
@@ -94,6 +95,7 @@ async function main() {
     const [name = 'default', sheet = 'model.webp'] = rest[1]?.endsWith('.webp') ? [undefined, rest[1]] : rest.slice(1), seen = await (await import('./shared/model.mjs')).model(path.resolve(project, rest[0]), name, path.resolve(project, sheet)); process.exitCode = seen.problems.length ? 1 : 0;
     return console.log(JSON.stringify(seen, null, 1));
   }
+  if (command === 'page') { console.log(JSON.stringify((await import('./shared/page.mjs')).page(rest[0] ?? ''), null, 1)); return; }
   if (command === 'monkey') {
     if (!/^https?:/.test(rest[0] ?? '')) throw new Error('monkey needs an address. For example: monkey http://localhost:5173/');
     const seen = await (await import('./shared/monkey.mjs')).monkey(rest[0]); process.exitCode = seen.problems.length ? 1 : 0;

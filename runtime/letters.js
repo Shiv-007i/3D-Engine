@@ -22,6 +22,9 @@ export function thinned(loop, off) {
 }
 const area = (p) => p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0) / 2;
 
+// loops cut out of a plate, holes and all: one geometry for each separate piece
+export function plates(loops, deep = 0.2, slope = 0.012) { const big = [...loops].sort((a, b) => abs(area(b)) - abs(area(a))), sign = Math.sign(area(big[0] ?? [[0, 0]])), outer = big.filter((l) => Math.sign(area(l)) === sign), holes = big.filter((l) => Math.sign(area(l)) !== sign), within = ([x, y], l) => { let k = false; l.forEach(([ax, ay], i) => { const [bx, by] = l[(i + 1) % l.length]; if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) k = !k; }); return k; }; return outer.map((o) => slab(o, holes.filter((q) => within(q[0], o)), -deep / 2, deep / 2, slope)); }
+
 // the skin over loops [[x, y], ...]. cell: how fine; rim: the flat welded seam round it
 export function balloon(loops, { cell = 1 / 58, puff = 0.8, rim = 0.016, turns = 130 } = {}) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const l of loops) for (const [x, y] of l) { x0 = min(x0, x); y0 = min(y0, y); x1 = max(x1, x); y1 = max(y1, y); } if (!(x1 > x0)) throw new Error('letters: there is nothing to inflate; is the font loaded, has it this sign?');
@@ -61,6 +64,6 @@ export function createType(font, { weight = 400, pixels = 360 } = {}) {
   return { font, cap, trace,
     has(char) { return trace(char).loops.length > 0; },
     balloon(char, options = {}) { const t = trace(char); return once(`b${char}${JSON.stringify(options)}`, () => ({ char, width: t.width, geometry: balloon(t.loops, options) })); },
-    block(char, { deep = 0.2, slope = 0.012 } = {}) { const t = trace(char); return once(`s${char}${deep},${slope}`, () => { const big = [...t.loops].sort((a, b) => abs(area(b)) - abs(area(a))), sign = Math.sign(area(big[0] ?? [[0, 0]])), outer = big.filter((l) => Math.sign(area(l)) === sign), holes = big.filter((l) => Math.sign(area(l)) !== sign), within = ([x, y], l) => { let k = false; l.forEach(([ax, ay], i) => { const [bx, by] = l[(i + 1) % l.length]; if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) k = !k; }); return k; }, parts = outer.map((o) => slab(o, holes.filter((q) => within(q[0], o)), -deep / 2, deep / 2, slope)); return { char, width: t.width, parts, geometry: parts[0] }; }); },
+    block(char, { deep = 0.2, slope = 0.012 } = {}) { const t = trace(char); return once(`s${char}${deep},${slope}`, () => { const parts = plates(t.loops, deep, slope); return { char, width: t.width, parts, geometry: parts[0] }; }); },
     line(text) { c.font = face; const signs = [...text]; return { letters: signs.map((char, i) => { const width = c.measureText(char).width / pixels; return { char, width, x: c.measureText(signs.slice(0, i + 1).join('')).width / pixels - width }; }), width: c.measureText(text).width / pixels }; } };
 }

@@ -19,6 +19,10 @@ let running = null;      // the report of the build that is going on
 // a build that stops on the way says so in its report, or yesterday's "ok" would still stand there
 export function failed(error) { if (running) fs.writeFileSync(running.file, JSON.stringify({ ...running.report, status: 'failed', error: error.message.slice(0, 600) }, null, 2) + '\n'); }
 
+// what an asset is made of, so that nobody has to search before selling a game with it. The whole list is docs/licences.md
+const PH = 'Poly Haven textures: CC0', SOURCES = { buildings: [PH, 'shape: your own .sculta file'], trees: [PH, 'shape and leaves: made by this engine from your job file'], grass: ['ProcThreeTree at 88284c2: MIT, what it makes too'], characters: ['body and bones from MPFB: exported models CC0', 'clothes: made by this engine; the two example samurai are for learning, make your own look for a game'], animations: ['Mesh2Motion clips at 342da14: CC0', 'sword moves: own work of this engine'] };
+export const sourcesOf = (kind) => SOURCES[kind] ?? [];
+
 export function open(project, kind, id) {
   const root = path.join(project, '3d'), jobFile = path.join(root, kind, `${id}.json`);
   if (!fs.existsSync(jobFile)) throw new Error(`${slashes(jobFile)} does not exist. Make it with: new ${kind.replace(/([^s])s$/, '$1')} ${id}`);
@@ -68,7 +72,7 @@ export function open(project, kind, id) {
 
   function finish({ files, metrics, problems, ...more }) {
     const near = (f) => slashes(path.relative(project, f));
-    const report = { asset: id, kind, ...more, status: problems.length ? 'needs_work' : 'ok', files: files.map(near), preview: near(`${path.join(out, id)}.webp`), metrics, problems };
+    const report = { asset: id, kind, ...more, status: problems.length ? 'needs_work' : 'ok', files: files.map(near), preview: near(`${path.join(out, id)}.webp`), metrics, problems, sources: sourcesOf(kind) };
     fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n'); running = null;
     console.log(JSON.stringify({ ...report, seconds }));
     process.exitCode = problems.length ? 1 : 0;

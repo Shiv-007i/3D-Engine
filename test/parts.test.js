@@ -1,0 +1,29 @@
+// Hulls, rocks and the joining of parts: numbers that eyes would notice
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { hull, rock, island, rail, rope } from '../runtime/parts.js';
+import { still } from '../runtime/merge.js';
+import { misfit } from '../pipelines/characters/run.mjs';
+import { sourcesOf } from '../shared/steps.mjs';
+
+const good = (g) => ['position', 'normal', 'color'].every((n) => !g.attributes[n] || g.attributes[n].array.every(Number.isFinite)), box = (g) => { g.computeBoundingBox(); return g.boundingBox; };
+test('hull: right size, looks outward, the stern is closed, the deck lies inside', () => {
+  for (const [long, wide] of [[4, 1.6], [24, 7], [120, 18]]) { const h = hull({ long, wide }), b = box(h.geometry), s = b.getSize(new THREE.Vector3()), ray = new THREE.Raycaster(), m = new THREE.Mesh(h.geometry, new THREE.MeshBasicMaterial());
+    assert.ok(good(h.geometry) && Math.abs(s.z - wide) < wide * 0.12 && s.x > long * 0.95 && s.x < long * 1.3, `${s.toArray()}`); const deck = h.at(0.4); assert.ok(deck.half > wide * 0.35 && deck.half < wide / 2 && deck.rim > deck.y);
+    // looked at from behind and from both sides, the first thing hit must face the eye: FrontSide lets no ray through a turned face
+    for (const [from, way] of [[[-long * 2, 0.05 * wide, 0.1 * wide], [1, 0, 0]], [[0, 0.05 * wide, long], [0, 0, -1]], [[0, 0.05 * wide, -long], [0, 0, 1]]]) { ray.set(new THREE.Vector3(...from), new THREE.Vector3(...way)); const hit = ray.intersectObject(m)[0]; assert.ok(hit && (way[0] ? hit.point.x < -long * 0.4 : Math.abs(hit.point.z) > wide * 0.3), `open from ${from}`); } }
+});
+test('rocks and islands: finite, wet at the foot, level on top, ships are kept off every boulder', () => {
+  assert.ok(good(rock({ size: [3, 2, 3], wet: 0 }))); const i = island({ radius: 24, high: 8 }), b = box(i.geometry); assert.ok(good(i.geometry) && b.max.y < 9 && b.max.y > 6); const p = i.geometry.attributes.position; let far = 0; for (let k = 0; k < p.count; k++) if (p.getY(k) > -0.5) far = Math.max(far, Math.hypot(p.getX(k), p.getZ(k))); assert.ok(far <= i.shore * 1.03, `${far} ${i.shore}`);
+  assert.ok(good(rail([[0, 0, 0], [5, 0, 0], [5, 0, 5]])) && good(rope([0, 5, 0], [6, 1, 0])));
+});
+test('still: many parts become few, nothing moves, nothing kept is touched, mirrored parts keep their outside', () => {
+  const g = new THREE.Group(), spin = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); g.position.set(5, 0, 0); g.add(spin); spin.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: i * 999, roughness: 0.61 })); m.position.set(i, 0, 0); if (i % 3 === 0) m.scale.x = -1; g.add(m); } g.add(new THREE.Mesh(new THREE.SphereGeometry(), new THREE.MeshStandardMaterial({ emissive: 0xffaa00 }))); const lamp = new THREE.PointLight(); g.add(lamp);
+  const size = () => new THREE.Box3().setFromObject(g), before = size(); still(g, { keep: [spin] }); const after = size(); assert.deepEqual(g.userData.joined, { before: 61, after: 2 }); assert.ok(before.min.distanceTo(after.min) < 1e-5 && before.max.distanceTo(after.max) < 1e-5); assert.ok(spin.parent === g && spin.children.length === 1 && lamp.parent === g);
+  const ray = new THREE.Raycaster(new THREE.Vector3(5 + 3, 0, 9), new THREE.Vector3(0, 0, -1)); g.updateMatrixWorld(true); assert.ok(Math.abs(ray.intersectObject(g)[0].point.z - 0.5) < 1e-5);
+});
+test('a body that does not fit the outfit is named; every kind of asset names its sources', () => {
+  assert.equal(misfit({ outfit: 'ronin', body: { height: 0.62, weight: 0.42, muscle: 0.62 } }).length, 0); assert.equal(misfit({ outfit: 'ronin', body: { height: 0.3, weight: 0.25, muscle: 0.35 } }).length, 3); for (const k of ['buildings', 'trees', 'grass', 'characters', 'animations']) assert.ok(sourcesOf(k).length);
+});

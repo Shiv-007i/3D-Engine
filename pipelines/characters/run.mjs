@@ -13,6 +13,10 @@ import { paint } from './paint.mjs';
 const here = (name) => path.join(ENGINE, 'pipelines/characters', name);
 const NEEDED = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', ...['Left', 'Right'].flatMap((s) => ['Shoulder', 'Arm', 'ForeArm', 'Hand', 'HandThumb1', 'HandIndex1', 'UpLeg', 'Leg', 'Foot', 'ToeBase'].map((b) => s + b))];
 
+// the outfit has fixed measures; outside this range numbers can look fine while plates hang at the elbows (tried, see GUIDE.md)
+const FITS = { ronin: { height: 0.62, weight: 0.42, muscle: 0.62 } }, LEEWAY = 0.13;
+export const misfit = ({ outfit, body = {} }) => Object.entries(FITS[outfit] ?? {}).filter(([k, v]) => body[k] !== undefined && Math.abs(body[k] - v) > LEEWAY).map(([k, v]) => `the outfit ${outfit} is made for ${k} ${v}, this body has ${body[k]}: look at hat, cloak and shoulders in the picture`);
+
 export async function check(job, file) {
   const io = await gltf(), doc = await io.read(file), root = doc.getRoot(), problems = await standardErrors(file), b = job.budget;
   const skin = root.listSkins()[0], names = skin?.listJoints().map((j) => j.getName()) ?? [];
@@ -49,7 +53,7 @@ export async function run(project, id) {
     tool('model', BLENDER, ['-b', '--python-exit-code', '1', '-P', here('build.py'), '--', jobFile, model]));
   await step('paint', [here('paint.mjs'), here('regions.json')], [job.colours, job.crest], [picture], () => paint(job, picture));
   await step('pack', [model, picture, here('pack.mjs')], 0, [done], () => pack({ model, picture, out: done }));
-  const result = await check(job, done);
+  const result = await check(job, done); result.problems.push(...misfit(job));
   await step('preview', [done, ...['viewer/main.js', 'viewer/character.js', 'runtime/anime.js', 'runtime/cloth.js', 'runtime/moves.js', 'shared/preview.mjs'].map((f) => path.join(ENGINE, f))], 0, [`${out}.webp`],
     () => preview(root, `${out}.webp`, ['view=body&turn=0', 'view=body&turn=90', 'view=body&turn=180', 'view=portrait', 'view=body&turn=90&move=1&at=3.8', 'view=body&turn=150&move=1&at=3.8', 'view=body&turn=90&move=1&at=6.6', 'view=body&turn=35&pose=guard'].map((v) => `asset=${id}&${v}`)));
   finish({ files: [done], ...result });

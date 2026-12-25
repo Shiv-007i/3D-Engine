@@ -14,6 +14,9 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **how to think with this engine** (first of all) | [hints.md](hints.md) | - |
 | **no freezes** | the head of [`warm.js`](../runtime/warm.js) | `runtime/warm.js` |
 | **see all moments on one sheet** | - | `node cli.mjs judge <address>` |
+| **hulls, rocks, islands, railings, ropes; smoke and spray** | the heads of [`parts.js`](../runtime/parts.js) and [`drift.js`](../runtime/drift.js) | `runtime/parts.js` |
+| **hundreds of parts, but few draw calls** | the head of [`merge.js`](../runtime/merge.js) | `runtime/merge.js` |
+| what this engine can and cannot do | [the table](hints.md#what-it-can-do-and-what-it-cannot) | - |
 | **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js) | `runtime/ocean.js` |
 | **cups, bowls, glaze, gold in the cracks** | the head of [`cup.js`](../runtime/cup.js) | `runtime/cup.js` |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |

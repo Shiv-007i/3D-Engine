@@ -11,6 +11,21 @@ The engine gives you what is hard and always the same: water, cups, broken piece
 3. Do not lay your own copy over ours (a second moon, a second wake, a second fog). Two halves fight each other. If ours is too weak, change its settings.
 4. Steer through the functions, not through `uniforms`. One number moves everything together: `ocean.mood('night', part)` changes sky, water, foam, haze and light at once, so they always fit.
 
+## What it can do, and what it cannot
+
+This is no AI that turns a sentence or a photo into a model. It is a workshop: parts and machines made of numbers, which you put together.
+
+| It has it, use it | You put it together from its parts | It cannot; do not promise it |
+|---|---|---|
+| sea, sky, floating ships, lighthouse beam (`ocean.js`) | a whole ship: `hull` + boxes + `rail` + `rope` + `still` | a model from a photo or a sentence |
+| Japanese cups that break and are mended (`cup.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people, faces, animals |
+| hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
+| breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, shops, streets from recipes: `building` | clothes that fit every body: only near the example |
+| studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js` | walking and running as good as a big game |
+| smoke, spray, steam, dust, embers (`drift.js`) | trees, meadows, sword fighters from job files | sound |
+
+What is missing you build yourself with plain three.js. That is fine: the engine never stands in the way.
+
 ## A page with one thing in the middle
 
 - `createStage` reads the page: one `<section data-shot="name">` for each picture, one shot of the same name with `eye`, `look`, `lens` and `side`. `side` is where the words stand; the object moves to the other half by itself.
@@ -29,6 +44,7 @@ The engine gives you what is hard and always the same: water, cups, broken piece
 ## A sea with ships
 
 - `ocean.float(ship, { long, wide, deep })` gives heave, roll, lean in turns, bow wave and wake. The bow looks along +x. Do not move the ship yourself: give `gas` and `helm`.
+- A ship in ten minutes: `hull({ long, wide })` gives the body and `at(0 to 1)` gives the deck, so house, mast and `rail` find their place. Then spend an hour on what makes it *this* ship. `createDrift({ kind: 'smoke' })` for the funnel, `'spray'` for the bow.
 - `ocean.shore(x, z, radius)` for every rock: ships slide along, never stick. Buoys: `y = ocean.height(x, z)`.
 - `ocean.mood('dusk')`, then every picture `ocean.mood('night', small part)`, or set it in steps along the voyage. Wind 7 to 10 is alive, 12 and more is dangerous weather.
 - `ocean.lighthouse({ at })` gives beam, haze and light on the water. Build the tower round it.
@@ -37,4 +53,4 @@ The engine gives you what is hard and always the same: water, cups, broken piece
 
 ## Speed, in one line each
 
-Merge what does not move. Never change the number of lights (never hide a light, set its intensity to 0). `await warm(renderer, scene, camera)` from `warm.js` builds hidden things before the start; `createStage` does it by itself. Pixel ratio at most 1.75.
+Merge what does not move: `still(group, { keep: [moving things] })` from `merge.js` does it in one line, 200 parts become 5. Never change the number of lights (never hide a light, set its intensity to 0). `await warm(renderer, scene, camera)` from `warm.js` builds hidden things before the start; `createStage` does it by itself. Pixel ratio at most 1.75.

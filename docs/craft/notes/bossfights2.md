@@ -44,7 +44,7 @@ Every action except *Nioh 1*’s Living Weapon (replaced by Yokai Shift) costs K
 2. Start each boss from one skill test (parry, dodge, jump), then design its weapon and yokai shape around that test.
 3. Give bosses 5+ distinct moves driven by distance and prior attacks, branching after 1–2 familiar openers.
 4. Keep enemy and player speeds matched so attacks never trap players inside uncancelable recovery.
-5. Make every unblockable, grab, and sweep share one fixed color, glyph, or posture cue (add a crisp 危-style marker if ASCII/pixel motion gets busy).
+5. Make every unblockable, grab, and sweep share one fixed color, glyph, or posture cue (add a crisp 危-style marker if the picture gets busy).
 6. Show reach with in-world slash trails or ground indicators rather than only text warnings.
 7. Never break core combat rules on a boss (if enemies normally stagger or bleed, bosses should honor or clearly telegraph exceptions).
 8. Put a quiet recovery threshold before the arena, clear visual scale on the boss, and matched heavy/light sound cues.

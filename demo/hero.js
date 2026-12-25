@@ -2,7 +2,7 @@
 import { B, Combos } from '../runtime/combos.js';
 
 const BODY = { radius: 0.32, height: 1.84, step: 0.46 }, LOW = { ...BODY, height: 1.05 }, WALK = 2.2, RUN = 5.6, SPRINT = 7, JUMP = 6.1, RISE = 15, FALL = 25, GRACE = 0.12;
-// The numbers above are those of KAGE. The poses were made for them: at 4 m/s he hung between walking and running and looked like neither.
+// The poses were made for the speeds above: at 4 m/s he hung between walking and running and looked like neither.
 const lerp = (a, b, t) => a + (b - a) * t, towards = (a, b, most) => a + Math.max(-most, Math.min(most, b - a)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Hero {

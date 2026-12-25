@@ -1,0 +1,18 @@
+# sitting fox, stylised. Metres, Z up, looks towards -Y, stands on 0.
+def m_fur(p) = mat(p, "fur", color=(0.80, 0.30, 0.08), roughness=0.9)
+def m_white(p) = mat(p, "white", color=(0.93, 0.88, 0.80), roughness=0.9)
+def m_black(p) = mat(p, "black", color=(0.04, 0.03, 0.03), roughness=0.35)
+_haunch = sphere(0.13) | scale(1.05, 1.15, 0.95) | move(0, 0.07, 0.125)
+_chest = sphere(0.1) | scale(0.95, 0.9, 1.5) | rot(12, 0, 0) | move(0, -0.03, 0.24)
+_head = sphere(0.1) | scale(1.05, 0.95, 0.9) | move(0, -0.07, 0.44)
+_snout = cone(0.052, 0.014, 0.12) | rot(97, 0, 0) | move(0, -0.18, 0.415)
+_thighs = [sphere(0.075) | scale(0.7, 1.15, 1) | move(0.1 * a, 0.02, 0.085) for a in [-1, 1]]
+_legs = [cone(0.03, 0.036, 0.2) | move(0.05 * a, -0.09, 0.115) for a in [-1, 1]]
+_paws = [sphere(0.036) | scale(0.95, 1.4, 0.75) | move(0.05 * a, -0.115, 0.03) for a in [-1, 1]]
+_ears = [cone(0.042, 0.004, 0.13) | scale(1, 0.5, 1) | rot(8, 14 * a, 0) | move(0.062 * a, -0.05, 0.56) for a in [-1, 1]]
+body = _haunch | smooth_add(_chest, 0.08) | smooth_add(_head, 0.045) | smooth_add(_snout, 0.04) | smooth_add(_thighs, 0.03) | smooth_add(_legs, 0.03) | smooth_add(_paws, 0.02) | smooth_add(_ears, 0.015) | decimate(0.4) | smooth(60) | m_fur()
+_path = bezier([(0.02, 0.17, 0.07), (0.2, 0.32, 0.05), (0.34, 0.1, 0.07), (0.27, -0.08, 0.12)], segs=20)
+tail = sweep(circle2d(0.05, segs=16), _path, scales=[0.5, 1.1, 1.5, 1.35, 0.6], cap="round") | smooth(60) | m_fur()
+bib = sphere(0.075) | scale(0.85, 0.5, 1.35) | rot(12, 0, 0) | move(0, -0.095, 0.27) | smooth(60) | m_white()
+nose = sphere(0.014, segs=12) | move(0, -0.243, 0.41) | m_black()
+eyes = [sphere(0.0135, segs=12) | move(0.042 * a, -0.155, 0.463) for a in [-1, 1]] | m_black()

@@ -1,6 +1,8 @@
 # For AI agents working on this repo
 
 - **Using** the engine in another project: read [SKILL.md](SKILL.md). **Changing** the engine: read this, then [docs/story.md](docs/story.md), which tells what was tried and failed.
+- **What to build next** is in [README.md](README.md), "What is still to build": modelling and sculpting first, then characters, then animation. Few tokens for the user is the aim: measure how many letters a job file needs.
+- This repo is a tool of its own. Nothing about any particular game belongs in it.
 - One way in: `node cli.mjs`. Each pipeline is `pipelines/<kind>/run.mjs` with a GUIDE.md beside it; what they share is in `shared/`; what a game loads is in `runtime/`.
 - `3d/out/<id>/report.json` tells how the last build went: `running`, `ok`, `needs_work` (made, but a check failed) or `failed` (with the error). Look at the picture too; numbers do not see ugly.
 - After a change: `npm test` (about a minute). After a change to clothes: `node pipelines/characters/clipping.mjs crimson_ronin`. After a change to movement: play `node cli.mjs demo`.

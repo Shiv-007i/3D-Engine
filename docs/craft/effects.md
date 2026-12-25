@@ -82,7 +82,6 @@ HoYoverse's own warning about frost: it should not look like a recoloured flame 
 - All sparks in one draw call, all crescents in a second. A pool of fixed size; nothing is created during the fight.
 - Halve the sparks when more than three enemies fight. Drop the fade first, never the sign.
 - Ask in grey: hero, danger, everything else. Nothing decorative may be as bright as danger.
-- Behind a letter curtain, thin lines and pale smoke vanish. Use **large, bright, short** shapes there (ours).
 
 ## Libraries, only if your project needs them
 

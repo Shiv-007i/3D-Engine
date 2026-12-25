@@ -1,4 +1,4 @@
-// Forty-odd sword moves written by hand for the samurai game KAGE, and the state that plays them.
+// Forty-odd sword moves written by hand, and the state that plays them.
 // Nothing here knows about bones or meshes: motion.js puts them on a character.
 import * as THREE from 'three';
 

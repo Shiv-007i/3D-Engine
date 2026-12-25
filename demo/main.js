@@ -148,7 +148,7 @@ async function start() {
       // left alone it comes round behind him by itself, but never when he runs towards it
       const off = Math.atan2(Math.sin(hero.yaw + Math.PI - view.yaw), Math.cos(hero.yaw + Math.PI - view.yaw));
       if (view.idle > 1 && hero.speed > 2 && Math.abs(off) < 2.2) view.yaw += off * Math.min(1, dt * 0.9);
-      // as in KAGE: the camera trails him with weight, goes back and opens up when he runs, steps aside in a fight, and every cut knocks it
+      // the camera trails him with weight, goes back and opens up when he runs, steps aside in a fight, and every cut knocks it
       const fast = Math.min(1, Math.max(0, (hero.speed - 2.6) / 2.9)); wide = THREE.MathUtils.lerp(wide, fast, ease(3.2, dt)); duel = THREE.MathUtils.lerp(duel, motion.attacking ? 1 : 0, ease(motion.attacking ? 5 : 1.6, dt));
       if (Math.hypot(pivot.x - hero.p.x, pivot.z - hero.p.z) > 4) pivot.set(hero.p.x, hero.p.y + 1.4, hero.p.z);
       const trail = ease(11 - 3.5 * fast, dt); pivot.x += (hero.p.x - pivot.x) * trail; pivot.z += (hero.p.z - pivot.z) * trail; pivot.y += (hero.p.y + 1.4 + motion.sword.body.hop * 0.62 - pivot.y) * ease(hero.onGround ? 7 : 4.5, dt);

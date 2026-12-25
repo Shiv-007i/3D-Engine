@@ -46,7 +46,7 @@ Three of the four games tie tension directly to player fragility rather than lon
 2. Keep enemies as deadly as the player so winning relies on reading attacks, not soaking damage [https://www.mcvuk.com/business-news/askiisoft-katana-zero/] [https://en.wikipedia.org/wiki/Bushido_Blade_(video_game)].
 3. Add a refilling slow-motion meter that also slows the soundtrack to make fast strikes readable [https://en.wikipedia.org/wiki/Katana_Zero].
 4. Allow bullet deflection, dodging, and environmental kills (traps, throwables) in compact single-screen rooms [https://en.wikipedia.org/wiki/Katana_Zero] [https://shacknews.com/article/110713/katana-zero-interview-one-hit-kills-make-you-feel-badass].
-5. Use a single unifying visual filter—monochrome contrast or a neon glow—to blend mismatched sprites or ASCII assets cleanly [https://www.mcvuk.com/business-news/askiisoft-katana-zero/] [https://en.wikipedia.org/wiki/Trek_to_Yomi].
+5. Use a single unifying visual filter—monochrome contrast or a neon glow—to blend mismatched sprites cleanly [https://www.mcvuk.com/business-news/askiisoft-katana-zero/] [https://en.wikipedia.org/wiki/Trek_to_Yomi].
 6. Flash a bright kill signal (like *Bushido Blade*'s yellow flash) on fatal blows to confirm hits immediately without needing heavy gore [https://en.wikipedia.org/wiki/Bushido_Blade_(video_game)].
 7. Model three distinct stances (high, neutral, low) or clear visual guards so players counter posture—such as thrusting through horizontal blocks [https://en.wikipedia.org/wiki/Bushido_Blade_(video_game)] [https://en.wikipedia.org/wiki/Trek_to_Yomi].
 8. Include one damage-fed Rage meter if multi-hit fights exist, rewarding risk and creating comeback swings [https://en.wikipedia.org/wiki/Samurai_Shodown].

@@ -1,7 +1,7 @@
-// Which presses in which order give which sword move of swordplay.js. From the samurai game KAGE.
+// Which presses in which order give which sword move of swordplay.js.
 export const B = { up: 1, down: 2, left: 4, right: 8, square: 16, triangle: 32, cross: 64, circle: 128 };
 
-// Every combo in the game. This one table drives the fighting and the list on screen.
+// Every combo there is. This one table drives the fighting and the list on screen.
 //
 // A step is written as [where +] button. Buttons: S square, T triangle, X cross, O circle.
 // Where: u up, d down, h left or right, q a roll of the thumb from down to a side, uu up twice, r out of a roll,

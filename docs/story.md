@@ -16,7 +16,7 @@ For the next agent. Read this before changing a pipeline: most ideas that look n
 
 ## The second try at movement
 
-"Everything looks pretty, but the motion is not great and the cloth is not great", said the owner when the old game's system ran on the new samurai. The cuts were fine; walking and running were sine waves, and one sees that.
+"Everything looks pretty, but the motion is not great and the cloth is not great", said the owner when the hand-written movement ran on the new samurai. The cuts were fine; walking and running were sine waves, and one sees that.
 
 - **What we compared:** motion matching ([orangeduck](https://github.com/orangeduck/Motion-Matching), MIT), Kimodo (20 GB, too big for a laptop), DigiHuman (webcam to Unity), HY-Motion, Bandai Namco and LAFAN1 (licences that forbid selling).
 - **What we took:** motion matching, written again for the browser in 100 lines (`runtime/steps.js`), with 7 minutes of recorded people. Walking and standing come from 100STYLE, running, stopping and turning from Carnegie Mellon.
@@ -26,9 +26,9 @@ For the next agent. Read this before changing a pipeline: most ideas that look n
 
 ## The first try at movement
 
-The first animation pipeline took clean, free clips, moved them to our skeleton without errors, and measured feet, loops and blade. Everything passed, and the owner found it boring. The older game, whose samurai has no clips at all, felt alive. We measured both:
+The first animation pipeline took clean, free clips, moved them to our skeleton without errors, and measured feet, loops and blade. Everything passed, and the owner found it boring. An older, hand-written system without any clips felt alive. We measured both:
 
-| | clips (first) | the old game's system |
+| | clips (first) | the hand-written system |
 |---|---|---|
 | a cut lands after | 0.33 s | 0.21 s |
 | he steps into it | 0.36 m | 0.9 m |
@@ -36,7 +36,7 @@ The first animation pipeline took clean, free clips, moved them to our skeleton 
 | moves | 7 | 44 |
 | feet while running | one loop, played faster or slower | stride follows the real speed |
 
-So the old system was put on the new skeleton. What makes it feel good, in order of worth:
+So that system was put on the new skeleton. What makes it feel good, in order of worth:
 
 1. **Long coil, strike of two or three pictures, then stillness.** Not an even speed.
 2. **A move starts with the speed the last one ended with.** That is why combos flow.
@@ -48,7 +48,7 @@ Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with 
 
 ## Third try: the owner preferred the old movement, and the cloak went through him
 
-- **The old poses had been copied, but not the old speeds.** At 4 m/s he hung between walking and running and looked like neither. With KAGE's own numbers (walk 2.2, run 5.6, a jump that falls faster than it rises, turning along an arc, a camera that trails, opens up and is knocked by every cut) the same poses came alive. The demo uses these again; recorded steps are still there with `?recorded`. **Copy how fast things happen together with how they look.**
+- **The old poses had been copied, but not the old speeds.** At 4 m/s he hung between walking and running and looked like neither. With the speeds they were written for (walk 2.2, run 5.6, a jump that falls faster than it rises, turning along an arc, a camera that trails, opens up and is knocked by every cut) the same poses came alive. The demo uses these again; recorded steps are still there with `?recorded`. **Copy how fast things happen together with how they look.**
 - **The body was a few tubes, thinner than the clothes on it.** Of all corners of the cloak 3.2 % were inside him. `cloth.js` now reads the true shape from the model, limb by limb and all the way round: 0.7 %. Measure with `node pipelines/characters/clipping.mjs <character>`; it tests the real skin, not the bones.
 - **"It fits any body" was written here before anybody tried.** A tall, heavy body fails (6.7 % of the cloak, the hat hangs round the neck). A short, slim one passes every number (0.9 %) and is still wrong: its shoulder plates sit at the elbows. The cloth reads the body, but the outfit is cut with fixed measures. An outside review asked the question; one build answered it.
 - **Clothes also go through clothes.** Coat, cloak and scarf now have an order, and each keeps outside the one before.

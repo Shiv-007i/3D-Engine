@@ -60,7 +60,6 @@ Drawing a whole fast game "on twos" makes the keys feel late. Safer:
 - Keep the camera, the path of the feet, the cloth and the effects at full rate.
 - Never step the player's walk, run or dodge.
 - Start the first picture of a move at once, not at the next step.
-- Behind a letter curtain the picture is coarse already; compare with and without before believing either.
 
 ## What a martial artist sees in our poses
 

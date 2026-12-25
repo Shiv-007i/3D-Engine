@@ -75,7 +75,7 @@ The sign says *that*, the pose says *what*. The designer of Death's Gambit defen
 | fifth, the big one | 27 | 70 | same |
 | Genshin, Raiden, first to third | 14, 9, 14 | 24, 19, 32 | [KQM](https://library.keqingmains.com/characters/electro/raiden-shogun) |
 | Zenless Zone Zero, Miyabi | a whole action is 12 to 20 pictures | three to four skills a second | [HoYoverse](https://www.hoyolab.com/article/35641363) |
-| KAGE, first cut | 13 (0.21 s) | 20 (0.34 s) | our game |
+| This engine, first cut | 13 (0.21 s) | 20 (0.34 s) | `runtime/swordplay.js` |
 
 What to learn from the table:
 

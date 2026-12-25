@@ -135,7 +135,7 @@
 7. **Mirrored player kit:** Give one late duel a healing flask players can interrupt with a heavy strike (Nameless Puppet).
 8. **Post-riposte caution:** Prevent free stun-lock loops with an occasional telegraphed wake-up burst (Nameless Puppet).
 9. **Interactive boss resource:** Charge a boss gourd from arena props so players choose interrupt vs big punish window (Shuten Doji).
-10. **Distinct posture silhouette:** Shift from low/feral crouch to tall/upright stance plus a bright sash/cape for instant ASCII/pixel phase reads (Gael).
+10. **Distinct posture silhouette:** Shift from low/feral crouch to tall/upright stance plus a bright sash/cape for instant phase reads (Gael).
 
 ## Best pages
 - `https://eldenring.wiki.fextralife.com/Messmer+the+Impaler` — Deepest breakdown of counters, HP/stance/negation numbers, and dual-hurtbox P2 design.

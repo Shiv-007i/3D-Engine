@@ -54,3 +54,9 @@ test('letters: an outline is followed, holes stay holes, and a balloon rises as 
   for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); const c = new THREE.Vector3(), q = new THREE.Vector3(), s = new THREE.Vector3(); let wrong = 0; const ix = g.index.array, no = g.attributes.normal; for (let i = 0; i < ix.length; i += 3) { c.fromBufferAttribute(p, ix[i]); q.fromBufferAttribute(p, ix[i + 1]).sub(c); s.fromBufferAttribute(p, ix[i + 2]).sub(c); q.cross(s); if (q.length() > 1e-7 && q.dot(c.fromBufferAttribute(no, ix[i])) < 0) wrong++; } assert.ok(wrong < ix.length / 3 * 0.01, `${wrong} faces look inside`);
   assert.throws(() => balloon([]), /nothing to inflate/);
 });
+
+test('flowers: every kind has true numbers; a bouquet takes any wish and forgets nothing', async () => {
+  const { createFlowers, createBouquet, kinds } = await import('../runtime/flowers.js'); for (const k of kinds) { const g = createFlowers({ [k]: 1 }).parts[k].mesh.geometry; for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite), k); assert.ok(g.index.count > 100, k); }
+  const b = createBouquet({ most: 15 }), shown = () => kinds.reduce((s, k) => s + b.bed.parts[k].mesh.count, 0); for (const wish of [[], ['rose'], Array(20).fill('daisy'), ['eucalyptus', 'eucalyptus'], [...kinds, ...kinds.slice(0, 5)], ['rose', { kind: 'peony', colours: ['#ffffff', '#ff0000'] }]]) { b.fill(wish); for (let i = 0; i < 60; i++) b.update(1 / 30); assert.equal(shown(), Math.min(15, wish.length)); assert.ok(b.list.every((o) => o.at.toArray().every(Number.isFinite) && o.at.y > 0.5)); }
+  assert.throws(() => createFlowers({ dandelion: 1 }), /not dandelion/);
+});

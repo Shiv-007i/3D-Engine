@@ -36,6 +36,10 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
 
+**Flowers that live:** `node cli.mjs site flowers`. A peony opens, ages and lets its petals fall while people scroll; then they tie their own bouquet from nine kinds, with paper and ribbon. Every petal hangs on its own hinge, one kind is one draw call: [`flowers.js`](runtime/flowers.js).
+
+![Tuesday: a bouquet, day one, day four, day nine, a bouquet to tie](docs/proof/flowers.webp)
+
 **A driving game:** `node cli.mjs site warm`. "Still Warm": pizzas through the evening town before they go cold, with drifting, traffic, tyre marks, a shift of two and a half minutes. The same town as below, one more file: [`drive.js`](runtime/drive.js), a car that grips, slides and bumps without a physics library.
 
 ![Still Warm: title, three moments of a shift, on a phone](docs/proof/warm.webp)
@@ -283,7 +287,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/balloon/`](sites/balloon/LICENSE), [`sites/warm/`](sites/warm/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/balloon/`](sites/balloon/LICENSE), [`sites/warm/`](sites/warm/LICENSE), [`sites/flowers/`](sites/flowers/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

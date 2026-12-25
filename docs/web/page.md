@@ -3,6 +3,7 @@
 ```
 node cli.mjs site                    look at the first example: a tea bowl, five pictures, made of code alone
 node cli.mjs site watch              a machine: 193 parts that run, come apart and close, seven pictures
+node cli.mjs site play               a playground: throw, lift and break painted things, five places
 node cli.mjs site wanderer           another: a figure in moving clothes, six pictures
 node cli.mjs new site my_shop        copy the bowl into your project; then: npm install, npm run dev
 node cli.mjs new site my_hero wanderer
@@ -38,6 +39,17 @@ const stage = createStage({ canvas, update, shots: {
 - **Many of the same in one go:** screws, links and jewels are `InstancedMesh`. The watch takes 57 draws instead of 231; with its shadow twice that.
 - Bring a few parts back together in the middle of the page, near and working. That is what people remember.
 - **Real metal** needs three things: long bright windows to mirror (`createStudio`, mood `jewel`, `sharp: 512`), a thin sloped edge on every part, and brushed lines that follow the shape (`anisotropy`).
+
+## Physics on a page
+
+[`sites/play`](../../sites/play/main.js) is the pattern (ours):
+- **Everything sleeps until it is touched.** A street full of things then costs nothing.
+- **Say in one line what the hand can do,** and let the pointer show it: a cross, an open hand, a closed one. On a phone a tap throws; pulling stays scrolling.
+- Never catch the scroll wheel. Never start a pull on a button or a link.
+- **A thing breaks when its speed changes too suddenly,** not when it is merely touched. 4 m/s for a pot, 5 for a crate.
+- Old pieces shrink away when there are more than 150; phones 70.
+- A button that puts everything back.
+- Test with one page open: browsers slow hidden pages down to one picture a second, and physics with them.
 
 ## Scrolling
 

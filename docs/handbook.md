@@ -9,6 +9,8 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **a website with 3D** that a client pays for | [The idea and the taste](web/idea.md), then [the page](web/page.md) | `node cli.mjs new site my_shop` |
 | to know if a website is good enough to hand over | [Numbers and checklist](web/numbers.md) | `node cli.mjs visit <address>` |
 | prices, what juries count, what to hand over | [Selling](web/selling.md) | |
+| **things to throw and break**, on a page or in a small game | [Physics on a page](web/page.md#physics-on-a-page) | `node cli.mjs site play` |
+| **pixel textures painted on 3D things** | [Painted pixels on 3D](look/surfaces.md#painted-pixels-on-3d) | `runtime/paint.js` |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |
 | **a game or film in pixel art, painted, or drawn with ink** | [Pixel art, ink, paint and 2D](look/pixel-and-2d.md) | `demo`, then `?look=pixel`, `paint` or `ink` |
 | **sprite sheets for a 2D game** | [the same page](look/pixel-and-2d.md#sprite-sheets) | `node cli.mjs sprites crimson_ronin walk,slant` |

@@ -19,6 +19,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [Sculta](https://github.com/wrong-nebula/sculta) | building shapes from text | 3.4 | GPL-3.0 |
 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | quick search in models: `faults` | 2.7 | MIT |
 | [Rapier](https://github.com/dimforge/rapier) | things that fall: `runtime/physics.js` | 15 | Apache-2.0 |
+| [crashcat](https://github.com/isaac-mason/crashcat) | throwing and breaking on websites: `runtime/play.js` | 4.8, a page gets 0.06 | MIT |
 | [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | finding the way: `runtime/paths.js` | under 0.1, its parts more | MIT |
 
 ## 2. Install when you need it
@@ -118,6 +119,24 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [Motion-Matching](https://github.com/orangeduck/Motion-Matching) | steps from recordings; the method is already in `runtime/steps.js` | 58 | MIT |
 | [NeDO for Blender](https://github.com/Ni-zav/nedo-blender) | baked cloth for films | 5 | GPL-3.0 |
 | [Jolt for the browser](https://github.com/jrouwe/JoltPhysics.js) | physics; look again for cars | npm 47 | MIT |
+| [Box3D](https://github.com/erincatto/box3d) | the new physics engine by the maker of Box2D, excellent for large piles. In C; no official version for browsers yet: look again | 6 | MIT |
+| [Physika](https://github.com/voyager-so/physika) | collapsing buildings, liquids and cloth worked out beforehand in Python or Blender, saved as glTF. Not live. Three months old; read only | 7 | MIT or Apache-2.0, the Blender part GPL-3.0 |
+| [MakeHuman](https://github.com/makehumancommunity/makehuman) | where our human body comes from. The program itself has rested since August 2024; **we use its successor MPFB, with the same bodies** | 73 | program AGPL, bodies CC0 |
+| [Moonfang](https://github.com/ZeebStripe/moonfang), [Subcraft](https://github.com/Aalzard/subcraft) | programs for painting on 3D by hand | 2 and 502 | MIT, Apache-2.0 |
+
+### Five physics engines, measured here
+
+RTX 4050 laptop, Node 24, one thread, 25 December 2026. Middle and slow step in ms: 400 boxes falling into a pile, 250 broken pieces; how far the top of a tower of 14 boxes wandered in ten seconds; what a page has to load, packed.
+
+| | Pile | Pieces | Tower | Load |
+|---|---|---|---|---|
+| Rapier 0.21, SIMD | 1.4 / 3.6 | 0.8 / 3.3 | 5 cm | 1.7 MB |
+| Rapier 0.21 | 0.2 / 5.9 | 2.1 / 4.2 | 5 cm | 1.7 MB |
+| Jolt 1.1.2 | 2.3 / 7.1 | 2.0 / 5.9 | 3 cm | 0.96 MB |
+| **crashcat 0.0.6** | 3.3 / 10.2 | 4.1 / 9.1 | 3 cm | **0.06 MB** |
+| cannon-es 0.20 | 10.8 / 19.4 | not tried | fell over | 0.04 MB |
+
+One run each: good for choosing, not for a ranking.
 
 ## 4. Stop: ask the owner first
 
@@ -143,6 +162,9 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [agent-mesh-preflight](https://github.com/calverk/agent-mesh-preflight) | tried: found 3 of 10 faults, ours finds 10: `cli.mjs faults` |
 | [Material Maker](https://github.com/RodZill4/material-maker) (80 MB) | tried: fine for people, crashed as a command |
 | [Blockbench](https://github.com/JannisX11/blockbench) | drawn by hand, no command line |
+| [AtomicsPhysicsEngine](https://github.com/ncmmusicproductionz-del/AtomicsPhysicsEngine) (86 MB) | a finished Windows game in C++, not a part for others. New account; asks you to click past the warning of Windows. Its source looked clean, its program was not started |
+| [Granularity](https://github.com/msa206/Granularity) (28 MB) | sand for films; needs an NVIDIA card and Windows. Its source looked clean, its program was not started |
+| [cannon-es](https://github.com/pmndrs/cannon-es) | tried: slowest of five, a tower of 14 boxes fell over by itself; no change since January 2024 |
 | [DigiHuman](https://github.com/Danial-Kord/DigiHuman) (125 MB) | a webcam on a Unity figure |
 | [NeXus](https://insydium.ltd/products/nexus/), [Teya Conceptor](https://teyaconceptor.com/) | paid; no licence stated |
 

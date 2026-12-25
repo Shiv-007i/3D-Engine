@@ -16,7 +16,8 @@ For the AI agent that builds. You can plan and write code already; this page hol
 | Need | Use | Not |
 |---|---|---|
 | walk, slide along walls, stairs | `demo/physics.js`: no library, exact, 0.02 ms a person | a physics engine |
-| things that fall, roll, are pushed or struck | `runtime/physics.js` (Rapier) | our own code |
+| things that fall, roll, are pushed or struck, hundreds of them | `runtime/physics.js` (Rapier) | our own code |
+| the same on a website or in a small game; throwing, breaking, rag dolls | `runtime/play.js` (crashcat, thirty times lighter) | Rapier, if 1.7 MB matter |
 | enemies and villagers who find their way | `runtime/paths.js` (Recast) | "walk straight at the player" |
 | a person who walks as fast as he moves | `runtime/motion.js`: give it the speed | a walking clip at a fixed rate |
 | a building, a tree, grass, a person | the pipelines: see [README](../README.md) | shapes written by hand in Three.js |

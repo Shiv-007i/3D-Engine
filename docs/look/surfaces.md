@@ -19,6 +19,29 @@ anime(model, { fabric: { jacket: { at: [0, 0, 8, 8], of: 'twill', pattern: 'wave
 
 **What makes clothes look real (ours):** true thickness at the edge, a seam where two pieces meet, a pattern that follows the cloth, three sizes of detail (fold 20 cm, pattern 9 cm, thread 1 mm), and worn places where hands and straps rub. **Bumps must stay weak:** strong ones glitter.
 
+## Painted pixels on 3D
+
+How many game characters are made: a simple shape, and a small picture wrapped round it that already holds light, worn edges and grain. [`paint.js`](../../runtime/paint.js) does it by itself for any shape.
+
+![The same shapes, bare and painted, and the picture that is wrapped round one of them](../proof/painted.webp)
+
+```js
+const { pieces, material } = paint([[{ geometry, as: { kind: 'wood', colour: '#a8672f', plank: 8, nails: true } }]], { texel: 44 });
+```
+Kinds: wood, iron, clay, stone, cloth, straw, skin, rind, flesh. `stamp` puts a small drawing on one side: a face, a sign. Fields of [`things.js`](../../sites/play/things.js) show all of them.
+
+**What painters do, and the code after them**
+1. **Light and dark first, colour later.** The sun stands above: tops light, undersides dark, and the whole thing a little darker towards the ground.
+2. **The hue walks.** Dark steps lean to blue, light ones to yellow, some 20 degrees at most for each step. Only darker and lighter looks like mud.
+3. **A sharp light line on worn edges,** broken here and there, a dark one on edges that look down. This does more than any grain.
+4. **Dark corners** where two parts meet.
+5. **Seven steps for one colour,** hardly any dither.
+6. **One size of pixel for everything** in the scene: 32 to 48 for a metre in a small world, characters of 128 pixels in all.
+7. Show it without smoothing (`NearestFilter`), in soft light: strong lamps fight against the painted light.
+8. What does not change the outline is painted, not modelled.
+
+**Limit:** made for simple shapes, up to a few hundred flat sides. A smooth sculpture has too many; use `fabric.js` or a picture from a painter there.
+
 ## Materials in numbers, for realistic scenes
 
 Starting values, from guides and from us; judge them by eye.
@@ -71,4 +94,4 @@ Sources differ by a factor of two. **More important: neighbours must have the sa
 
 Learn the method. **Never use files taken out of those games.**
 
-Sources: [UV and light maps](https://docs.mint.gg/guides/uv-unwrapping-texel-density-and-lightmaps-guide) (a seller's guide), [texel density](https://www.beyondextent.com/deep-dives/deepdive-texeldensity), [physical materials](https://threejsresources.com/guides/physical-material), [Genshin shading 1](https://juejin.cn/post/7206577654933569596), [2](https://juejin.cn/post/7207631397094948920), [Guilty Gear Xrd](https://game.watch.impress.co.jp/docs/news/20150307_691725.html), [toon character](https://80.lv/articles/breakdown-toon-style-character-with-inking-in-zbrush-substance-3d).
+Sources: [a hand-painted character](https://80.lv/articles/modeling-and-texturing-an-interesting-hand-painted-game-ready-3d-character), [hue shifting](https://the-pixel.art/articles/hue-shifting-pixel-art-shading/), [sizes of small textures](https://lowbitlab.github.io/ps1-textures/), [UV and light maps](https://docs.mint.gg/guides/uv-unwrapping-texel-density-and-lightmaps-guide) (a seller's guide), [texel density](https://www.beyondextent.com/deep-dives/deepdive-texeldensity), [physical materials](https://threejsresources.com/guides/physical-material), [Genshin shading 1](https://juejin.cn/post/7206577654933569596), [2](https://juejin.cn/post/7207631397094948920), [Guilty Gear Xrd](https://game.watch.impress.co.jp/docs/news/20150307_691725.html), [toon character](https://80.lv/articles/breakdown-toon-style-character-with-inking-in-zbrush-substance-3d).

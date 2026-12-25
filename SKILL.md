@@ -25,7 +25,7 @@ node "{ENGINE}/cli.mjs" check                         what works on this compute
 node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes and warnings
 node "{ENGINE}/cli.mjs" new site my_shop              a whole 3D website for one thing, in its own folder; put any .glb in its place
 node "{ENGINE}/cli.mjs" new site my_hero wanderer     the same for a figure in moving clothes
-node "{ENGINE}/cli.mjs" new site my_machine watch      the same for a machine of many parts that opens and closes; cut.js cuts gears, plates, rings, screws
+node "{ENGINE}/cli.mjs" new site my_machine watch      the same for a machine of many parts that opens and closes; runtime/cut.js cuts gears, plates, rings, screws
 node "{ENGINE}/cli.mjs" poster my_shop                its still first picture, again after every change of the first scene
 node "{ENGINE}/cli.mjs" visit <address>               tests a website: weight, speed, phone, no motion, no 3D
 node "{ENGINE}/cli.mjs" photo <address> [phone]       a picture of any page, and its errors
@@ -43,6 +43,8 @@ Choose one guide and read only that one:
 - **a website with 3D:** `{ENGINE}/docs/web/idea.md`, then `{ENGINE}/docs/web/page.md`; before handing over `{ENGINE}/docs/web/numbers.md`; prices and contracts `{ENGINE}/docs/web/selling.md`
 - **pixel art, brush strokes, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`
 - **flat, washed out, plastic, flickering; light, shadow, colour:** `{ENGINE}/docs/look/light.md`
+- **things that fall, are thrown, break or hang together:** the head of `{ENGINE}/runtime/play.js` for websites and small games, of `physics.js` for large ones; `new site my_stall play` shows both with painted pixel textures
+- **pixel textures painted on 3D things:** the head of `{ENGINE}/runtime/paint.js`, and `{ENGINE}/docs/look/surfaces.md`
 - **cloth, armour, materials, UV:** `{ENGINE}/docs/look/surfaces.md`
 - **a whole game, enemies that find their way, things that fall, or "why does it look cheap":** `{ENGINE}/docs/making-games.md`
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`

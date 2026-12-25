@@ -10,7 +10,7 @@ import { place } from '../runtime/stage.js';
 import { openEye } from '../shared/photo.mjs';
 import { BROWSER, serve } from '../shared/preview.mjs';
 import { createBowl } from '../sites/bowl/bowl.js';
-import { lathe, rod, slab, circle, teeth, wheel } from '../sites/watch/cut.js';
+import { lathe, rod, slab, circle, teeth, wheel } from '../runtime/cut.js';
 import { createWatch } from '../sites/watch/watch.js';
 import { newSite } from '../sites/new.mjs';
 
@@ -28,10 +28,11 @@ test('scrolling: the camera rests at every picture, never goes back, and reaches
 test('new site: a folder that stands on its own and never overwrites', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
   try {
-    for (const [id, from, font] of [['my_shop', undefined, 'dela-gothic-one'], ['my_figure', 'wanderer', 'zen-antique'], ['my_watch', 'watch', 'barlow']]) {
+    for (const [id, from, font] of [['my_shop', undefined, 'dela-gothic-one'], ['my_figure', 'wanderer', 'zen-antique'], ['my_watch', 'watch', 'barlow'], ['my_stall', 'play', 'pixelify-sans']]) {
     const made = newSite(dir, id, from), to = path.join(dir, id);
     for (const f of ['README.md', 'index.html', 'main.js', 'style.css', 'package.json', 'poster.webp', 'LICENSE', 'engine/LICENSE', `fonts/OFL-${font}.txt`, ...made.assets.map((a) => `public/${a}/${a}.glb`)]) assert.ok(fs.existsSync(path.join(to, f)), f);
-    for (const f of ['main.js', ...made.engine.map((e) => `engine/${e}`)]) for (const [, link] of fs.readFileSync(path.join(to, f), 'utf8').matchAll(/from '(\.[^']+)'/g)) assert.ok(fs.existsSync(path.resolve(to, path.dirname(f), link)), `${f} wants ${link}`);
+    assert.ok(id !== 'my_stall' || /crashcat/.test(fs.readFileSync(path.join(to, 'package.json'), 'utf8')), 'the physics comes along');
+    for (const f of [...fs.readdirSync(to).filter((n) => n.endsWith('.js') && n !== 'vite.config.js'), ...made.engine.map((e) => `engine/${e}`)]) for (const [, link] of fs.readFileSync(path.join(to, f), 'utf8').matchAll(/from '(\.[^']+)'/g)) assert.ok(fs.existsSync(path.resolve(to, path.dirname(f), link)), `${f} wants ${link}`);
     }
     assert.throws(() => newSite(dir, 'my_shop'), /exists already/); assert.throws(() => newSite(dir, 'other', 'nothing'), /no example site/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -67,12 +68,13 @@ test('sprites: wrong wishes are named before anything starts', async () => {
 
 // needs a browser that can draw; the machines of GitHub have none that is quick enough
 test('in a real browser: the example sites on laptop and phone without an error, and pixel art that does not crawl', { skip: !BROWSER || !!process.env.CI }, async () => {
-  const [site, bowl, looks] = await Promise.all([serve('3d', 5251, 'sites/wanderer'), serve('3d', 5253, 'sites/bowl'), serve('3d', 5252)]), third = await serve('3d', 5254, 'sites/watch'), eye = await openEye();
+  const [site, bowl, looks] = await Promise.all([serve('3d', 5251, 'sites/wanderer'), serve('3d', 5253, 'sites/bowl'), serve('3d', 5252)]), third = await serve('3d', 5254, 'sites/watch'), fourth = await serve('3d', 5255, 'sites/play'), eye = await openEye();
   try {
     const live = 'document.documentElement.classList.contains("live")', at = `http://localhost:${site.config.server.port}/`;
     const clockwork = await eye.photo(`http://localhost:${third.config.server.port}/`, { ready: live }); assert.deepEqual(clockwork.errors, []);
+    const stall = await eye.photo(`http://localhost:${fourth.config.server.port}/`, { ready: live, then: 'play.shoot([0.7,1.4,7],[0,0.03,-1],{speed:21,kind:kit.iron()});await new Promise(r=>setTimeout(r,1800))', ask: 'play.broken' }); assert.deepEqual(stall.errors, []); assert.ok(stall.value > 0, 'the ball breaks something');
     const [second, laptop, phone, crawl] = await Promise.all([eye.photo(`http://localhost:${bowl.config.server.port}/`, { ready: live }), eye.photo(at, { ready: live }), eye.photo(at, { ready: live, width: 390, height: 844, phone: true, ask: 'document.documentElement.scrollWidth-innerWidth' }), eye.photo(`http://localhost:${looks.config.server.port}/looks.html?test=crawl`, { ready: 'document.title[0]==="{"', ask: 'JSON.parse(document.title)' })]);
     assert.deepEqual([second.errors, laptop.errors, phone.errors, crawl.errors], [[], [], [], []]); assert.ok(phone.value <= 1, `phone: ${phone.value} px too wide`);
     assert.ok(crawl.value.crawl_snapped_percent < 0.3 && crawl.value.crawl_free_percent > 1, JSON.stringify(crawl.value));
-  } finally { await eye.close(); await Promise.all([site.close(), bowl.close(), third.close(), looks.close()]); }
+  } finally { await eye.close(); await Promise.all([site.close(), bowl.close(), third.close(), fourth.close(), looks.close()]); }
 });

@@ -95,6 +95,8 @@ Five tools were written up as missing after one quick search. The owner asked: a
 - **The photographer can be wrong too.** Headlines once lay under the menu, but only in the picture: the page keeps a distance for menu links, and the script had scrolled as if by a link. Check how a fault was seen before repairing it.
 - **Dither must stick to the world.** Stuck to the glass, the dots swim over everything as soon as the camera moves. Camera in whole pixels: 3.1 % of the pixels crawled without, none with.
 - **Strong bumps glitter.** The laced armour looked best with half the bump and half the shine that seemed right close up.
+- **Measure engines, do not read about them.** The web praised five physics engines; the same three crashes in each settled it in one run. One fell over, and the lightest was good enough.
+- **How much of the engine was in the watch?** 2 of 20 runtime files and no pipeline. It helped with everything round the thing and nothing with the thing itself. So the tools that cut it moved into `runtime/`.
 - **Be a stranger once.** A fresh clone, only the README, another product. The install was perfect, and still nobody could have sold a page: the only example was tied to figures that are not for sale, and its loading picture could be renewed only inside the engine. No test had asked.
 - **Black without a reason: look at which way the triangles face.** The glaze mirrored the lamps but took no light. Its normals were right and its triangles the wrong way round.
 - **The slow part was not where one looks.** A slowed phone froze for 1.3 s at the start. Everyone blames shaders; they took 0.35 s. Hanging the cloak took the rest, in one piece. Now in slices: 0.3 s.

@@ -24,9 +24,13 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![A tea bowl, broken into twelve pieces and mended with gold as you scroll; laptop and phone](docs/proof/bowl.webp)
 
-**Want to see what is possible?** `node cli.mjs site watch`: a mechanical watch that really runs and shows your time. While you scroll it comes apart into 193 pieces, shows its tick in slow motion, shows the triangles it is drawn with, and closes again. Every part is cut by code, all of it weighs 0.28 MB: [cut.js](sites/watch/cut.js), [watch.js](sites/watch/watch.js).
+**Want to see what is possible?** `node cli.mjs site watch`: a mechanical watch that really runs and shows your time. While you scroll it comes apart into 193 pieces, shows its tick in slow motion, shows the triangles it is drawn with, and closes again. Every part is cut by code, all of it weighs 0.28 MB: [cut.js](runtime/cut.js), [watch.js](sites/watch/watch.js).
 
 ![A watch that takes itself apart: seven scenes](docs/proof/watch.webp)
+
+**Physics and painted pixels:** `node cli.mjs site play` opens a stall where you may throw, lift and break everything: crates, barrels, pots, melons and three puppets with real joints. The small pixel pictures on them are painted by the engine, with light and worn edges in them, as on game characters. 0.33 MB, and 144 pictures a second on our laptop with 215 pieces in the air.
+
+![A stall where everything can be broken](docs/proof/play.webp)
 
 The bowl has no model file and no photograph: it is drawn by [100 lines of code](sites/bowl/bowl.js). **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
 
@@ -140,7 +144,10 @@ Threads, woven patterns, stitched seams, laced armour and lacquer are drawn by t
 [`runtime/`](runtime) holds what a Three.js game loads: moving cloth, one wind for everything, forests, grass, anime shading, sword light and petals.
 
 - **Finding the way:** [`paths.js`](runtime/paths.js) lets enemies and villagers walk round houses and each other. It reads the collision boxes that every building brings along. 30 walkers cost 0.16 ms a picture.
-- **Loose things:** [`physics.js`](runtime/physics.js) makes barrels and crates fall, roll and fly when struck.
+- **Loose things in a big game:** [`physics.js`](runtime/physics.js) makes barrels and crates fall, roll and fly when struck (Rapier).
+- **Throwing and breaking, light enough for a website:** [`play.js`](runtime/play.js) (crashcat, 0.06 MB). Pick up, throw, tie together, let float, break.
+- **Breaking any solid thing into pieces that fit:** [`shatter.js`](runtime/shatter.js)
+- **Painting pixel textures by themselves:** [`paint.js`](runtime/paint.js), in nine materials. [How painters think](docs/look/surfaces.md#painted-pixels-on-3d)
 
 ![Six samurai find their way round a shrine and knock barrels over](docs/proof/crowd.webp)
 
@@ -217,7 +224,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

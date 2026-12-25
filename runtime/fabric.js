@@ -4,44 +4,110 @@
 //   anime(model, { fabric: { jacket: { at: [0, 0, 8, 8], of: 'twill', pattern: 'waves', size: 9 } } });      another model: its own fields, in 16ths of its picture
 import * as THREE from 'three';
 
-const OF = { none: 0, linen: 1, twill: 2, silk: 3, laced: 4, lacquer: 5, metal: 6, straw: 7, cord: 8 }, PATTERN = { none: 0, waves: 1, rings: 2, hemp: 3, hexagons: 4, stripes: 5 };
+const OF = { none: 0, linen: 1, twill: 2, silk: 3, laced: 4, lacquer: 5, metal: 6, straw: 7, cord: 8 },
+  PATTERN = { none: 0, waves: 1, rings: 2, hemp: 3, hexagons: 4, stripes: 5 };
 
 // at: x, y, wide, high. pattern: woven in, tone on tone. size: one repeat in cm. show: how strongly. seam: stitches along the left and right edge
 export const WARDROBE = {
-  cape: { at: [0, 0, 5, 8], of: 'silk', pattern: 'waves', size: 9, show: 0.45, seam: 1 }, torso: { at: [5, 0, 6, 3], of: 'twill', pattern: 'hemp', size: 9, show: 0.8, seam: 1 }, scarf: { at: [11, 0, 5, 3], of: 'linen' },
-  sleeve: { at: [5, 3, 4, 3], of: 'linen', pattern: 'hemp', size: 11, show: 0.55, seam: 1 }, pants: { at: [9, 3, 5, 4], of: 'twill', pattern: 'stripes', size: 3, show: 0.7 }, sash: { at: [5, 6, 4, 1], of: 'silk', pattern: 'rings', size: 4, show: 1 },
-  obi: { at: [5, 7, 4, 1], of: 'silk', pattern: 'hexagons', size: 4, show: 1.2 }, sode: { at: [9, 7, 3, 2], of: 'laced' }, wrap: { at: [12, 7, 2, 2], of: 'linen' }, apron: { at: [0, 8, 2, 3], of: 'linen', pattern: 'hexagons', size: 8, show: 0.7, seam: 1 },
-  side: { at: [2, 8, 2, 3], of: 'linen', pattern: 'hexagons', size: 8, show: 0.7, seam: 1 }, tail: { at: [4, 8, 3, 3], of: 'linen', pattern: 'hemp', size: 11, show: 0.5 }, strip: { at: [7, 8, 1, 2], of: 'linen' }, ribbon: { at: [8, 8, 1, 3], of: 'silk', pattern: 'rings', size: 5, show: 0.7, seam: 1 },
-  saya: { at: [9, 9, 3, 1], of: 'lacquer' }, tsuka: { at: [12, 9, 2, 2], of: 'cord' }, hat: { at: [0, 11, 5, 5], of: 'straw' }, hat_in: { at: [5, 12, 4, 4], of: 'straw' }, gold: { at: [15, 5, 1, 1], of: 'metal' }, steel: { at: [15, 6, 1, 1], of: 'metal' },
+  cape: { at: [0, 0, 5, 8], of: 'silk', pattern: 'waves', size: 9, show: 0.45, seam: 1 },
+  torso: { at: [5, 0, 6, 3], of: 'twill', pattern: 'hemp', size: 9, show: 0.8, seam: 1 },
+  scarf: { at: [11, 0, 5, 3], of: 'linen' },
+  sleeve: { at: [5, 3, 4, 3], of: 'linen', pattern: 'hemp', size: 11, show: 0.55, seam: 1 },
+  pants: { at: [9, 3, 5, 4], of: 'twill', pattern: 'stripes', size: 3, show: 0.7 },
+  sash: { at: [5, 6, 4, 1], of: 'silk', pattern: 'rings', size: 4, show: 1 },
+  obi: { at: [5, 7, 4, 1], of: 'silk', pattern: 'hexagons', size: 4, show: 1.2 },
+  sode: { at: [9, 7, 3, 2], of: 'laced' },
+  wrap: { at: [12, 7, 2, 2], of: 'linen' },
+  apron: { at: [0, 8, 2, 3], of: 'linen', pattern: 'hexagons', size: 8, show: 0.7, seam: 1 },
+  side: { at: [2, 8, 2, 3], of: 'linen', pattern: 'hexagons', size: 8, show: 0.7, seam: 1 },
+  tail: { at: [4, 8, 3, 3], of: 'linen', pattern: 'hemp', size: 11, show: 0.5 },
+  strip: { at: [7, 8, 1, 2], of: 'linen' },
+  ribbon: { at: [8, 8, 1, 3], of: 'silk', pattern: 'rings', size: 5, show: 0.7, seam: 1 },
+  saya: { at: [9, 9, 3, 1], of: 'lacquer' },
+  tsuka: { at: [12, 9, 2, 2], of: 'cord' },
+  hat: { at: [0, 11, 5, 5], of: 'straw' },
+  hat_in: { at: [5, 12, 4, 4], of: 'straw' },
+  gold: { at: [15, 5, 1, 1], of: 'metal' },
+  steel: { at: [15, 6, 1, 1], of: 'metal' },
 };
 
 // how many metres of cloth lie under one field, measured on the model itself: right for any size and any body
 function sizes(meshes, fields) {
-  const sum = fields.map(() => [[], []]), p = [0, 1, 2].map(() => new THREE.Vector3()), t = [0, 1, 2].map(() => new THREE.Vector2()), a = new THREE.Vector3(), b = new THREE.Vector3();
+  const sum = fields.map(() => [[], []]),
+    p = [0, 1, 2].map(() => new THREE.Vector3()),
+    t = [0, 1, 2].map(() => new THREE.Vector2()),
+    a = new THREE.Vector3(),
+    b = new THREE.Vector3();
   for (const m of meshes) {
-    const { position, uv } = m.geometry.attributes, index = m.geometry.index, n = index ? index.count : position.count; if (!uv) continue;
-    m.updateWorldMatrix(true, false); const scale = new THREE.Vector3().setFromMatrixScale(m.matrixWorld).x;
+    const { position, uv } = m.geometry.attributes,
+      index = m.geometry.index,
+      n = index ? index.count : position.count;
+    if (!uv) continue;
+    m.updateWorldMatrix(true, false);
+    const scale = new THREE.Vector3().setFromMatrixScale(m.matrixWorld).x;
     for (let i = 0; i < n; i += 3) {
-      for (let k = 0; k < 3; k++) { const j = index ? index.getX(i + k) : i + k; p[k].fromBufferAttribute(position, j); t[k].fromBufferAttribute(uv, j); }
-      const u = (t[0].x + t[1].x + t[2].x) * 16 / 3, v = (t[0].y + t[1].y + t[2].y) * 16 / 3, f = fields.findIndex(({ at: [x, y, w, h] }) => u >= x && u < x + w && v >= y && v < y + h); if (f < 0) continue;
-      const [, , w, h] = fields[f].at, x1 = (t[1].x - t[0].x) * 16 / w, y1 = (t[1].y - t[0].y) * 16 / h, x2 = (t[2].x - t[0].x) * 16 / w, y2 = (t[2].y - t[0].y) * 16 / h, d = x1 * y2 - x2 * y1; if (Math.abs(d) < 1e-9) continue;
-      a.subVectors(p[1], p[0]); b.subVectors(p[2], p[0]); const area = a.clone().cross(b).length() * scale * scale; if (area < 1e-9) continue;
-      sum[f][0].push([a.clone().multiplyScalar(y2).addScaledVector(b, -y1).length() * scale / Math.abs(d), area]); sum[f][1].push([b.clone().multiplyScalar(x1).addScaledVector(a, -x2).length() * scale / Math.abs(d), area]);
+      for (let k = 0; k < 3; k++) {
+        const j = index ? index.getX(i + k) : i + k;
+        p[k].fromBufferAttribute(position, j);
+        t[k].fromBufferAttribute(uv, j);
+      }
+      const u = ((t[0].x + t[1].x + t[2].x) * 16) / 3,
+        v = ((t[0].y + t[1].y + t[2].y) * 16) / 3,
+        f = fields.findIndex(({ at: [x, y, w, h] }) => u >= x && u < x + w && v >= y && v < y + h);
+      if (f < 0) continue;
+      const [, , w, h] = fields[f].at,
+        x1 = ((t[1].x - t[0].x) * 16) / w,
+        y1 = ((t[1].y - t[0].y) * 16) / h,
+        x2 = ((t[2].x - t[0].x) * 16) / w,
+        y2 = ((t[2].y - t[0].y) * 16) / h,
+        d = x1 * y2 - x2 * y1;
+      if (Math.abs(d) < 1e-9) continue;
+      a.subVectors(p[1], p[0]);
+      b.subVectors(p[2], p[0]);
+      const area = a.clone().cross(b).length() * scale * scale;
+      if (area < 1e-9) continue;
+      sum[f][0].push([(a.clone().multiplyScalar(y2).addScaledVector(b, -y1).length() * scale) / Math.abs(d), area]);
+      sum[f][1].push([(b.clone().multiplyScalar(x1).addScaledVector(a, -x2).length() * scale) / Math.abs(d), area]);
     }
   }
-  const middle = (l) => { l.sort((q, r) => q[0] - r[0]); let half = l.reduce((s, e) => s + e[1], 0) / 2; for (const e of l) if ((half -= e[1]) <= 0) return e[0]; return 0.3; };
+  const middle = (l) => {
+    l.sort((q, r) => q[0] - r[0]);
+    let half = l.reduce((s, e) => s + e[1], 0) / 2;
+    for (const e of l) if ((half -= e[1]) <= 0) return e[0];
+    return 0.3;
+  };
   return sum.map(([u, v]) => [middle(u), middle(v)]);
 }
 
 export function createFabric(meshes, wardrobe, { strength = 1 } = {}) {
-  const fields = Object.values(wardrobe), size = sizes(meshes, fields), A = new Float32Array(1024), B = new Float32Array(1024), C = new Float32Array(1024);
+  const fields = Object.values(wardrobe),
+    size = sizes(meshes, fields),
+    A = new Float32Array(1024),
+    B = new Float32Array(1024),
+    C = new Float32Array(1024);
   fields.forEach((f, i) => {
-    if (!(f.of in OF) || !((f.pattern ?? 'none') in PATTERN)) throw new Error(`fabric: of is ${Object.keys(OF).join(', ')}; pattern is ${Object.keys(PATTERN).join(', ')}`);
+    if (!(f.of in OF) || !((f.pattern ?? 'none') in PATTERN))
+      throw new Error(`fabric: of is ${Object.keys(OF).join(', ')}; pattern is ${Object.keys(PATTERN).join(', ')}`);
     const [x, y, w, h] = f.at;
-    for (let v = y; v < y + h; v++) for (let u = x; u < x + w; u++) { const k = (v * 16 + u) * 4; A.set(f.at, k); B.set([OF[f.of], size[i][0] * 100, size[i][1] * 100, f.seam ?? 0], k); C.set([PATTERN[f.pattern ?? 'none'], f.size ?? 8, f.show ?? 0.6, 0], k); }
+    for (let v = y; v < y + h; v++)
+      for (let u = x; u < x + w; u++) {
+        const k = (v * 16 + u) * 4;
+        A.set(f.at, k);
+        B.set([OF[f.of], size[i][0] * 100, size[i][1] * 100, f.seam ?? 0], k);
+        C.set([PATTERN[f.pattern ?? 'none'], f.size ?? 8, f.show ?? 0.6, 0], k);
+      }
   });
-  const map = (d) => { const t = new THREE.DataTexture(d, 16, 16, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
-  return { uFieldA: { value: map(A) }, uFieldB: { value: map(B) }, uFieldC: { value: map(C) }, uFabric: { value: strength } };
+  const map = (d) => {
+    const t = new THREE.DataTexture(d, 16, 16, THREE.RGBAFormat, THREE.FloatType);
+    t.needsUpdate = true;
+    return t;
+  };
+  return {
+    uFieldA: { value: map(A) },
+    uFieldB: { value: map(B) },
+    uFieldC: { value: map(C) },
+    uFabric: { value: strength },
+  };
 }
 
 // gives: float fabTone (1 is unchanged), float fabHigh (height for the light), vec3 fabShine (x silk, y lacquer, z metal), float fabFade

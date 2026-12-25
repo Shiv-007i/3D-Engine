@@ -1,0 +1,73 @@
+// npm run docs      writes docs/runtime.md from the first lines of every file in runtime/, so that it cannot grow old. A test compares the two.
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ENGINE } from './steps.mjs';
+
+const GROUPS = {
+  'Websites and the stage': 'stage studio curtain configure timeline warm merge look',
+  'Worlds and weather': 'ocean layers town traffic rooms forest grass wind drift petals parts',
+  'Things and materials': 'cup can glass flowers paper popup letters cut paint fabric cloud reef life',
+  'Physics and breaking': 'play physics solid shatter paths',
+  Games: 'game drive slope',
+  'Characters and fighting': 'skeleton motion combos moves steps cloth face anime slash swordplay',
+};
+
+// the comment at the top of a file: its first sentences say what it is for
+export function head(name) {
+  const lines = fs.readFileSync(path.join(ENGINE, 'runtime', `${name}.js`), 'utf8').split(/\r?\n/);
+  const end = lines.findIndex((l) => !l.startsWith('//'));
+  const text = lines.slice(0, end).map((l) => l.replace(/^\/\/ ?/, ''));
+  const code = lines.join('\n');
+  const names = [...code.matchAll(/^export (?:async )?(?:function|class|const|let) ([\w$]+)/gm)].map((m) => m[1]);
+  for (const [, list] of code.matchAll(/^export \{([^}]+)\}/gm))
+    names.push(
+      ...list
+        .split(',')
+        .map((n) => n.trim().split(/ as /).pop())
+        .filter(Boolean),
+    );
+  return {
+    first: text[0] ?? '',
+    names: [...new Set(names)],
+    packages: [...new Set([...code.matchAll(/from '([^.'][^']*)'/g)].map((m) => m[1]))].filter(
+      (p) => !/^three(\/|$)/.test(p),
+    ),
+  };
+}
+
+export const all = () =>
+  fs
+    .readdirSync(path.join(ENGINE, 'runtime'))
+    .filter((f) => f.endsWith('.js') && f !== 'index.js')
+    .map((f) => f.slice(0, -3))
+    .sort();
+
+export function reference() {
+  const rest = new Set(all()),
+    out = [];
+  const table = (title, names) => {
+    out.push(`\n## ${title}\n\n| Import | What it does | Main exports |\n|---|---|---|`);
+    for (const n of names) {
+      rest.delete(n);
+      const h = head(n),
+        needs = h.packages.length ? ` Needs ${h.packages.map((p) => `\`${p}\``).join(', ')}.` : '';
+      out.push(
+        `| [\`agent-3d/${n}\`](../runtime/${n}.js) | ${h.first.replaceAll('|', '\\|')}${needs} | ${h.names
+          .slice(0, 6)
+          .map((x) => `\`${x}\``)
+          .join(', ')} |`,
+      );
+    }
+  };
+  for (const [title, names] of Object.entries(GROUPS))
+    table(
+      title,
+      names.split(' ').filter((n) => rest.has(n)),
+    );
+  if (rest.size) table('More', [...rest]);
+  return `# Runtime reference\n\nEvery building block, one line each. **The first lines of each file are its manual:** what to call, all settings, an example. Open the file before you use it; nothing else needs to be read.\n\n\`\`\`js\nimport { createStage, createStudio } from 'agent-3d'; // the common parts\nimport { createOcean } from 'agent-3d/ocean'; // any part by its name\n\`\`\`\n\nMade by \`npm run docs\`; do not edit by hand.\n${out.join('\n')}\n`;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
+  fs.writeFileSync(path.join(ENGINE, 'docs/runtime.md'), reference());

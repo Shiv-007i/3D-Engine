@@ -1,8 +1,53 @@
-<!doctype html><meta charset="utf-8"><title>Cups</title><style>body{margin:0;overflow:hidden;background:#b9b2a6}</style><script type="module">
-// Every form and glaze of runtime/cup.js, whole, broken and mended
-import * as THREE from 'three'; import { createCup, forms, glazes } from '../runtime/cup.js'; import { createStudio } from '../runtime/studio.js';
-const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement); const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 60), studio = createStudio(r, scene, { mood: 'soft', size: 5, map: 2048 }), t0 = performance.now();
-let i = 0; for (const glaze of glazes) { const c = await createCup({ form: forms[i % 4], glaze, seed: 5 + i * 3, pieces: 9 + i % 4 }); c.object.position.set((i - 2.5) * 1.35, 0, -0.4); c.object.rotation.y = i * 0.7 + 0.4; c.set({ gold: 1, lacquer: 1 }); scene.add(c.object); i++; }
-const steps = [{ crack: 0 }, { crack: 1 }, { apart: 0.35 }, { lacquer: 0.55 }, { lacquer: 1, gold: 0.5 }, { lacquer: 1, gold: 1 }]; for (const [k, s] of steps.entries()) { const c = await createCup({ glaze: 'shino', seed: 11 }); c.object.scale.setScalar(0.9); c.set(s); const y = c.object.position.y; c.object.position.set((k - 2.5) * 1.35, y, 1.15); c.object.rotation.y = 0.9; scene.add(c.object); }
-eye.position.set(0, 4.2, 10.4); eye.lookAt(0, 0.42, 0.3); r.render(scene, eye); window.done = `${Math.round(performance.now() - t0)} ms for 12 cups`;
+<!doctype html><meta charset="utf-8" /><title>Cups</title
+><style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #b9b2a6;
+  }
+</style>
+<script type="module">
+  // Every form and glaze of runtime/cup.js, whole, broken and mended
+  import * as THREE from 'three';
+  import { createCup, forms, glazes } from '../runtime/cup.js';
+  import { createStudio } from '../runtime/studio.js';
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(innerWidth, innerHeight);
+  r.toneMapping = THREE.NeutralToneMapping;
+  r.shadowMap.enabled = true;
+  document.body.append(r.domElement);
+  const scene = new THREE.Scene(),
+    eye = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 60),
+    studio = createStudio(r, scene, { mood: 'soft', size: 5, map: 2048 }),
+    t0 = performance.now();
+  let i = 0;
+  for (const glaze of glazes) {
+    const c = await createCup({ form: forms[i % 4], glaze, seed: 5 + i * 3, pieces: 9 + (i % 4) });
+    c.object.position.set((i - 2.5) * 1.35, 0, -0.4);
+    c.object.rotation.y = i * 0.7 + 0.4;
+    c.set({ gold: 1, lacquer: 1 });
+    scene.add(c.object);
+    i++;
+  }
+  const steps = [
+    { crack: 0 },
+    { crack: 1 },
+    { apart: 0.35 },
+    { lacquer: 0.55 },
+    { lacquer: 1, gold: 0.5 },
+    { lacquer: 1, gold: 1 },
+  ];
+  for (const [k, s] of steps.entries()) {
+    const c = await createCup({ glaze: 'shino', seed: 11 });
+    c.object.scale.setScalar(0.9);
+    c.set(s);
+    const y = c.object.position.y;
+    c.object.position.set((k - 2.5) * 1.35, y, 1.15);
+    c.object.rotation.y = 0.9;
+    scene.add(c.object);
+  }
+  eye.position.set(0, 4.2, 10.4);
+  eye.lookAt(0, 0.42, 0.3);
+  r.render(scene, eye);
+  window.done = `${Math.round(performance.now() - t0)} ms for 12 cups`;
 </script>

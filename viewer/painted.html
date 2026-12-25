@@ -1,9 +1,80 @@
-<!doctype html><meta charset="utf-8"><title>Painted</title><style>body{margin:0;background:#cdb58f}canvas{display:block}</style><script type="module">
-// Looks at painted things side by side: whole, plain and opened. Used while making them: /painted.html
-import * as THREE from 'three'; import { createThings } from '../sites/play/things.js';
-const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; document.body.append(r.domElement); const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.1, 50), t0 = performance.now(), kit = createThings(); scene.background = new THREE.Color(0xe2c594);
-const sun = new THREE.DirectionalLight(0xfff0d8, 2.1); sun.position.set(-3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); scene.add(sun, new THREE.HemisphereLight(0xfff6e6, 0xb89a7a, 2.1)); const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xe2c594 })); floor.receiveShadow = true; scene.add(floor);
-const list = [kit.crate(), kit.barrel(), kit.pot(), kit.melon(), kit.puppet(), kit.iron()], plain = new THREE.MeshLambertMaterial({ color: 0xe9e4da });
-list.forEach((t, i) => { const x = (i - 2.35) * 1.16; t.whole.computeBoundingBox(); const y = -t.whole.boundingBox.min.y; for (const [z, m] of [[-1.5, plain], [0, t.material]]) { const o = new THREE.Mesh(t.whole, m); o.position.set(x, y, z); o.rotation.y = 0.45; o.castShadow = o.receiveShadow = true; scene.add(o); } const g = new THREE.Group(); for (const p of t.parts) { const o = new THREE.Mesh(p.geometry, t.material); o.position.copy(p.middle).multiplyScalar(1.55); o.castShadow = o.receiveShadow = true; g.add(o); } g.position.set(x, y + 0.12, 1.5); g.rotation.y = 0.45; scene.add(g); });
-eye.position.set(0, 4.5, 11.2); eye.lookAt(0, 0.42, 0.1); r.render(scene, eye); const s = kit.puppet().sheet, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.data), s.width, s.height), 0, 0); c.style.cssText = 'position:fixed;right:26px;top:26px;width:256px;image-rendering:pixelated;border:4px solid #3a2a20;background:#0002'; document.body.append(c); window.done = kit.sheets.map((s) => `${s.name} ${s.sheet.width}x${s.sheet.height}, ${s.parts.length} parts, ${s.whole.attributes.position.count / 3} triangles`).concat(`${Math.round(performance.now() - t0)} ms`);
+<!doctype html><meta charset="utf-8" /><title>Painted</title
+><style>
+  body {
+    margin: 0;
+    background: #cdb58f;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+<script type="module">
+  // Looks at painted things side by side: whole, plain and opened. Used while making them: /painted.html
+  import * as THREE from 'three';
+  import { createThings } from '../templates/playground/things.js';
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(innerWidth, innerHeight);
+  r.shadowMap.enabled = true;
+  document.body.append(r.domElement);
+  const scene = new THREE.Scene(),
+    eye = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.1, 50),
+    t0 = performance.now(),
+    kit = createThings();
+  scene.background = new THREE.Color(0xe2c594);
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.1);
+  sun.position.set(-3, 6, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+  scene.add(sun, new THREE.HemisphereLight(0xfff6e6, 0xb89a7a, 2.1));
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0xe2c594 }),
+  );
+  floor.receiveShadow = true;
+  scene.add(floor);
+  const list = [kit.crate(), kit.barrel(), kit.pot(), kit.melon(), kit.puppet(), kit.iron()],
+    plain = new THREE.MeshLambertMaterial({ color: 0xe9e4da });
+  list.forEach((t, i) => {
+    const x = (i - 2.35) * 1.16;
+    t.whole.computeBoundingBox();
+    const y = -t.whole.boundingBox.min.y;
+    for (const [z, m] of [
+      [-1.5, plain],
+      [0, t.material],
+    ]) {
+      const o = new THREE.Mesh(t.whole, m);
+      o.position.set(x, y, z);
+      o.rotation.y = 0.45;
+      o.castShadow = o.receiveShadow = true;
+      scene.add(o);
+    }
+    const g = new THREE.Group();
+    for (const p of t.parts) {
+      const o = new THREE.Mesh(p.geometry, t.material);
+      o.position.copy(p.middle).multiplyScalar(1.55);
+      o.castShadow = o.receiveShadow = true;
+      g.add(o);
+    }
+    g.position.set(x, y + 0.12, 1.5);
+    g.rotation.y = 0.45;
+    scene.add(g);
+  });
+  eye.position.set(0, 4.5, 11.2);
+  eye.lookAt(0, 0.42, 0.1);
+  r.render(scene, eye);
+  const s = kit.puppet().sheet,
+    c = document.createElement('canvas');
+  c.width = s.width;
+  c.height = s.height;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.data), s.width, s.height), 0, 0);
+  c.style.cssText =
+    'position:fixed;right:26px;top:26px;width:256px;image-rendering:pixelated;border:4px solid #3a2a20;background:#0002';
+  document.body.append(c);
+  window.done = kit.sheets
+    .map(
+      (s) =>
+        `${s.name} ${s.sheet.width}x${s.sheet.height}, ${s.parts.length} parts, ${s.whole.attributes.position.count / 3} triangles`,
+    )
+    .concat(`${Math.round(performance.now() - t0)} ms`);
 </script>

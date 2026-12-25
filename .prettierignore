@@ -1,0 +1,7 @@
+# made by programs, or by others
+package-lock.json
+runtime/vendor/
+examples/3d/
+docs/runtime.md
+# prose is wrapped by hand
+*.md

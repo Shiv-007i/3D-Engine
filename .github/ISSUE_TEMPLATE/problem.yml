@@ -1,0 +1,18 @@
+name: Something is wrong
+description: A command fails, or a result looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: The exact command and what it printed. A picture helps if it looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: What does `agent-3d check` print?
+      render: text
+    validations:
+      required: true

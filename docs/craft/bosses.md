@@ -191,7 +191,7 @@ It costs little and does more for a boss than another attack.
 | Malenia (Elden Ring) | can you avoid *everything*? | heals herself when she hits, even on a shield. Exciting, and the most hated rule of all |
 | Takezo (Ghost of Yotei) | are you ready for the whole game? | a hidden, optional, nearly impossible one |
 
-Full tables with every blow, sign and answer: [notes/bossfights.md](notes/bossfights.md), [notes/bosses3.md](notes/bosses3.md), [notes/bosses4.md](notes/bosses4.md), [notes/extra.md](notes/extra.md), [notes/latest.md](notes/latest.md).
+
 Learn what they teach. **Never copy a boss, its moves in order, its music or its look.**
 
 ## Boss sheet, to fill in

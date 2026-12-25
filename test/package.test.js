@@ -1,0 +1,121 @@
+// What a stranger gets: the package, its imports, the installed skill, the links in the docs, the reference.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { all, head, reference } from '../shared/reference.mjs';
+import { ENGINE, slashes } from '../shared/steps.mjs';
+
+const own = JSON.parse(fs.readFileSync(path.join(ENGINE, 'package.json'), 'utf8'));
+const run = (cwd, home, ...a) =>
+  spawnSync(process.execPath, [path.join(ENGINE, 'cli.mjs'), ...a], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, HOME: home, USERPROFILE: home },
+  });
+const temp = (t, name = 'engine-') => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), name));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
+
+test('every building block can be imported by its name, and says in its first line what it is', async () => {
+  for (const name of all()) {
+    assert.ok(head(name).first.length > 25, `${name}.js needs a first line that says what it is for`);
+    assert.ok(head(name).names.length, `${name}.js exports nothing`);
+    assert.equal(slashes(import.meta.resolve(`agent-3d/${name}`)).endsWith(`runtime/${name}.js`), true);
+    for (const p of head(name).packages)
+      assert.ok(own.dependencies[p], `${name}.js needs ${p}, package.json does not have it`);
+  }
+  const core = await import('agent-3d');
+  for (const n of [
+    'createStage',
+    'createStudio',
+    'createCurtain',
+    'createLayers',
+    'createDrift',
+    'createGame',
+    'warm',
+    'still',
+  ])
+    assert.equal(typeof core[n], 'function', n);
+});
+
+test('the reference in docs/runtime.md is as new as the code', () => {
+  assert.equal(
+    fs.readFileSync(path.join(ENGINE, 'docs/runtime.md'), 'utf8').replaceAll('\r\n', '\n'),
+    reference(),
+    'run: npm run docs',
+  );
+});
+
+test('no page links to a file that is not there', () => {
+  const pages = execFileSync('git', ['ls-files', '*.md', 'llms.txt'], { cwd: ENGINE, encoding: 'utf8' })
+    .trim()
+    .split('\n');
+  for (const page of pages.filter((p) => fs.existsSync(path.join(ENGINE, p)))) {
+    const text = fs.readFileSync(path.join(ENGINE, page), 'utf8');
+    const links = [
+      ...text.matchAll(/\]\((?!https?:|#|mailto:)([^)\s#]+)/g),
+      ...text.matchAll(/(?:src|href)="(?!https?:|#)([^"#]+)"/g),
+    ];
+    for (const [, link] of links)
+      assert.ok(fs.existsSync(path.resolve(ENGINE, path.dirname(page), link)), `${page} links to ${link}`);
+    for (const [, file] of text.matchAll(/(?:\{ENGINE\}|3D-Engine\/main)\/([\w./-]+\.(?:md|js|mjs))/g))
+      assert.ok(fs.existsSync(path.join(ENGINE, file)), `${page} names ${file}`);
+  }
+});
+
+test('install writes the skill into the home folder, twice without harm, also with spaces in the way', (t) => {
+  const home = path.join(temp(t), 'a home with spaces');
+  fs.mkdirSync(home);
+  for (let i = 0; i < 2; i++) assert.equal(run(home, home, 'install').status, 0);
+  const text = fs.readFileSync(path.join(home, '.claude/skills/3d-engine/SKILL.md'), 'utf8');
+  assert.ok(!text.includes('{ENGINE}'));
+  assert.ok(text.includes(`${slashes(ENGINE)}/cli.mjs`));
+});
+
+test('the package holds what the commands need, and nothing private', () => {
+  const npm = process.env.npm_execpath;
+  if (!npm) return; // only under npm test
+  const [{ files }] = Object.values(
+    JSON.parse(
+      execFileSync(process.execPath, [npm, 'pack', '--dry-run', '--json', '--ignore-scripts'], {
+        cwd: ENGINE,
+        encoding: 'utf8',
+        maxBuffer: 1 << 26,
+      }),
+    ),
+  ); // newer npm gives an object, older ones a list
+  const names = new Set(files.map((f) => f.path));
+  for (const f of [
+    'cli.mjs',
+    'SKILL.md',
+    'runtime/index.js',
+    'runtime/vendor/box3d/box3d.wasm',
+    'templates/HOW.md',
+    'templates/game/main.js',
+    'shared/tools.json',
+    'viewer/index.html',
+    'examples/3d/trees/sakura_pink.json',
+    'examples/3d/out/crimson_ronin/crimson_ronin.glb',
+    'docs/runtime.md',
+  ])
+    assert.ok(names.has(f), `${f} is missing in the package`);
+  for (const f of names)
+    assert.ok(
+      !/^(sites|generated|test|tools|textures|clips)\/|\.env|gemini/.test(f),
+      `${f} does not belong into the package`,
+    );
+});
+
+test('every template says what it is, and the list of commands names them', (t) => {
+  const dir = temp(t);
+  const list = run(dir, dir, 'list').stdout;
+  for (const id of ['product', 'machine', 'character', 'playground', 'game'])
+    assert.match(list, new RegExp(`\\b${id}\\b`));
+  assert.equal(run(dir, dir, '--version').stdout.trim(), own.version);
+  assert.equal(run(dir, dir, 'dance').status, 1);
+});

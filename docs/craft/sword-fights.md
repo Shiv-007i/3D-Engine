@@ -166,4 +166,4 @@ From Kingdoms of Amalur ([Game AI Pro, chapter 28](http://www.gameaipro.com/Game
 - Trek to Yomi is beautiful in black and white and was marked down for repeating itself ([Wikipedia](https://en.wikipedia.org/wiki/Trek_to_Yomi)). A look does not carry a fight.
 - All or nothing timing frustrates; Devil May Cry 5 gives part of the reward for part of the timing ([Kotaku](https://kotaku.com/devil-may-cry-5s-director-tells-us-how-they-made-combat-1833642299)).
 
-Next: [bosses](bosses.md), [anime movement](anime-motion.md), [effects](effects.md). More detail: [notes/sword.md](notes/sword.md), [notes/feel.md](notes/feel.md), [notes/kenjutsu.md](notes/kenjutsu.md), [notes/cinema.md](notes/cinema.md), [notes/flash.md](notes/flash.md), [notes/latest.md](notes/latest.md), [notes/cedec.md](notes/cedec.md), [notes/china.md](notes/china.md).
+Next: [bosses](bosses.md), [anime movement](anime-motion.md), [effects](effects.md).

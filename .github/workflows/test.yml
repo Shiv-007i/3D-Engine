@@ -1,6 +1,9 @@
 # Every push: the tests on a clean computer, without Blender. Finished assets are in the repo, so the robots can walk.
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -18,6 +21,7 @@ jobs:
           node-version: 22.12.0
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run format:check
       # the names of failed tests stand on the page of the run, readable for everybody
       - run: |
           set -o pipefail

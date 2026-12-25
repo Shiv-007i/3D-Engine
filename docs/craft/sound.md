@@ -50,5 +50,3 @@ Read the page's own licence once more before you use one.
 | [Weapons and clothes](https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library) | 126, also belts, boots, sheaths, 13 MB |
 
 Nothing was downloaded; nobody here has listened to them yet. Safari cannot play OGG everywhere; keep an AAC copy ([Knight's Waltz](https://discourse.threejs.org/t/knights-waltz-a-top-down-physics-sword-dueling-game-three-js-rapier-no-game-engine/93523)).
-
-More detail: [notes/sound.md](notes/sound.md), [notes/music.md](notes/music.md), [notes/free.md](notes/free.md).

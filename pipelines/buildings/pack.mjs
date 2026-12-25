@@ -9,26 +9,40 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { gltf } from '../../shared/gltf.mjs';
 
 async function build(io, { baked, textures, light, lightScale, solids, out, far }) {
-  const doc = await io.read(baked), root = doc.getRoot();
+  const doc = await io.read(baked),
+    root = doc.getRoot();
   root.getAsset().extras = far ? { lightScale } : { lightScale, solid: solids };
   doc.createExtension(EXTTextureWebP).setRequired(true);
-  const picture = async (name, file, size) => doc.createTexture(name).setMimeType('image/webp')
-    .setImage(await sharp(file).resize(size, size, { withoutEnlargement: true }).webp({ quality: 84 }).toBuffer());
+  const picture = async (name, file, size) =>
+    doc
+      .createTexture(name)
+      .setMimeType('image/webp')
+      .setImage(await sharp(file).resize(size, size, { withoutEnlargement: true }).webp({ quality: 84 }).toBuffer());
   const lightMap = await picture('light', light, far ? 512 : 2048);
   for (const material of root.listMaterials()) {
-    const name = material.getName(), colour = path.join(textures, `${name}.colour.webp`);
+    const name = material.getName(),
+      colour = path.join(textures, `${name}.colour.webp`);
     material.setMetallicFactor(0).setOcclusionTexture(lightMap);
     material.getOcclusionTextureInfo().setTexCoord(1);
     if (fs.existsSync(colour)) {
-      material.setBaseColorFactor([1, 1, 1, 1]).setBaseColorTexture(await picture(`${name}.colour`, colour, far ? 256 : 1024));
-      if (!far) material.setNormalTexture(await picture(`${name}.normal`, path.join(textures, `${name}.normal.webp`), 512));
+      material
+        .setBaseColorFactor([1, 1, 1, 1])
+        .setBaseColorTexture(await picture(`${name}.colour`, colour, far ? 256 : 1024));
+      if (!far)
+        material.setNormalTexture(await picture(`${name}.normal`, path.join(textures, `${name}.normal.webp`), 512));
     }
-    if (name === 'paper') material.setExtension('KHR_materials_emissive_strength',
-      doc.createExtension(KHRMaterialsEmissiveStrength).createEmissiveStrength().setEmissiveStrength(2.4));
+    if (name === 'paper')
+      material.setExtension(
+        'KHR_materials_emissive_strength',
+        doc.createExtension(KHRMaterialsEmissiveStrength).createEmissiveStrength().setEmissiveStrength(2.4),
+      );
   }
   await doc.transform(weld(), dedup());
   if (far) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: 0.1, error: 0.012 }));
-  await doc.transform(prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizeTexcoord: 14, quantizePosition: 14 }));
+  await doc.transform(
+    prune({ keepAttributes: true }),
+    meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizeTexcoord: 14, quantizePosition: 14 }),
+  );
   await io.write(out, doc);
 }
 

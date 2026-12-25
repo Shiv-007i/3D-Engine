@@ -1,7 +1,7 @@
 # Sprite sheets for 2D games
 
 ```
-node cli.mjs sprites crimson_ronin walk,run,slant palette=dusk high=64 ways=8 frames=8
+agent-3d sprites crimson_ronin walk,run,slant palette=dusk high=64 ways=8 frames=8
 ```
 
 Takes a finished character (yours, or an example of the engine) and draws it as small pictures: rows are directions, columns are moments. Result in `3d/out/<id>/sprites/`: `walk.png`, `walk.normal.png` for light in a 2D engine, `walk.json` in the shape that Phaser and Aseprite use.

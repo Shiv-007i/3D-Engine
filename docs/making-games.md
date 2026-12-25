@@ -15,7 +15,7 @@ For the AI agent that builds. You can plan and write code already; this page hol
 
 | Need | Use | Not |
 |---|---|---|
-| walk, slide along walls, stairs | `demo/physics.js`: no library, exact, 0.02 ms a person | a physics engine |
+| walk, slide along walls, stairs | `examples/demo/physics.js`: no library, exact, 0.02 ms a person | a physics engine |
 | things that fall, roll, are pushed or struck, hundreds of them | `runtime/physics.js` (Rapier) | our own code |
 | the same on a website or in a small game; throwing, breaking, rag dolls | `runtime/play.js` (crashcat, thirty times lighter) | Rapier, if 1.7 MB matter |
 | enemies and villagers who find their way | `runtime/paths.js` (Recast) | "walk straight at the player" |
@@ -91,4 +91,4 @@ More on each: [light](look/light.md), [surfaces](look/surfaces.md), [pixel art a
 - **Say "not tested".** "Fits any body" stood in our pages until somebody tried another body.
 - **Every number to tune in one place,** with a fixed random seed, so that a fault can be played again.
 - **Show the owner early.** Their eye finds in seconds what tests do not.
-- Write down what failed, not only what works: [the story so far](story.md).
+- Write down what failed, not only what works: [the story so far](history.md).

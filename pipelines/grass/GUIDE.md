@@ -1,8 +1,8 @@
 # Grass pipeline
 
-One tile of real blades, repeated round the camera. Made with ProcThreeTree: `node cli.mjs tools add procthreetree` once (6 MB). The finished `meadow` is in the repo and needs nothing.
+One tile of real blades, repeated round the camera. Made with ProcThreeTree: `agent-3d tools add procthreetree` once (6 MB). The finished `meadow` is in the repo and needs nothing.
 
-`node cli.mjs new grass my_field`, then `node cli.mjs grass my_field`. In the job: `tile` goes to ProcThreeTree (`preset` lawn, meadow, pasture, tussock, prairie, sedge, woodland, alpine; `height`, `size`, `seed`), `colours` are ours: `root`, `tip`, `dry`.
+`agent-3d new grass my_field`, then `agent-3d grass my_field`. In the job: `tile` goes to ProcThreeTree (`preset` lawn, meadow, pasture, tussock, prairie, sedge, woodland, alpine; `height`, `size`, `seed`), `colours` are ours: `root`, `tip`, `dry`.
 
 ```js
 import { createGrass, loadGrass } from '<engine>/runtime/grass.js';
@@ -12,7 +12,7 @@ scene.add(grass.group);
 wind.update(seconds); grass.update(camera, hero.position);     // each frame
 ```
 
-`grows` says how thick it stands at a place, 0 to 1: that is how paths and courts are kept free (`demo/world.js`).
+`grows` says how thick it stands at a place, 0 to 1: that is how paths and courts are kept free (`examples/demo/world.js`).
 
 ## Why it is cheap
 

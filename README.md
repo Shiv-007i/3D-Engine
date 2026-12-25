@@ -1,259 +1,147 @@
-# 3D engine
+<div align="center">
 
-**Free, open tools that let an AI agent make 3D websites, games and films: you say what you want, the agent writes a short text file, one command makes it.**
+# 3D Engine
 
-![The playable proof](docs/proof/demo.webp)
+**A 3D workshop for AI agents, and for people.**<br>
+Describe what you want. Your agent builds the website, the game or the model, looks at it, and repairs what is weak.
 
-The aim: anyone can make their own 3D models, characters and movement, without paying for a service and with as few AI tokens as possible.
-It works with Claude Code, or any agent that can write a file and run a command. You can also write the files yourself.
+[![test](https://github.com/Shiv-007i/3D-Engine/actions/workflows/test.yml/badge.svg)](https://github.com/Shiv-007i/3D-Engine/actions/workflows/test.yml)
+![node 22.12 or newer](https://img.shields.io/badge/node-%E2%89%A5%2022.12-3c873a)
+![three.js 0.188](https://img.shields.io/badge/three.js-0.188-black)
+![runtime MIT, tools GPL](https://img.shields.io/badge/licence-runtime%20MIT%20%C2%B7%20tools%20GPL--3.0-1556c9)
 
-## A 3D website in five minutes
+<img src="docs/images/parts-wall.webp" alt="Twelve pictures made by the engine: a painted lake, a pop-up book, a glowing reef, a glass bottle, a little town, foil letters, a mechanical watch, a stall with crates, a bouquet, a house, a mended bowl, a cave of cut paper" width="100%">
 
-```
-git clone https://github.com/Shiv-007i/3D-Engine.git
-cd 3D-Engine
-npm ci --ignore-scripts
-node cli.mjs new site my_shop      # copies a finished, good-looking page into my_shop/
-cd my_shop
-npm install
-npm run dev                        # opens at http://localhost:5173
-```
+<sub>Everything in these pictures is drawn by code: no model files, no photographs.</sub>
 
-Then change the words, put **your own 3D model** (any `.glb` file) into `public/`, and write its name into one line. `my_shop/README.md` tells the rest. You may sell what you make.
-Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
+</div>
 
-![A tea bowl, broken into twelve pieces and mended with gold as you scroll; laptop and phone](docs/proof/bowl.webp)
+## Why
 
-**Want to see what is possible?** `node cli.mjs site watch`: a mechanical watch that really runs and shows your time. While you scroll it comes apart into 193 pieces, shows its tick in slow motion, shows the triangles it is drawn with, and closes again. Every part is cut by code, all of it weighs 0.28 MB: [cut.js](runtime/cut.js), [watch.js](sites/watch/watch.js).
+An AI agent can write three.js, but it starts from nothing each time and cannot see what it made. This engine gives it both:
 
-![A watch that takes itself apart: seven scenes](docs/proof/watch.webp)
+- **Building blocks.** More than fifty parts: sea, towns, flowers, glass, cut paper, physics, camera, light. Each file begins with its own short manual.
+- **Eyes.** Commands that photograph a page or model, measure its speed, find text nobody can read, and play it like an impatient child.
+- **Machines.** Short text files become houses, trees, grass and characters, ready for a game.
+- **Taste.** Short guides on light, colour, movement, layout and speed, written for agents.
 
-**Physics and painted pixels:** `node cli.mjs site play` opens a stall where you may throw, lift and break everything: crates, barrels, pots, melons and three puppets with real joints. The small pixel pictures on them are painted by the engine, with light and worn edges in them, as on game characters. 0.33 MB, and 144 pictures a second on our laptop with 215 pieces in the air.
+It runs on your own computer. No account, no key, no cloud.
 
-![A stall where everything can be broken](docs/proof/play.webp)
+## Install
 
-**Films, too:** `node cli.mjs film <address> trailer.mp4 fps=60 blur=8` turns any page, game or scene into a real video, picture by picture, with motion blur as from a camera. This one, sixteen seconds, is [one file of code](films/kintsugi/main.js):
-
-![Twelve moments of a film about a tea bowl](docs/proof/film.webp)
-
-The bowl has no model file and no photograph: it is drawn by [a hundred lines of code](runtime/cup.js), which know four forms, six glazes and the steps of kintsugi. **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
-
-## How it works
-
-```
-your wish  ->  a short text file  ->  one command  ->  a model for the game  +  a report  +  a picture
+```bash
+npm install github:Shiv-007i/3D-Engine      # into your project, as "agent-3d"
 ```
 
-The agent never sees the thousands of points of a model. It writes the short file, reads one line of results and looks at one picture. That is where tokens are saved:
+You need [Node.js](https://nodejs.org) 22.12 or newer and, for the pictures, Chrome or Edge.
 
-| To make | The agent writes about | It gets |
-|---|---|---|
-| a meadow | 250 letters | a tile of 12,800 triangles that bends in the wind |
-| a tree | 650 letters | a tree of about 7,000 triangles, and a version of 2 for far away |
-| a character in clothes we already have | 400 letters | a person of 37,000 triangles with bones and moving cloth |
-| a lantern | 2,100 letters | a painted model with baked light |
-| a whole house | 8,600 letters | the same, with collision boxes |
-| new clothes for a character | 19,500 letters of Python | an outfit of about 60 pieces, the dearest thing here |
+**For Claude Code**, once for all projects:
 
-These are sizes of the example files in `3d/`, not measured tokens.
-
-## The pipelines
-
-Every pipeline works the same way: it reads one job file, runs only the steps that changed, checks the result and prints one line: `ok`, `needs_work` with the problems, or `failed` with the reason.
-
-### Buildings: houses, gates, walls, bridges, props
-
-1. **Shape:** [Sculta](https://github.com/wrong-nebula/sculta), a free modelling program made for AI agents, turns the text recipe into a model.
-2. **Textures:** free scans from Poly Haven, smoothed like brush work and tinted to the colours in the job.
-3. **Light:** Blender works out the soft light once and stores it in a picture, so the game need not.
-4. **Pack and check:** a near and a far version, boxes for collisions, a budget for triangles and file size.
-5. **Look for faults:** parts that float, posts that stop short, beams through the roof, surfaces that flicker, holes. It names the part and the place, ten at most. Also for any other model: `node cli.mjs faults my_model.glb`
-
-About 100 seconds for a house. Needs Blender. [Guide](pipelines/buildings/GUIDE.md)
-
-![A house from the building pipeline](3d/out/house_01/house_01.webp)
-
-### Trees and forests
-
-1. **Grow:** clouds of leaves are spread through the crown, then a branch grows back from each.
-2. **Leaves:** the picture for one leaf card is drawn.
-3. **Far tree:** the tree is photographed from sixteen sides; far away it is only that picture.
-
-About 10 seconds a tree, no Blender. Leaves are stored in random order, so distant trees simply draw fewer. [Guide](pipelines/trees/GUIDE.md)
-
-![A cherry tree from the tree pipeline](3d/out/sakura_pink/sakura_pink.webp)
-
-### Grass
-
-One tile of real blades, made with ProcThreeTree and repeated round the camera. It bends in the wind and under feet. [Guide](pipelines/grass/GUIDE.md)
-
-### Characters
-
-1. **Body:** MPFB, a free Blender add-on, makes a body with bones.
-2. **Clothes:** about 60 pieces are cut round that body.
-3. **Paint:** all colours and folds go into one picture.
-4. **Test:** the character runs, stops and spins without a browser, and the program measures whether the cloth goes through the body.
-
-Clothes fit bodies close to the example; other builds are not solved. Needs Blender and MPFB. [Guide](pipelines/characters/GUIDE.md)
-
-![A samurai from the character pipeline](3d/out/crimson_ronin/crimson_ronin.webp)
-
-### Movement
-
-- **Sword fighting:** 44 cuts written by hand, with combos. Steps, runs and jumps are worked out from the real speed. It fits any character with Mixamo's bones. [Code](runtime/motion.js)
-- **Clips:** free recorded movements are moved onto our bones and checked for sliding feet. [Guide](pipelines/animations/GUIDE.md)
-
-![Clips from the animation pipeline](3d/out/ronin_moves/ronin_moves.webp)
-
-### Faces and hair
-
-- **Open anime face** that blinks, smiles and talks, from Humanoit. Heavy: one or two at a time. [Code](runtime/face.js)
-- **Hair cards** for realistic heads, with the outside tool mesh-2-hair: `node cli.mjs hair <head.glb>`
-
-![Open faces](docs/proof/faces.webp)
-
-### Websites with 3D
-
-1. **An ordinary page** with real text, which people can read, search and use without any 3D.
-2. **A fixed 3D picture behind it.** Scrolling moves the camera from one resting place to the next; colours and light change with it. [Code](runtime/stage.js)
-3. **A photo studio** of soft lights that needs no download. [Code](runtime/studio.js)
-4. **Test:** `visit` scrolls through the page like a strict visitor, on a laptop, on a slow phone, without motion and without 3D, and names what is wrong.
-
-`node cli.mjs new site my_shop` copies the bowl from above; `new site my_hero wanderer` copies the page with the samurai: 1.9 MB with two figures. Both stand on their own. [How a page is built](docs/web/page.md)
-
-![The example site: six pictures, one figure, laptop and phone](docs/proof/site.webp)
-
-### The same world in another style
-
-One line changes the whole picture: film, pixel art, brush strokes, or ink on paper. Try `?look=pixel`, `?look=paint` or `?look=ink` behind the demo's address. [Code](runtime/look.js), [how it is done](docs/look/pixel-and-2d.md)
-
-![The shrine as pixel art](docs/proof/pixel.webp)
-
-![The shrine as a painting](docs/proof/paint.webp)
-
-### Sprite sheets for 2D games
-
-The 3D character walks, runs or strikes, and is drawn as small pictures from eight sides, with a second sheet for light: `node cli.mjs sprites crimson_ronin walk,slant palette=dusk`. [Guide](pipelines/sprites/GUIDE.md)
-
-![Above: a run from the side. Below: a walk from five of eight sides, a cut, a run, and the sheet for light](docs/proof/sprites.webp)
-
-### Cloth seen from near
-
-Threads, woven patterns, stitched seams, laced armour and lacquer are drawn by the shader in true centimetres. No picture is loaded, and it stays sharp at ten centimetres. [Code](runtime/fabric.js), [surfaces and UV](docs/look/surfaces.md)
-
-![Scarf, robe, laced shoulder plates, belt and cloak](docs/proof/cloth.webp)
-
-### In the game
-
-[`runtime/`](runtime) holds what a Three.js game loads: moving cloth, one wind for everything, forests, grass, anime shading, sword light and petals.
-
-- **Finding the way:** [`paths.js`](runtime/paths.js) lets enemies and villagers walk round houses and each other. It reads the collision boxes that every building brings along. 30 walkers cost 0.16 ms a picture.
-- **Loose things in a big game:** [`physics.js`](runtime/physics.js) makes barrels and crates fall, roll and fly when struck (Rapier).
-- **Throwing and breaking, light enough for a website:** [`play.js`](runtime/play.js) (crashcat, 0.06 MB). Pick up, throw, tie together, let float, break.
-- **Thousands of hard things at once:** [`solid.js`](runtime/solid.js), our own browser build of Box3D: the quickest of six engines we measured, 0.23 MB
-- **A living sea,** with sky, foam, floating ships and the beam of a lighthouse, in four moods: [`ocean.js`](runtime/ocean.js)
-
-![Dusk, night and storm](docs/proof/sea.webp)
-
-- **Japanese cups that break and are mended with gold,** step by step as the craft does it: [`cup.js`](runtime/cup.js)
-
-![Four forms, six glazes; whole, cracked, broken, lacquer, gold](docs/proof/cups.webp)
-
-- **Living things in great numbers:** shoals, flocks, butterflies that keep together and part: [`life.js`](runtime/life.js)
-- **Hulls of any size, rocks, islands, railings, ropes:** [`parts.js`](runtime/parts.js); hundreds of parts become a few draw calls with [`merge.js`](runtime/merge.js)
-
-![A trawler, a dinghy and a freighter from the same few numbers](docs/proof/parts.webp)
-
-- **Smoke, spray, steam, dust, embers** that tear like real ones: [`drift.js`](runtime/drift.js)
-- **Loading pages that are a scene:** [`curtain.js`](runtime/curtain.js). **Motion, shots, films:** [`timeline.js`](runtime/timeline.js). **The shell of a game:** [`game.js`](runtime/game.js). **No freezes:** [`warm.js`](runtime/warm.js)
-
-![Loading pages: a horizon, a crack that fills with gold, a ring, folded paper](docs/proof/curtains.webp)
-
-- **Breaking any solid thing into pieces that fit:** [`shatter.js`](runtime/shatter.js)
-- **Painting pixel textures by themselves:** [`paint.js`](runtime/paint.js), in nine materials. [How painters think](docs/look/surfaces.md#painted-pixels-on-3d)
-
-![Six samurai find their way round a shrine and knock barrels over](docs/proof/crowd.webp)
-
-**Eyes for agents.** An agent cannot see what it writes. Three commands show it: `model lamp.js` (a model from every side, with its faults), `judge <address>` (all moments of a site or game on one sheet, with the true cost of a picture, every freeze, and every text that cannot be read against the 3D picture behind it), `monkey <address>` (an impatient child plays it: all keys, pause, window sizes, swipes).
-
-![A lantern written in code, seen from every side](docs/proof/model.webp)
-
-**Making a whole game?** [How an agent makes a 3D game with this engine](docs/making-games.md): the order of work, which tool for what, the traps, and what we learned.
-
-## Try it
-
-```
-git clone https://github.com/Shiv-007i/3D-Engine.git
-cd 3D-Engine
-npm ci --ignore-scripts
-node cli.mjs demo      # http://localhost:5200: a short film at a shrine; press any key and play yourself
-node cli.mjs site      # http://localhost:5201: the example website
+```bash
+npm install --global github:Shiv-007i/3D-Engine
+agent-3d install                            # adds the skill "3d-engine"
 ```
 
-This needs only [Node.js](https://nodejs.org/) 22.12 or newer and a browser. Everything in the demo was made by the pipelines here.
+Then just ask: *"Make me a 3D website for my coffee shop."*
+**Any other agent** that can write files and run commands: tell it to read [`SKILL.md`](SKILL.md).
 
-## Make something
+## Start in one minute
 
-From any project's folder:
-
-```
-node <engine>/cli.mjs new tree my_tree sakura_pink     # copy an example
-node <engine>/cli.mjs tree my_tree                     # make it
-node <engine>/cli.mjs view my_tree                     # walk round it
-```
-
-The project keeps its own `3d/` folder: your files in `3d/trees`, `3d/buildings`, `3d/grass`, `3d/characters` and `3d/animations`, finished models in `3d/out`.
-
-```
-node cli.mjs check      # says what works on this computer, and how to get what is missing
-node cli.mjs install    # lets Claude Code use the engine in every project
+```bash
+npx agent-3d new site my_shop       # a finished 3D website to change
+npx agent-3d new game my_game       # a small whole game to change
+cd my_shop && npm install && npm run dev
 ```
 
-| To make | You also need |
+| Template | What you get |
 |---|---|
-| trees, clips | Chrome or Edge, for the pictures |
-| buildings | [Blender](https://www.blender.org/) 5.1 (set `BLENDER` to its path if it is not in the usual place) |
-| characters | Blender and its free MPFB add-on |
-| grass, outside plants | `node cli.mjs tools add procthreetree` (6 MB) |
+| `product` | one thing that turns, opens and changes while the page scrolls |
+| `machine` | a machine of many parts that comes apart and closes again |
+| `character` | a figure in moving clothes |
+| `playground` | physics: pick up, throw, break |
+| `game` | loading page, title, play, pause, end; keys, mouse, touch, gamepad |
 
-**Every outside repo in one place, which to install, which not, and how heavy: [All repos](docs/repos.md).** Programs: [what to download](docs/downloads.md).
+Pick one with `new site my_shop machine`. The new folder stands on its own and you may sell what you make of it.
 
-`node cli.mjs tools` lists every outside tool we looked at, with size, licence and warnings. Nothing is fetched by itself.
-**Take one only if your project needs it.** RGBMocap (about 20 GB), ml-Inbetweener (not for projects that earn money) and NeXus (paid) are links only: ask the owner of the project first.
+## Use the parts in your own code
+
+```js
+import * as THREE from 'three';
+import { createOcean } from 'agent-3d/ocean';
+
+const ocean = createOcean({ mood: 'dusk' });
+scene.add(ocean.object);
+// in each picture:
+ocean.update(camera, seconds);
+```
+
+| For | Parts |
+|---|---|
+| **websites** | scroll stage, studio light, loading pages, product choices with price and link, timeline and film |
+| **worlds** | sea and sky, painted 2.5D landscapes, towns with traffic, rooms from floor plans, forests, grass, wind, smoke |
+| **things** | bottles, cans, bowls that break and are mended with gold, flowers, pop-up books, foil letters, gears, cloth, reefs, shoals |
+| **physics** | throw and break (small), Rapier (large), Box3D (thousands of bodies), path finding |
+| **games** | shell with title, pause and end; driving; downhill courses |
+| **characters** | movement, sword fighting, moving cloth, faces |
+
+**[Full reference](docs/runtime.md)**, one line for each part.
+
+## Let the agent see
+
+```bash
+npx agent-3d judge  http://localhost:5173     # every moment on one sheet, speed, stops, unreadable text
+npx agent-3d monkey http://localhost:5173     # clicks, types, resizes and pauses without mercy
+npx agent-3d visit  http://localhost:4173     # weight, slow phone, no motion, no 3D
+npx agent-3d model  lamp.js                   # a model from all sides, with holes and floating parts
+npx agent-3d film   http://localhost:5173 trailer.mp4 seconds=15 blur=8
+```
+
+![A lantern written in code, seen from every side](docs/images/model.webp)
+
+## Make models from short text files
+
+```bash
+npx agent-3d new tree my_tree sakura_pink     # copy an example job
+npx agent-3d tree my_tree                     # build it: model, far version, picture, report
+```
+
+| To make | The agent writes about | Also needed |
+|---|---|---|
+| a meadow | 250 letters | one small tool, `agent-3d tools add procthreetree` |
+| a tree | 650 letters | |
+| a character in existing clothes | 400 letters | [Blender](https://www.blender.org) 5.1 and its MPFB add-on |
+| a house with baked light | 8,600 letters | Blender 5.1 |
+
+`agent-3d check` says what works on your computer. Guides: [buildings](pipelines/buildings/GUIDE.md), [trees](pipelines/trees/GUIDE.md), [grass](pipelines/grass/GUIDE.md), [characters](pipelines/characters/GUIDE.md), [animation](pipelines/animations/GUIDE.md), [sprite sheets](pipelines/sprites/GUIDE.md).
+
+![Moments of the demo world](docs/images/demo.webp)
+
+<sub>The demo world, built by these pipelines. Play it: `npx agent-3d demo`</sub>
+
+## What it cannot do
+
+- It does not turn a sentence or a photo into any model you like. It is a workshop, not an image generator.
+- People and animals close to the camera still look like good toys.
+- Clothes fit bodies near the example only.
+- There is no sound.
+- It was tested on Windows and Linux with Chrome. Real phones, Safari and Firefox have not been tested yet.
 
 ## Read more
 
-- **[Handbook](docs/handbook.md): what are you making? One line, one page.** Websites, light, colour, UV, cloth, pixel art, game feel, prices.
-- **Want to help or change something?** [The story so far](docs/story.md) first: what went wrong and what was already tried. AI agents: [AGENTS.md](AGENTS.md).
-- [How to make things move](docs/animation.md): a person, a car or a jet.
-- [The craft book](docs/craft/README.md): how the best games build sword fights, bosses, anime movement, effects, worlds and sound.
-- [Outside tools: what to use, what to skip](docs/outside-tools.md).
-- [What was checked, and what was not](docs/proof/README.md).
-
-## What is where
-
-```
-cli.mjs               the one way in
-pipelines/<kind>/     one folder for each pipeline, most with a GUIDE.md
-shared/               steps, textures, preview, glTF, outside tools
-runtime/              for the game: motion, combos, cloth, wind, paths, physics, grass, forests, petals, sword light, faces, anime shading
-tools.json            outside tools with versions and warnings; they land in tools/, which is not in the repo
-viewer/               the page that shows finished assets
-3d/                   the examples
-demo/                 the shrine: film, hero, physics, camera, light
-test/                 npm test: robots run, roll, jump and fight through the demo world
-docs/                 guides, story, licences, proof
-```
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | from an empty folder to a finished page |
+| [Gallery](docs/gallery.md) | what the building blocks look like |
+| [Handbook](docs/README.md) | one question, one page: light, colour, movement, websites, games |
+| [Thinking with the engine](docs/hints.md) | two minutes every agent should spend first |
+| [Every outside tool in one place](docs/repos.md) | which 3D repos and programs are worth it, how heavy, which licence |
+| [How it was tested](docs/testing.md) | and what was not |
+| [Contributing](CONTRIBUTING.md) | |
 
 ## Licence
 
-Free for everyone, also for work that earns money.
+- **What goes into your work** ([`runtime/`](runtime/LICENSE) and `templates/`): **MIT**. Sell it, keep your code closed, leave the licence text with the files.
+- **The tools that make things** (everything else): **[GPL-3.0-or-later](LICENSE)**. Free to use, also for paid work.
+- **Models you make** are yours. The example characters are for learning; replace them before you sell something.
 
-| What | Licence | In plain words |
-|---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
-| **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
-| **models you make** with the pipelines | yours | |
-
-- The finished examples in `3d/out`, the two samurai of the example site among them, belong to the engine and are there to learn from. Put your own thing in their place before you sell a page. The tea bowl and the watch are code and MIT, so they may stay.
-- Parts by other people keep their own licences: [docs/licences.md](docs/licences.md).
+Parts by other people keep their licences: [docs/licences.md](docs/licences.md).

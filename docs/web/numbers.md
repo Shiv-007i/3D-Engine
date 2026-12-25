@@ -1,6 +1,6 @@
 # Websites: numbers and checklist
 
-`node cli.mjs visit <address>` checks most of this by itself: laptop, slow phone, no motion, no 3D. Give it the finished build (`npm run build`, `npm run preview`), not the dev server.
+`agent-3d visit <address>` checks most of this by itself: laptop, slow phone, no motion, no 3D. Give it the finished build (`npm run build`, `npm run preview`), not the dev server.
 
 ## Limits
 

@@ -7,21 +7,38 @@
 import * as THREE from 'three';
 import { WIND_GLSL, wind } from './wind.js';
 
-const MIDDLE = 0.4;     // part of the leaves that the middle version has
+const MIDDLE = 0.4; // part of the leaves that the middle version has
 const NOISE = 'float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}';
 
 export async function loadTree(loader, base) {
   const [near, far] = await Promise.all([loader.loadAsync(`${base}.glb`), loader.loadAsync(`${base}.far.glb`)]);
   const part = (name) => near.scene.getObjectByName(name);
-  return { trunk: part('trunk'), simple: part('trunk_simple'), leaves: part('leaves'), far: far.scene.getObjectByName('far'), solid: near.asset.extras?.solid ?? [] };
+  return {
+    trunk: part('trunk'),
+    simple: part('trunk_simple'),
+    leaves: part('leaves'),
+    far: far.scene.getObjectByName('far'),
+    solid: near.asset.extras?.solid ?? [],
+  };
 }
 
 // places: [{ x, y, z, turn, size }]
-export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, full = 14, middle = 30, far = 62, blend = 7, sway = 1 } = {}) {
+export function createForest(
+  kind,
+  places,
+  { sky = 0x8fa0c8, ground = 0x6b5a48, full = 14, middle = 30, far = 62, blend = 7, sway = 1 } = {},
+) {
   const uniforms = {
-    uEye: { value: new THREE.Vector3(1e9, 0, 0) }, uTime: { value: 0 }, uWind: { value: sway }, ...wind.uniforms,
-    uSky: { value: new THREE.Color(sky) }, uGround: { value: new THREE.Color(ground) },
-    uFull: { value: full }, uMiddle: { value: middle }, uFar: { value: far }, uBlend: { value: blend },
+    uEye: { value: new THREE.Vector3(1e9, 0, 0) },
+    uTime: { value: 0 },
+    uWind: { value: sway },
+    ...wind.uniforms,
+    uSky: { value: new THREE.Color(sky) },
+    uGround: { value: new THREE.Color(ground) },
+    uFull: { value: full },
+    uMiddle: { value: middle },
+    uFar: { value: far },
+    uBlend: { value: blend },
   };
   const DECLARE = `uniform vec3 uEye;uniform float uTime,uWind,uFull,uMiddle,uFar,uBlend;varying float vLeave;`;
   const PLACE = `
@@ -60,23 +77,31 @@ export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, 
         .replace('#include <begin_vertex>', `#include <begin_vertex>${PLACE}${leaf ? THIN : ''}${SWAY}`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${DECLARE}uniform vec3 uSky,uGround;${NOISE}`)
-        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${depthOnly ? '' : LEAVE}`)
+        .replace(
+          '#include <clipping_planes_fragment>',
+          `#include <clipping_planes_fragment>\n${depthOnly ? '' : LEAVE}`,
+        )
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${leaf ? SOFT_LEAF : SOFT}`);
-      if (leaf) shader.fragmentShader = shader.fragmentShader
-        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
-        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${THROUGH}`)
-        // small mip levels lose cover, and crowns would thin out from afar
-        .replace('#include <alphatest_fragment>', `
+      if (leaf)
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
+          .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${THROUGH}`)
+          // small mip levels lose cover, and crowns would thin out from afar
+          .replace(
+            '#include <alphatest_fragment>',
+            `
           vec2 texels=vMapUv*512.;float level=max(0.,.5*log2(max(dot(dFdx(texels),dFdx(texels)),dot(dFdy(texels),dFdy(texels)))));
           diffuseColor.a*=1.+level*.22;
           ${depthOnly ? '' : '// a card seen from its edge is only a streak\n          vec3 flatly=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));\n          diffuseColor.a*=smoothstep(.12,.42,abs(dot(flatly,normalize(vViewPosition))));'}
-          #include <alphatest_fragment>`);
+          #include <alphatest_fragment>`,
+          );
     };
     m.customProgramCacheKey = () => `tree-${leaf}-${depthOnly}`;
     return m;
   };
 
-  const group = new THREE.Group(), count = places.length;
+  const group = new THREE.Group(),
+    count = places.length;
   const many = (geometry, material, shadow) => {
     const mesh = new THREE.InstancedMesh(geometry, material, count);
     mesh.frustumCulled = false;
@@ -84,8 +109,18 @@ export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, 
     group.add(mesh);
     return mesh;
   };
-  const wood = dress(kind.trunk.material, false), green = dress(kind.leaves.material, true);
-  const shade = (leaf) => dress(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, ...(leaf && { map: kind.leaves.material.map, alphaTest: 0.45 }) }), leaf, true);
+  const wood = dress(kind.trunk.material, false),
+    green = dress(kind.leaves.material, true);
+  const shade = (leaf) =>
+    dress(
+      new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking,
+        side: THREE.DoubleSide,
+        ...(leaf && { map: kind.leaves.material.map, alphaTest: 0.45 }),
+      }),
+      leaf,
+      true,
+    );
   const part = kind.leaves.geometry.clone();
   part.setDrawRange(0, Math.ceil((kind.leaves.geometry.index.count / 6) * Math.min(1, MIDDLE * 1.06)) * 6);
   const stages = [
@@ -93,16 +128,35 @@ export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, 
     [many(kind.simple.geometry, wood, true), many(part, green, true)],
     [many(kind.far.geometry, farMaterial(kind.far, uniforms, DECLARE, PLACE, SOFT_LEAF, THROUGH), false)],
   ];
-  for (const [trunk, leaves] of stages.slice(0, 2)) { trunk.receiveShadow = true; trunk.customDepthMaterial = shade(false); leaves.customDepthMaterial = shade(true); }
+  for (const [trunk, leaves] of stages.slice(0, 2)) {
+    trunk.receiveShadow = true;
+    trunk.customDepthMaterial = shade(false);
+    leaves.customDepthMaterial = shade(true);
+  }
 
-  const matrices = places.map((p) => new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y ?? 0, p.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.turn ?? 0), new THREE.Vector3().setScalar(p.size ?? 1)));
+  const matrices = places.map((p) =>
+    new THREE.Matrix4().compose(
+      new THREE.Vector3(p.x, p.y ?? 0, p.z),
+      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.turn ?? 0),
+      new THREE.Vector3().setScalar(p.size ?? 1),
+    ),
+  );
   kind.far.geometry.computeBoundingBox();
-  const tall = kind.far.geometry.boundingBox.max.y, reach = Math.max(tall, kind.far.geometry.boundingBox.max.x);
-  const balls = places.map((p) => new THREE.Sphere(new THREE.Vector3(p.x, (p.y ?? 0) + (tall / 2) * (p.size ?? 1), p.z), reach * (p.size ?? 1)));
-  const frustum = new THREE.Frustum(), look = new THREE.Matrix4(), last = new THREE.Matrix4().makeScale(0, 0, 0), numbers = [0, 0, 0];
+  const tall = kind.far.geometry.boundingBox.max.y,
+    reach = Math.max(tall, kind.far.geometry.boundingBox.max.x);
+  const balls = places.map(
+    (p) =>
+      new THREE.Sphere(new THREE.Vector3(p.x, (p.y ?? 0) + (tall / 2) * (p.size ?? 1), p.z), reach * (p.size ?? 1)),
+  );
+  const frustum = new THREE.Frustum(),
+    look = new THREE.Matrix4(),
+    last = new THREE.Matrix4().makeScale(0, 0, 0),
+    numbers = [0, 0, 0];
 
   return {
-    group, uniforms, numbers,
+    group,
+    uniforms,
+    numbers,
     update(camera, seconds) {
       uniforms.uTime.value = seconds;
       camera.updateMatrixWorld();
@@ -112,29 +166,46 @@ export function createForest(kind, places, { sky = 0x8fa0c8, ground = 0x6b5a48, 
       frustum.setFromProjectionMatrix(look);
       uniforms.uEye.value.setFromMatrixPosition(camera.matrixWorld);
       numbers.fill(0);
-      const put = (stage, i) => { for (const mesh of stages[stage]) mesh.setMatrixAt(numbers[stage], matrices[i]); numbers[stage]++; };
+      const put = (stage, i) => {
+        for (const mesh of stages[stage]) mesh.setMatrixAt(numbers[stage], matrices[i]);
+        numbers[stage]++;
+      };
       for (let i = 0; i < count; i++) {
-        const away = Math.hypot(places[i].x - uniforms.uEye.value.x, (places[i].y ?? 0) - uniforms.uEye.value.y, places[i].z - uniforms.uEye.value.z);
+        const away = Math.hypot(
+          places[i].x - uniforms.uEye.value.x,
+          (places[i].y ?? 0) - uniforms.uEye.value.y,
+          places[i].z - uniforms.uEye.value.z,
+        );
         // a tree just outside the picture may still throw its shadow into it
         if (!frustum.intersectsSphere(balls[i]) && away > full * 2) continue;
         if (away < far) put(away < middle ? 0 : 1, i);
         if (away > far - blend) put(2, i);
       }
-      stages.forEach((meshes, s) => meshes.forEach((mesh) => { mesh.count = numbers[s]; mesh.visible = numbers[s] > 0; mesh.instanceMatrix.needsUpdate = true; }));
+      stages.forEach((meshes, s) =>
+        meshes.forEach((mesh) => {
+          mesh.count = numbers[s];
+          mesh.visible = numbers[s] > 0;
+          mesh.instanceMatrix.needsUpdate = true;
+        }),
+      );
     },
   };
 }
 
 function farMaterial({ material, userData, geometry }, uniforms, DECLARE, PLACE, SOFT, THROUGH) {
-  const { views, columns } = { ...userData, ...geometry.userData }, rows = views / columns;
-  const m = new THREE.MeshStandardMaterial({ map: material.map, roughness: 1, alphaTest: 0.5 }), facing = material.emissiveMap;
+  const { views, columns } = { ...userData, ...geometry.userData },
+    rows = views / columns;
+  const m = new THREE.MeshStandardMaterial({ map: material.map, roughness: 1, alphaTest: 0.5 }),
+    facing = material.emissiveMap;
   facing.colorSpace = THREE.NoColorSpace;
   facing.needsUpdate = true;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms, { uFacing: { value: facing } });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${DECLARE}varying vec2 vCard,vTurn;varying float vSide;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>${PLACE}
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>${PLACE}
         vec2 see=normalize(uEye.xz-foot.xz);
         vTurn=normalize(instanceMatrix[2].xz);
         float own=atan(see.x,see.y)-atan(vTurn.x,vTurn.y);
@@ -142,20 +213,30 @@ function farMaterial({ material, userData, geometry }, uniforms, DECLARE, PLACE,
         vCard=uv;
         // the card faces the eye; instanceMatrix turns it again, so that turn is taken out first
         vec2 right=vec2(see.y,-see.x)*position.x;
-        transformed=vec3(right.x*vTurn.y-right.y*vTurn.x,position.y,right.x*vTurn.x+right.y*vTurn.y);`);
+        transformed=vec3(right.x*vTurn.y-right.y*vTurn.x,position.y,right.x*vTurn.x+right.y*vTurn.y);`,
+      );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${DECLARE}uniform vec3 uSky,uGround;uniform sampler2D uFacing;varying vec2 vCard,vTurn;varying float vSide;vec2 sheet;${NOISE}`)
-      .replace('#include <map_fragment>', `
+      .replace(
+        '#include <common>',
+        `#include <common>\n${DECLARE}uniform vec3 uSky,uGround;uniform sampler2D uFacing;varying vec2 vCard,vTurn;varying float vSide;vec2 sheet;${NOISE}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `
         float dots=grain(gl_FragCoord.xy+17.);
         if(grain(gl_FragCoord.xy)>=vLeave)discard;
         float side=mod(floor(vSide)+step(dots,smoothstep(.3,.7,fract(vSide))),${views}.);
         sheet=(vec2(mod(side,${columns}.),floor(side/${columns}.))+clamp(vCard,.004,.996))/vec2(${columns}.,${rows}.);
         vec4 texel=textureGrad(map,sheet,dFdx(vCard)/vec2(${columns}.,${rows}.),dFdy(vCard)/vec2(${columns}.,${rows}.));
-        diffuseColor*=vec4(texel.rgb,texel.a*1.25);`)
-      .replace('#include <normal_fragment_maps>', `
+        diffuseColor*=vec4(texel.rgb,texel.a*1.25);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
         vec3 faces=textureGrad(uFacing,sheet,dFdx(vCard)/vec2(${columns}.,${rows}.),dFdy(vCard)/vec2(${columns}.,${rows}.)).xyz*2.-1.;
         faces=vec3(faces.x*vTurn.y+faces.z*vTurn.x,faces.y,faces.z*vTurn.y-faces.x*vTurn.x);
-        normal=normalize((viewMatrix*vec4(faces,0.)).xyz);`)
+        normal=normalize((viewMatrix*vec4(faces,0.)).xyz);`,
+      )
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${SOFT}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${THROUGH}`);
   };

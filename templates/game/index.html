@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Lantern Lake</title>
+    <meta name="description" content="A small game: gather the lights on the lake before the night is over." />
+    <meta name="theme-color" content="#1b2350" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1b2350;
+        overflow: hidden;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* the looks of title, numbers and buttons: variables of runtime/game.js */
+      .game {
+        --accent: #ffc25a;
+        --ground: rgba(16, 20, 54, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="A paper boat on a lake at night"></canvas>
+    <noscript>This game needs JavaScript.</noscript>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

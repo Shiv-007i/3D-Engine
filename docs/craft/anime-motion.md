@@ -105,12 +105,10 @@ For a sword (ours): hips, 2 pictures later shoulders, 2 later elbow, 1 later wri
 | Mathematics | feet on uneven ground, tails, looking at things | The Last Guardian, Overgrowth |
 
 Sucker Punch filmed masters of the draw whose sword was **too fast for the cameras**; they had to slow down ([PCGamesN](https://www.pcgamesn.com/ghost-of-yotei/interview-violence-mocap)).
-This engine came to the same mix by a longer road: recorded steps below, hand-made cuts above ([the story](../story.md)).
+This engine came to the same mix by a longer road: recorded steps below, hand-made cuts above ([the story](../history.md)).
 
 ## Faces, light and shadow
 
 - The clean anime face shadow is a **painted map**, not lighting: one grey picture says at which angle of light each spot turns dark; compare it with the light's angle to the head, and mirror it for the other side ([shader with MIT licence](https://godotshaders.com/shader/anime-style-face-shader/)). Genshin also draws face shadows with a special mask ([Famitsu report](https://www.famitsu.com/news/202107/22228078.html), Japanese).
 - People and landscape are drawn separately in Genshin, so faces stay clean whatever the weather; shade of trees still falls on them (same report).
 - Never let shade on skin or leaves go to black. Set a lowest brightness.
-
-More detail: [notes/anime.md](notes/anime.md), [notes/gacha.md](notes/gacha.md), [notes/motion.md](notes/motion.md), [notes/craft.md](notes/craft.md), [notes/cedec.md](notes/cedec.md), [notes/china.md](notes/china.md).

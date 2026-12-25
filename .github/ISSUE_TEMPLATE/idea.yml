@@ -1,0 +1,10 @@
+name: An idea
+description: A building block, a guide or a command that is missing
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to make, and where are you stuck?
+    validations:
+      required: true

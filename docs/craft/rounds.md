@@ -13,8 +13,8 @@ The first version of anything is a sketch. What makes work good is the loop afte
 
 ## One round
 
-1. **Look.** `node cli.mjs judge <address>`: all moments on one sheet, laptop and phone, with the cost of a picture, freezes, errors, and every text that cannot be read against what lies behind it (it photographs the page once with and once without its words). For a model: `node cli.mjs model <file.js>`.
-2. **Play.** `node cli.mjs monkey <address>`, and the whole way with `?auto=1`. Is the end reached? A picture never tells.
+1. **Look.** `agent-3d judge <address>`: all moments on one sheet, laptop and phone, with the cost of a picture, freezes, errors, and every text that cannot be read against what lies behind it (it photographs the page once with and once without its words). For a model: `agent-3d model <file.js>`.
+2. **Play.** `agent-3d monkey <address>`, and the whole way with `?auto=1`. Is the end reached? A picture never tells.
 3. **Write down five to eight observations as a visitor, not as a programmer.** What does one see, and what does it do to one? "The fish look like potatoes, each as large as the boat", not "adjust scale". First what is wonderful (so that it is not lost), then the weakest thing first.
 4. **Give knowledge, not orders.** One exact fact changes more than ten adjectives: "a fish is 4 to 5 times as long as high, thickest at a third behind the nose, dark back, bright belly". After this one line the potatoes were herrings **(ours)**.
 5. **Repair the weakest thing, then add one idea nobody asked for.**

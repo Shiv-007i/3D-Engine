@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Wanderer: a swordsman, thirty centimetres tall</title>
+    <meta
+      name="description"
+      content="A collector's figure of a wandering swordsman. Woven scarf, laced armour, a cloak that moves. Sample page of the 3D engine."
+    />
+    <meta name="theme-color" content="#231d2b" />
+    <link rel="preload" href="./fonts/zen-antique.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23d4322f' d='M16 3 31 21H1Z'/></svg>"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#order">Skip to the order</a>
+    <header>
+      <a class="mark" href="#top" aria-label="The Wanderer, to the top"
+        ><span aria-hidden="true">浪</span> The Wanderer</a
+      >
+      <nav aria-label="Main">
+        <a href="#cloth">Cloth</a><a href="#armour">Armour</a><a href="#colours">Colours</a
+        ><a class="buy" href="#order">Reserve</a>
+      </nav>
+    </header>
+
+    <!-- behind the figure: the canvas is see-through, so he stands in front of his own name -->
+    <p class="name" aria-hidden="true"><span>Wan</span><span>derer</span></p>
+    <picture
+      ><source media="(max-aspect-ratio: 1/1)" srcset="./poster-tall.webp" />
+      <img class="poster" src="./poster.webp" alt="" fetchpriority="high"
+    /></picture>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <main>
+      <section id="top" data-shot="hero">
+        <div class="say">
+          <h1><span class="hide">The Wanderer.</span> The road made him.</h1>
+          <p>
+            A wandering swordsman, thirty centimetres tall, dressed in real layers: robe, coat, cloak, and a scarf that
+            has seen some weather.
+          </p>
+          <p><a class="go" href="#order">Reserve one</a></p>
+        </div>
+      </section>
+      <section id="cloth" data-shot="cloth">
+        <div class="say">
+          <h2>Come closer. It holds.</h2>
+          <p>
+            Every thread of the scarf goes over one and under the next. The robe carries hemp leaves, woven tone on
+            tone, so you find them only when the light does.
+          </p>
+        </div>
+      </section>
+      <section id="armour" data-shot="armour">
+        <div class="say">
+          <h2>Tied, not glued.</h2>
+          <p>
+            His shoulders are covered the old way: small plates, laced together with braided cord, edged in brass. Cut
+            the cord and it falls apart. That is the point of it.
+          </p>
+        </div>
+      </section>
+      <section id="crest" data-shot="crest">
+        <div class="say">
+          <h2>Three commas, chasing each other.</h2>
+          <p>An old family sign with no beginning and no end. It is the only thing on him that is not torn.</p>
+        </div>
+      </section>
+      <section id="colours" data-shot="pair">
+        <b class="pin" data-pin="-0.56,-0.1,0.2">over the mountain</b
+        ><b class="pin" data-pin="0.56,-0.1,0.2">from the sea</b>
+        <div class="say">
+          <h2>Which road was his?</h2>
+          <p>Crimson came over the mountain. Azure came from the sea, and wears a cherry blossom.</p>
+          <fieldset>
+            <legend class="hide">Colour</legend>
+            <label><input type="radio" name="road" value="crimson" checked /> Crimson</label
+            ><label><input type="radio" name="road" value="azure" /> Azure</label>
+          </fieldset>
+        </div>
+      </section>
+      <section id="order" data-shot="order">
+        <form class="say" id="form">
+          <h2>Give him a shelf by the window.</h2>
+          <dl>
+            <div>
+              <dt>Figure</dt>
+              <dd id="chosen">Crimson</dd>
+            </div>
+            <div>
+              <dt>Height</dt>
+              <dd>30 cm</dd>
+            </div>
+            <div>
+              <dt>Price</dt>
+              <dd>to be set</dd>
+            </div>
+          </dl>
+          <label
+            >Your e-mail <input type="email" name="mail" autocomplete="email" placeholder="name@example.com" required
+          /></label>
+          <button class="go">Reserve</button>
+          <p role="status" id="answer">This is a sample page. Nothing is sold, and nothing you type leaves it.</p>
+        </form>
+      </section>
+    </main>
+    <footer><p>Made with the 3D engine. Figure, cloth and light are drawn live in your browser.</p></footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

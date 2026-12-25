@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everything must go: a stall for breaking things</title>
+    <meta
+      name="description"
+      content="Crates, barrels, pots, melons and three patient puppets. Throw them, lift them, break them. Demo page of the 3D engine with real physics."
+    />
+    <meta name="theme-color" content="#17706c" />
+    <link rel="preload" href="./fonts/pixelify-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23a8672f' d='M0 0h8v8H0z'/><path fill='%235f3822' d='M0 0h8v1H0zM0 7h8v1H0zM0 0h1v8H0zM7 0h1v8H7zM1 3h6v1H1z'/></svg>"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#order">Skip to the end</a>
+    <header>
+      <a class="mark" href="#top" aria-label="Everything must go, to the top">Must go</a>
+      <nav aria-label="Main">
+        <a href="#paint">Paint</a><a href="#puppet">Puppets</a><a href="#float">No weight</a
+        ><a class="buy" href="#order">Last wall</a>
+      </nav>
+    </header>
+
+    <!-- behind the goods: the canvas is see-through -->
+    <picture
+      ><source media="(max-aspect-ratio: 1/1)" srcset="./poster-tall.webp" />
+      <img class="poster" src="./poster.webp" alt="" fetchpriority="high"
+    /></picture>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <p class="count">
+      Gone <b id="gone">0</b> <span id="all"></span><i><i id="left"></i></i>
+    </p>
+    <div id="soldout" role="status">
+      <div>
+        <p>SOLD OUT!</p>
+        <p>Everything here went. To pieces.</p>
+        <button class="go again">Put it all back</button>
+      </div>
+    </div>
+
+    <main>
+      <section id="top" data-shot="hero">
+        <div class="say">
+          <h1>Everything must go!</h1>
+          <p>
+            <b
+              ><span class="mouse">Click: throw an iron ball.<br />Hold and pull: lift.</span
+              ><span class="touch">Tap: throw an iron ball.</span></b
+            >
+          </p>
+          <p>Break the whole stall. Every plank falls by itself.</p>
+        </div>
+      </section>
+      <section id="paint" data-shot="paint">
+        <div class="say">
+          <h2>Same shape. A little paint.</h2>
+          <p>
+            Above the gold line is the bare 3D. Below it, the same shape wears a small painted picture, with the light,
+            the worn edges and the grain already in it. This is how many game characters are made.
+          </p>
+          <figure>
+            <canvas id="sheet" role="img" aria-label="The small picture that is wrapped round the red puppet"></canvas>
+            <figcaption>All the paint on the red puppet: 128 by 128 pixels.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="puppet" data-shot="puppet">
+        <div class="say">
+          <h2>Throw him. He is used to it.</h2>
+          <p>
+            <span class="mouse">Take one by the hat and let go in full swing.</span
+            ><span class="touch">Tap one.</span> Neck, shoulders and hips are real joints, and they only bend as far as
+            they should.
+          </p>
+        </div>
+      </section>
+      <section id="float" data-shot="float">
+        <div class="say">
+          <h2>No weight here. Scroll on and it comes back.</h2>
+          <p>All of it. At once.</p>
+        </div>
+      </section>
+      <section id="order" data-shot="order">
+        <div class="say">
+          <h2>One last wall.</h2>
+          <p>Broken by you so far: <b class="many" data-broken>0</b></p>
+          <p><button class="go again">Put it all back</button></p>
+          <p class="small">A demo page. Nothing is for sale, and nothing was harmed that cannot be put back.</p>
+        </div>
+      </section>
+    </main>
+    <footer><p>Made with the 3D engine. Shapes, paint and falling are worked out live in your browser.</p></footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

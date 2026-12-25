@@ -3,7 +3,12 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { boxesOf } from '../pipelines/buildings/solid.mjs';
 
-const triangles = (g) => { const p = g.toNonIndexed().attributes.position.array, out = []; for (let i = 0; i < p.length; i += 9) out.push([0, 3, 6].map((k) => [...p.slice(i + k, i + k + 3)])); return out; };
+const triangles = (g) => {
+  const p = g.toNonIndexed().attributes.position.array,
+    out = [];
+  for (let i = 0; i < p.length; i += 9) out.push([0, 3, 6].map((k) => [...p.slice(i + k, i + k + 3)]));
+  return out;
+};
 
 test('a straight beam is one box, a slanting one leaves the room below it free', () => {
   assert.equal(boxesOf(triangles(new THREE.BoxGeometry(0.1, 0.1, 2))).length, 1);

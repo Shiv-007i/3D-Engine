@@ -41,7 +41,15 @@ const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerH
 const viewPos = VIEWS[params.get('view')] ?? VIEWS.threequarter;
 camera.position.set(...viewPos);
 let moving = null;
-if (import.meta.env.DEV) window.viewer = { scene, camera, renderer: null, get moving() { return moving; } };
+if (import.meta.env.DEV)
+  window.viewer = {
+    scene,
+    camera,
+    renderer: null,
+    get moving() {
+      return moving;
+    },
+  };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -103,7 +111,7 @@ const sky = new THREE.Mesh(
         gl_FragColor = vec4(col, 1.0);
       }
     `,
-  })
+  }),
 );
 scene.add(sky);
 
@@ -143,11 +151,20 @@ function processModel(gltf) {
 
 async function showTrees(loader) {
   const kind = await loadTree(loader, `/${asset}/${asset}`);
-  const view = params.get('view'), places = [{ x: 0, z: 0 }];
+  const view = params.get('view'),
+    places = [{ x: 0, z: 0 }];
   if (view === 'stages') {
     // the three versions side by side at one distance: each tree is made to believe in another one
-    [[-9, 'near'], [0, 'middle'], [9, 'far']].forEach(([x, stage]) => {
-      const limits = { near: { full: 90, middle: 100, far: 200 }, middle: { full: 1, middle: 2, far: 60 }, far: { full: 1, middle: 2, far: 3 } }[stage];
+    [
+      [-9, 'near'],
+      [0, 'middle'],
+      [9, 'far'],
+    ].forEach(([x, stage]) => {
+      const limits = {
+        near: { full: 90, middle: 100, far: 200 },
+        middle: { full: 1, middle: 2, far: 60 },
+        far: { full: 1, middle: 2, far: 3 },
+      }[stage];
       const one = createForest(kind, [{ x, z: 0 }], { sky: 0x7f8fc0, ground: 0x6d5236, blend: 1, ...limits });
       scene.add(one.group);
       (moving ??= []).push(one);
@@ -158,15 +175,26 @@ async function showTrees(loader) {
       let s = 5;
       const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
       while (places.length < 900) {
-        const x = (random() - 0.5) * 300, z = 36 - random() * 260;
-        if (Math.abs(x) > 4.5 && !places.some((p) => Math.hypot(p.x - x, p.z - z) < 5.5)) places.push({ x, z, turn: random() * 6.28, size: 0.8 + random() * 0.45 });
+        const x = (random() - 0.5) * 300,
+          z = 36 - random() * 260;
+        if (Math.abs(x) > 4.5 && !places.some((p) => Math.hypot(p.x - x, p.z - z) < 5.5))
+          places.push({ x, z, turn: random() * 6.28, size: 0.8 + random() * 0.45 });
       }
     }
-    moving = [createForest(kind, places, { sky: 0x7f8fc0, ground: 0x6d5236, ...(params.has('plain') && { full: 1e6, middle: 1e6, far: 1e6 }) })];
+    moving = [
+      createForest(kind, places, {
+        sky: 0x7f8fc0,
+        ground: 0x6d5236,
+        ...(params.has('plain') && { full: 1e6, middle: 1e6, far: 1e6 }),
+      }),
+    ];
     scene.add(moving[0].group);
   }
   controls.target.y = view === 'under' ? 3.6 : view === 'stages' ? 3.2 : 2.6;
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshStandardMaterial({ color: 0x7d8450, roughness: 1, emissive: 0x7d8450, emissiveIntensity: 0.22 }));
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(400, 64),
+    new THREE.MeshStandardMaterial({ color: 0x7d8450, roughness: 1, emissive: 0x7d8450, emissiveIntensity: 0.22 }),
+  );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -201,13 +229,26 @@ async function init() {
   }
 
   if (report.kind === 'animations') {
-    const moves = await loader.loadAsync(`/${asset}/${asset}.glb`), body = params.get('body') ?? report.character;
-    moving = [showCharacter({ gltf: await loader.loadAsync(`/${body}/${body}.glb`), moves, scene, sun, camera, controls, params })];
+    const moves = await loader.loadAsync(`/${asset}/${asset}.glb`),
+      body = params.get('body') ?? report.character;
+    moving = [
+      showCharacter({
+        gltf: await loader.loadAsync(`/${body}/${body}.glb`),
+        moves,
+        scene,
+        sun,
+        camera,
+        controls,
+        params,
+      }),
+    ];
     loaded = true;
     return;
   }
   if (report.kind === 'characters') {
-    moving = [showCharacter({ gltf: await loader.loadAsync(`/${asset}/${asset}.glb`), scene, sun, camera, controls, params })];
+    moving = [
+      showCharacter({ gltf: await loader.loadAsync(`/${asset}/${asset}.glb`), scene, sun, camera, controls, params }),
+    ];
     loaded = true;
     return;
   }
@@ -232,7 +273,7 @@ async function init() {
   if (!nearInfo.hasYard && !farInfo.hasYard) {
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(20, 64),
-      new THREE.MeshStandardMaterial({ color: 0x8b7a5c, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0x8b7a5c, roughness: 0.95 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;

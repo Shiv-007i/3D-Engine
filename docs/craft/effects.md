@@ -92,5 +92,3 @@ HoYoverse's own warning about frost: it should not look like a recoloured flame 
 | [wawa-vfx](https://github.com/wass08/wawa-vfx) | MIT | simple particles, also without React |
 
 This engine uses none of them: `slash.js` and `petals.js` are smaller than any of the three. Take one when you need dozens of different effects.
-
-More detail: [notes/vfx.md](notes/vfx.md), [notes/vfx2.md](notes/vfx2.md), [notes/trail.md](notes/trail.md), [notes/feel.md](notes/feel.md).

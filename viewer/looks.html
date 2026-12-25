@@ -1,14 +1,94 @@
-<!doctype html><meta charset="utf-8"><title>Looks</title><style>body{margin:0;overflow:hidden}</style><script type="module">
-// Measures runtime/look.js: ?test=crawl moves the camera by parts of a pixel and counts how many pixels change more than the world did; ?test=cost times one pass
-import * as THREE from 'three'; import { createLook } from '../runtime/look.js';
-const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(960, 600); r.toneMapping = THREE.NeutralToneMapping; document.body.append(r.domElement);
-const scene = new THREE.Scene(), eye = new THREE.OrthographicCamera(-8, 8, 5, -5, 0.1, 60), sun = new THREE.DirectionalLight(0xffe0b0, 3); scene.background = new THREE.Color(0x7d8cc0); sun.position.set(3, 6, 4); scene.add(sun, new THREE.HemisphereLight(0x99aaff, 0x664433, 1.2)); eye.position.set(10, 9, 10); eye.lookAt(0, 0, 0);
-for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(i % 2 ? new THREE.BoxGeometry(1, 1 + i % 3, 1) : new THREE.ConeGeometry(0.6, 1.6, 7), new THREE.MeshLambertMaterial({ color: [0xb0402f, 0x2f6a5e, 0xd8a24a][i % 3] })); m.position.set((i * 7 % 15) - 7, 0.4, (i * 11 % 13) - 6); m.rotation.y = i; scene.add(m); }
-const gl = r.getContext(), grab = () => { const p = new Uint8Array(960 * 600 * 4); gl.readPixels(0, 0, 960, 600, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; }, out = {}, right = new THREE.Vector3(1, 0, 0).applyQuaternion(eye.quaternion), home = eye.position.clone();
-if (q.get('test') === 'crawl') for (const snap of [true, false]) {
-  const look = createLook(r, { style: 'pixel', high: 150 }).size(960, 600, 1), texel = 10 / 150; if (!snap) look.render = ((old) => (s, c, d) => { const k = c.isOrthographicCamera, z = Math.round; Math.round = (v) => v; old(s, c, d); Math.round = z; })(look.render);
-  let bad = 0, all = 0, old = null; for (let i = 0; i <= 8; i++) { eye.position.copy(home).addScaledVector(right, texel * i / 4); look.render(scene, eye, 0); const p = grab(); if (old) for (let y = 2; y < 600; y += 4) for (let x = 40; x < 920; x++) { all++; const a = (y * 960 + x) * 4, same = [0, 1, 2, 3, 4].some((k) => Math.abs(p[a - 0] - old[a + k * 4]) + Math.abs(p[a + 1] - old[a + k * 4 + 1]) < 6); if (!same) bad++; } old = p; }
-  out[snap ? 'crawl_snapped_percent' : 'crawl_free_percent'] = +(bad / all * 100).toFixed(2); look.dispose();
-} else for (const style of ['none', 'film', 'pixel', 'ink', 'paint']) { const look = style === 'none' ? { render: (s, c) => r.render(s, c) } : createLook(r, { style }).size(1920, 1080, 1); r.setSize(1920, 1080, false); for (let i = 0; i < 20; i++) look.render(scene, eye, 0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); const t = performance.now(); for (let i = 0; i < 120; i++) look.render(scene, eye, 0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); out[style] = +((performance.now() - t) / 120).toFixed(2); }
-console.log(JSON.stringify(out)); document.title = JSON.stringify(out); if (q.has('shot')) await fetch('/__shot', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(out) });
+<!doctype html><meta charset="utf-8" /><title>Looks</title
+><style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+</style>
+<script type="module">
+  // Measures runtime/look.js: ?test=crawl moves the camera by parts of a pixel and counts how many pixels change more than the world did; ?test=cost times one pass
+  import * as THREE from 'three';
+  import { createLook } from '../runtime/look.js';
+  const q = new URLSearchParams(location.search),
+    r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });
+  r.setPixelRatio(1);
+  r.setSize(960, 600);
+  r.toneMapping = THREE.NeutralToneMapping;
+  document.body.append(r.domElement);
+  const scene = new THREE.Scene(),
+    eye = new THREE.OrthographicCamera(-8, 8, 5, -5, 0.1, 60),
+    sun = new THREE.DirectionalLight(0xffe0b0, 3);
+  scene.background = new THREE.Color(0x7d8cc0);
+  sun.position.set(3, 6, 4);
+  scene.add(sun, new THREE.HemisphereLight(0x99aaff, 0x664433, 1.2));
+  eye.position.set(10, 9, 10);
+  eye.lookAt(0, 0, 0);
+  for (let i = 0; i < 60; i++) {
+    const m = new THREE.Mesh(
+      i % 2 ? new THREE.BoxGeometry(1, 1 + (i % 3), 1) : new THREE.ConeGeometry(0.6, 1.6, 7),
+      new THREE.MeshLambertMaterial({ color: [0xb0402f, 0x2f6a5e, 0xd8a24a][i % 3] }),
+    );
+    m.position.set(((i * 7) % 15) - 7, 0.4, ((i * 11) % 13) - 6);
+    m.rotation.y = i;
+    scene.add(m);
+  }
+  const gl = r.getContext(),
+    grab = () => {
+      const p = new Uint8Array(960 * 600 * 4);
+      gl.readPixels(0, 0, 960, 600, gl.RGBA, gl.UNSIGNED_BYTE, p);
+      return p;
+    },
+    out = {},
+    right = new THREE.Vector3(1, 0, 0).applyQuaternion(eye.quaternion),
+    home = eye.position.clone();
+  if (q.get('test') === 'crawl')
+    for (const snap of [true, false]) {
+      const look = createLook(r, { style: 'pixel', high: 150 }).size(960, 600, 1),
+        texel = 10 / 150;
+      if (!snap)
+        look.render = ((old) => (s, c, d) => {
+          const k = c.isOrthographicCamera,
+            z = Math.round;
+          Math.round = (v) => v;
+          old(s, c, d);
+          Math.round = z;
+        })(look.render);
+      let bad = 0,
+        all = 0,
+        old = null;
+      for (let i = 0; i <= 8; i++) {
+        eye.position.copy(home).addScaledVector(right, (texel * i) / 4);
+        look.render(scene, eye, 0);
+        const p = grab();
+        if (old)
+          for (let y = 2; y < 600; y += 4)
+            for (let x = 40; x < 920; x++) {
+              all++;
+              const a = (y * 960 + x) * 4,
+                same = [0, 1, 2, 3, 4].some(
+                  (k) => Math.abs(p[a - 0] - old[a + k * 4]) + Math.abs(p[a + 1] - old[a + k * 4 + 1]) < 6,
+                );
+              if (!same) bad++;
+            }
+        old = p;
+      }
+      out[snap ? 'crawl_snapped_percent' : 'crawl_free_percent'] = +((bad / all) * 100).toFixed(2);
+      look.dispose();
+    }
+  else
+    for (const style of ['none', 'film', 'pixel', 'ink', 'paint']) {
+      const look =
+        style === 'none' ? { render: (s, c) => r.render(s, c) } : createLook(r, { style }).size(1920, 1080, 1);
+      r.setSize(1920, 1080, false);
+      for (let i = 0; i < 20; i++) look.render(scene, eye, 0.016);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      const t = performance.now();
+      for (let i = 0; i < 120; i++) look.render(scene, eye, 0.016);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      out[style] = +((performance.now() - t) / 120).toFixed(2);
+    }
+  console.log(JSON.stringify(out));
+  document.title = JSON.stringify(out);
+  if (q.has('shot'))
+    await fetch('/__shot', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(out) });
 </script>

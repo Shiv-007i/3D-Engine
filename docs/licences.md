@@ -1,13 +1,12 @@
 # Licences
 
-The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and the example sites `bowl`, `watch`, `play` and `wanderer`, is under the MIT licence since 25 December 2026: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. Below is what comes from others, or is only used as a tool.
+The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and `templates/`, is under the MIT licence since 25 December 2026: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. Below is what comes from others, or is only used as a tool.
 
 | What | Used for | Licence |
 |---|---|---|
 | Poly Haven: dark_wood, patterned_clay_plaster, japanese_stone_wall, clay_plaster, japanese_zelkova_bark, japanese_camphor_bark, japanese_cedar_bark | textures, repainted | CC0 |
 | roof tile texture, leaf pictures, house_01, all trees, clothes and their textures | made here | own work |
 | sculta-3d 0.5.0 | modelling, not shipped with the game | GPL-3.0-or-later |
-| hullyeah-3d 0.4.0 | tried, not used | MIT or Apache-2.0 |
 | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) human clips, commit 342da14 | walk, run, roll and other copied movements; made by Quaternius and others | CC0 |
 | MPFB 2.0.18 | body, bones and skin weights; not shipped with the game | the add-on GPL-3.0-or-later, [exported models CC0](https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html) |
 | Blender 5.1 | baking and building, not shipped with the game | GPL |
@@ -20,10 +19,10 @@ The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). 
 | [Rapier](https://github.com/dimforge/rapier) 0.21.0 | `runtime/physics.js` loads it; not copied into the repo | Apache-2.0 |
 | [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) 0.44.0 and [Recast](https://github.com/recastnavigation/recastnavigation) | `runtime/paths.js` loads it; not copied into the repo | MIT and Zlib |
 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) 0.10.1 | `shared/faults.mjs`, making only | MIT |
-| Zen Antique and Zen Kaku Gothic New, Latin letters only, from [Fontsource](https://fontsource.org) | the example website `wanderer` | SIL OFL 1.1 |
-| Dela Gothic One and Murecho, Latin letters only, from Fontsource | the example website `bowl` | SIL OFL 1.1 |
-| Big Shoulders Display and Barlow, Latin letters only, from Fontsource | the example website `watch` | SIL OFL 1.1 |
-| Pixelify Sans and Atkinson Hyperlegible, Latin letters only, from Fontsource | the example website `play` | SIL OFL 1.1 |
+| Zen Antique and Zen Kaku Gothic New, Latin letters only, from [Fontsource](https://fontsource.org) | the template `character` | SIL OFL 1.1 |
+| Dela Gothic One and Murecho, Latin letters only, from Fontsource | the template `product` | SIL OFL 1.1 |
+| Big Shoulders Display and Barlow, Latin letters only, from Fontsource | the template `machine` | SIL OFL 1.1 |
+| Pixelify Sans and Atkinson Hyperlegible, Latin letters only, from Fontsource | the template `playground` | SIL OFL 1.1 |
 | [Box3D](https://github.com/erincatto/box3d) at 804557e | `runtime/vendor/box3d/box3d.wasm`, compiled by us, its licence beside it | MIT |
 | [crashcat](https://github.com/isaac-mason/crashcat) 0.0.6 and its `mathcat` | `runtime/play.js` loads it; not copied into the repo | MIT |
 | three 0.188.0, @gltf-transform 4.5.1, meshoptimizer 1.3.0, vite 8.4.6 | viewer and packing | MIT |

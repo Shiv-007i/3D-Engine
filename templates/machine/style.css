@@ -1,0 +1,482 @@
+@font-face {
+  font-family: 'Big Shoulders';
+  src: url('./fonts/big-shoulders-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('./fonts/barlow-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow';
+  src: url('./fonts/barlow-600.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* the page takes its colours from main.js, chapter by chapter: --ground behind everything, --ink on it, --name for the huge word */
+:root {
+  --ground: #12171d;
+  --ink: #eef1f2;
+  --name: #1c242c;
+  --veil: #07090c;
+  --mark: #e3ae52;
+  --edge: clamp(1.25rem, 5vw, 5.5rem);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    400 clamp(1rem, 0.94rem + 0.3vw, 1.2rem) / 1.6 'Barlow',
+    'Hiragino Sans',
+    'Yu Gothic',
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overflow-x: hidden;
+}
+h1,
+h2,
+.name,
+.mark {
+  font-family: 'Big Shoulders', 'Arial Narrow', sans-serif;
+  font-weight: 800;
+}
+h1 {
+  font-size: clamp(2rem, 3.1vw, 3.1rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(2.6rem, 5.6vw, 5.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.say p {
+  max-width: 34ch;
+  margin-top: 1.1em;
+  text-wrap: pretty;
+}
+
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem var(--edge);
+}
+/* bright metal passes behind the menu: a breath of the page's own colour keeps it readable */
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2.6rem;
+  z-index: -1;
+  background: linear-gradient(var(--ground) 30%, transparent);
+  opacity: 0.86;
+  pointer-events: none;
+}
+header a {
+  color: inherit;
+  text-decoration: none;
+}
+.mark {
+  font-size: 1.6rem;
+}
+nav {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.4rem);
+  align-items: center;
+}
+nav a {
+  padding: 0.5rem 0;
+  background: linear-gradient(currentColor, currentColor) 0 85%/0 1px no-repeat;
+  transition: background-size 0.35s;
+}
+nav a:hover {
+  background-size: 100% 1px;
+}
+.buy {
+  font-weight: 700;
+}
+
+.name,
+.poster,
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.name {
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 16vh;
+  gap: 0.16em;
+  font-size: 24vw;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--name);
+  user-select: none;
+  overflow: hidden;
+  transition: opacity 0.8s;
+}
+.poster {
+  z-index: 1;
+  object-fit: cover;
+  transition: opacity 0.7s 0.1s;
+}
+#scene {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+.live #scene {
+  opacity: 1;
+}
+.live .poster {
+  opacity: 0;
+}
+html:not([data-at='hero']).live .name {
+  opacity: 0;
+}
+
+main {
+  position: relative;
+  z-index: 5;
+}
+section {
+  position: relative;
+  min-height: 190vh;
+  scroll-margin-top: -45vh;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--edge);
+}
+section:first-child {
+  min-height: 150vh;
+  align-items: flex-start;
+}
+section:first-child .say {
+  margin-top: 100vh;
+  transform: translateY(calc(-100% - 7vh));
+  width: min(24rem, 27vw);
+}
+section:first-child .say p {
+  margin-top: 0.8em;
+}
+section:last-child {
+  min-height: 130vh;
+}
+[data-shot='train'],
+[data-shot='bare'] {
+  justify-content: flex-end;
+}
+.say {
+  width: min(33rem, 40vw);
+}
+/* the words arrive when the camera stands still, and leave before it moves on */
+.live section:not(:first-child) .say > * {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.live section.here:not(:first-child) .say > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s,
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.live section.here .say > :nth-child(2) {
+  transition-delay: 0.09s;
+}
+.live section.here .say > :nth-child(n + 3) {
+  transition-delay: 0.18s;
+}
+
+.pin {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.4s;
+  font-weight: 400;
+  font-size: 0.95rem;
+  pointer-events: none;
+  padding-left: 5.2rem;
+  white-space: nowrap;
+}
+.pin::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 4.6rem;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.6s 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pin.seen {
+  opacity: 1;
+}
+.pin.seen::before {
+  transform: none;
+}
+
+.go {
+  display: inline-block;
+  font:
+    700 1.05rem/1 'Barlow',
+    sans-serif;
+  color: var(--ground);
+  background: var(--ink);
+  border: 0;
+  padding: 1.05em 1.7em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.go:hover {
+  background: var(--mark);
+  color: #12171d;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin-top: 2rem;
+  display: flex;
+  gap: 1.6rem;
+}
+fieldset label {
+  font:
+    400 1.6rem/1.2 'Big Shoulders',
+    sans-serif;
+  cursor: pointer;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid transparent;
+}
+fieldset label:has(:checked) {
+  border-color: currentColor;
+}
+fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+dl {
+  margin: 1.8rem 0;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+dd {
+  font-weight: 700;
+}
+form label {
+  display: block;
+  margin-bottom: 1.2rem;
+}
+form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  font: inherit;
+  color: inherit;
+  background: color-mix(in srgb, var(--ground) 60%, transparent);
+  border: 1px solid currentColor;
+  padding: 0.8em;
+}
+::placeholder {
+  color: currentColor;
+  opacity: 0.62;
+}
+#answer {
+  font-size: 0.95rem;
+}
+footer {
+  position: relative;
+  z-index: 5;
+  padding: 2rem var(--edge) 3rem;
+  font-size: 0.95rem;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+label:has(:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+[tabindex='-1']:focus {
+  outline: 0;
+}
+.skip {
+  position: fixed;
+  z-index: 60;
+  left: 1rem;
+  top: -4rem;
+  background: var(--ink);
+  color: var(--ground);
+  padding: 0.8rem 1.2rem;
+}
+.skip:focus {
+  top: 1rem;
+}
+.hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* the picture of all parts: words at the foot, names on the parts */
+[data-shot='all'] .say {
+  width: 100%;
+  align-self: center;
+  transform: translateY(36vh);
+  display: flex;
+  gap: 2rem;
+  align-items: baseline;
+}
+.tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  font-weight: 400;
+  font-size: 0.95rem;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tag {
+  margin: -21vh 0 0;
+  padding-left: 0.5rem;
+}
+.tag.low {
+  margin-top: 17vh;
+}
+.tag::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 1px;
+  height: 20vh;
+  background: currentColor;
+  opacity: 0.55;
+}
+.tag.low::before {
+  top: auto;
+  bottom: 0.3em;
+  height: 16vh;
+}
+.tag.seen {
+  opacity: 1;
+}
+
+/* phone: the thing above, the words below it */
+@media (max-aspect-ratio: 1/1) {
+  nav a:not(.buy) {
+    display: none;
+  }
+  .name {
+    font-size: 58vw;
+    gap: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 5.5rem;
+  }
+  .name span:last-child {
+    align-self: flex-end;
+    margin-top: -0.12em;
+  }
+  section,
+  section:last-child {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-bottom: 43vh;
+    min-height: 175vh;
+  }
+  /* it may stand behind the words, but never make them hard to read */
+  .say {
+    position: relative;
+  }
+  .say::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -7rem calc(var(--edge) * -1) -14rem;
+    background: linear-gradient(transparent, var(--ground) 9rem 78%, transparent);
+  }
+  .say,
+  [data-shot] .say {
+    width: 100%;
+  }
+  section:last-child {
+    padding-bottom: 8vh;
+  }
+  section:first-child .say {
+    width: 100%;
+    transform: translateY(calc(-100% - 5vh));
+  }
+  section:first-child {
+    padding-bottom: 20vh;
+    min-height: 150vh;
+  }
+  h1 {
+    font-size: 9.4vw;
+  }
+  h2 {
+    font-size: 12vw;
+  }
+  .say p {
+    max-width: none;
+  }
+  .pin,
+  .tag {
+    display: none;
+  }
+  [data-shot='all'] .say {
+    display: block;
+    transform: none;
+    align-self: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}
+/* no 3D: the poster stays, all words are there */
+.flat #scene {
+  display: none;
+}

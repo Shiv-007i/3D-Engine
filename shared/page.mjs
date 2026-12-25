@@ -1,13 +1,35 @@
-// node cli.mjs page <site>      makes index.html and style.css of a scroll website out of sites/<site>/page.json: short words in, a finished page out (phone, keyboard, screen readers, reduced motion, readable words)
+// node cli.mjs page <folder>      makes index.html and style.css of a scroll website out of <folder>/page.json: short words in, a finished page out (phone, keyboard, screen readers, reduced motion, readable words)
 // page.json   { title, about, mark, colour: '#first ground', ink: '#ink', cta: ['Order', '#order'], head: ['Font Name', 'file.woff2', 400], text: ['Font Name', ['regular.woff2', 'bold.woff2'] or 'one.woff2'], round: 12, big: 1 (size of headings),
 //   sections: [{ id, shot, h, p, side: 'left' | 'right' | 'middle' | 'foot' | 'top', button: 'words', idb: 'id of the button', html: 'anything of your own', form: true, long: 170 (height in % of the screen) }], foot: 'small words at the end', css: 'your own rules, added last' }
 // main.js stays yours: createStage with the same shots. --ground and --ink are the colours; set them in update() (now.ground, now.ink) and everything follows
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), esc = (t) => String(t).replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'),
+  esc = (t) =>
+    String(t)
+      .replace(/&(?!\w+;)/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;');
 export function page(site) {
-  const dir = fs.existsSync(path.join(ENGINE, 'sites', site)) ? path.join(ENGINE, 'sites', site) : path.resolve(site), file = path.join(dir, 'page.json'); if (!fs.existsSync(file)) throw new Error(`page: ${file.replace(/\\/g, '/')} does not exist`); const d = JSON.parse(fs.readFileSync(file, 'utf8'));
-  for (const k of ['title', 'about', 'mark', 'colour', 'ink', 'head', 'text', 'sections']) if (!d[k]) throw new Error(`page: page.json needs ${k}`); const [head, headFile, headWeight = 400] = d.head, [text, files] = d.text, [plain, bold] = [files].flat(), big = d.big ?? 1, sections = d.sections.map((s, i) => { const tag = s.form ? 'form' : 'div', h = i ? 'h2' : 'h1'; return `  <section${s.id ? ` id="${s.id}"` : ''} data-shot="${s.shot}"${s.long ? ` style="min-height:${s.long}vh"` : ''}><${tag} class="say ${s.side ?? 'left'}"${s.form ? ' novalidate' : ''}><${h}>${esc(s.h)}</${h}>${s.p ? `<p>${esc(s.p)}</p>` : ''}${s.html ?? ''}${s.button ? `<button class="act" type="${s.form ? 'submit' : 'button'}"${s.idb ? ` id="${s.idb}"` : ''}>${esc(s.button)}</button>` : ''}</${tag}></section>`; });
-  fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html>
+  const dir = fs.existsSync(path.resolve(site)) ? path.resolve(site) : path.join(ENGINE, 'sites', site),
+    file = path.join(dir, 'page.json');
+  if (!fs.existsSync(file)) throw new Error(`page: ${file.replace(/\\/g, '/')} does not exist`);
+  const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const k of ['title', 'about', 'mark', 'colour', 'ink', 'head', 'text', 'sections'])
+    if (!d[k]) throw new Error(`page: page.json needs ${k}`);
+  const [head, headFile, headWeight = 400] = d.head,
+    [text, files] = d.text,
+    [plain, bold] = [files].flat(),
+    big = d.big ?? 1,
+    sections = d.sections.map((s, i) => {
+      const tag = s.form ? 'form' : 'div',
+        h = i ? 'h2' : 'h1';
+      return `  <section${s.id ? ` id="${s.id}"` : ''} data-shot="${s.shot}"${s.long ? ` style="min-height:${s.long}vh"` : ''}><${tag} class="say ${s.side ?? 'left'}"${s.form ? ' novalidate' : ''}><${h}>${esc(s.h)}</${h}>${s.p ? `<p>${esc(s.p)}</p>` : ''}${s.html ?? ''}${s.button ? `<button class="act" type="${s.form ? 'submit' : 'button'}"${s.idb ? ` id="${s.idb}"` : ''}>${esc(s.button)}</button>` : ''}</${tag}></section>`;
+    });
+  fs.writeFileSync(
+    path.join(dir, 'index.html'),
+    `<!doctype html>
 <html lang="${d.lang ?? 'en'}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -24,9 +46,13 @@ ${sections.join('\n')}
 ${d.foot ? `<footer>${esc(d.foot)}</footer>\n` : ''}<script type="module" src="main.js"></script>
 </body>
 </html>
-`);
-  const face = (name, f, w) => `@font-face{font-family:'${name}';src:url(fonts/${f}) format('woff2');font-weight:${w};font-display:swap}`;
-  fs.writeFileSync(path.join(dir, 'style.css'), `/* made by "node cli.mjs page ${path.basename(dir)}" from page.json; change it there */
+`,
+  );
+  const face = (name, f, w) =>
+    `@font-face{font-family:'${name}';src:url(fonts/${f}) format('woff2');font-weight:${w};font-display:swap}`;
+  fs.writeFileSync(
+    path.join(dir, 'style.css'),
+    `/* made by "node cli.mjs page ${path.basename(dir)}" from page.json; change it there */
 ${face(head, headFile, headWeight)}${face(text, plain, bold ? 500 : '100 900')}${bold ? face(text, bold, 700) : ''}
 :root{--ink:${d.ink};--ground:${d.colour};--round:${d.round ?? 12}px;--edge:clamp(20px,5vw,88px);font:500 20px/1.5 '${text}',system-ui,sans-serif;color:var(--ink);scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;overflow-x:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}main{position:relative;z-index:2;pointer-events:none}a,button,input,select,label,fieldset{pointer-events:auto}
 header{position:fixed;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:22px var(--edge);color:var(--ink);pointer-events:none}header a{color:inherit;text-decoration:none}.mark{font:${headWeight} 30px/1 '${head}',Georgia,serif}.mark,.cta{white-space:nowrap}.cta{font-weight:700;background:var(--ink);color:var(--ground)!important;padding:13px 20px;border-radius:var(--round);transition:transform .25s cubic-bezier(.16,1,.3,1)}.cta:hover{transform:translateY(-2px)}
@@ -38,5 +64,7 @@ footer{position:relative;z-index:2;padding:0 var(--edge) 20px;font-size:15px;col
 @media (max-width:800px){header{padding:16px var(--edge)}.mark{font-size:24px}.cta{font-size:17px;padding:12px 15px}.say{width:auto;margin:0;justify-content:flex-end;padding-bottom:6vh;gap:13px}.top{justify-content:flex-start;padding-bottom:0}h1{font-size:${(14 * big).toFixed(1)}vw}h2{font-size:${(12 * big).toFixed(1)}vw}.choice-swatch{width:44px;height:44px}.act{padding:18px 20px;font-size:18px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01s!important}}
 ${d.css ?? ''}
-`); return { status: 'ok', wrote: ['index.html', 'style.css'], sections: d.sections.length };
+`,
+  );
+  return { status: 'ok', wrote: ['index.html', 'style.css'], sections: d.sections.length };
 }

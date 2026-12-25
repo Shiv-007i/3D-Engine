@@ -1,5 +1,5 @@
 # Motion graphics: how a work feels finished
-For agents that make websites, games and films. Learn the reasons, then invent your own. The engine does the hard part: `runtime/curtain.js`, `runtime/timeline.js`, `node cli.mjs film`.
+For agents that make websites, games and films. Learn the reasons, then invent your own. The engine does the hard part: `runtime/curtain.js`, `runtime/timeline.js`, `agent-3d film`.
 
 ## The loading page is the first scene, not a waiting room
 - Dark or paper-coloured from the very first byte: a few lines of CSS in the head of index.html, before any script. Never a white flash, never a naked spinner.
@@ -37,9 +37,9 @@ For agents that make websites, games and films. Learn the reasons, then invent y
 
 ## A film that people want to see again
 
-What a launch film or trailer of 15 to 40 seconds needs, and how to make it with `createFilm` and `node cli.mjs film`.
+What a launch film or trailer of 15 to 40 seconds needs, and how to make it with `createFilm` and `agent-3d film`.
 
-**The course, for 20 seconds** (ours, from the film in [`films/kintsugi`](../../films/kintsugi/main.js))
+**The course, for 20 seconds** (ours, from the film in [`examples/film`](../../examples/film/main.js))
 
 | Seconds | What | Shot |
 |---|---|---|
@@ -60,6 +60,6 @@ What a launch film or trailer of 15 to 40 seconds needs, and how to make it with
 **How to work**
 
 1. Write the table above for your thing. Six to eight shots, one idea each.
-2. `node cli.mjs film http://localhost:5173/ draft.mp4 fps=12 size=1280x720` takes about ten seconds for a film of sixteen. Look at the sheet of twelve moments: would you know what happens without words? Is any shot like the one before? Do words stand on the thing?
+2. `agent-3d film http://localhost:5173/ draft.mp4 fps=12 size=1280x720` takes about ten seconds for a film of sixteen. Look at the sheet of twelve moments: would you know what happens without words? Is any shot like the one before? Do words stand on the thing?
 3. Repair, again, at least three times. Look at the first and last picture alone: the first is the preview on every page, the last is what stays.
 4. Final: `fps=60 size=1920x1080 blur=8` (some minutes). Sound with `music=file.mp3`, only music you may use.

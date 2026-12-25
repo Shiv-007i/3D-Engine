@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.glb binary
+*.bin binary
+*.wasm binary
+*.webp binary
+*.woff2 binary
+runtime/vendor/** linguist-vendored
+examples/3d/out/** linguist-generated

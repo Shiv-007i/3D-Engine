@@ -79,5 +79,3 @@ Worth testing here one day, since this repo already uses a recent Three.js: its 
 ## Plan speed into the place
 
 Sky's artists use the place itself: bent streets, walls, hills and big houses hide what lies behind, so it need not be drawn ([80.lv](https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/)). Spend detail where people stand, not where they look past. Decide this in the first sketch.
-
-More detail: [notes/world.md](notes/world.md), [notes/genshin2.md](notes/genshin2.md), [notes/grass.md](notes/grass.md), [notes/web.md](notes/web.md), [notes/speed.md](notes/speed.md), [notes/code.md](notes/code.md).

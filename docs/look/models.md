@@ -5,7 +5,7 @@ For agents. You cannot see while you write, so work like a craftsman with a draw
 ## The way that works
 
 1. **Measure first.** Write down true sizes before the first line: "oil lantern: 32 cm high with handle, foot 13 cm, glass 11 cm". Look them up. Wrong proportions are the first thing people feel and the last thing they can name.
-2. **Outline first.** Three to six large parts, no detail. Run `node cli.mjs model lamp.js`. Is the thing clear from the black outline alone? If not, no detail will save it.
+2. **Outline first.** Three to six large parts, no detail. Run `agent-3d model lamp.js`. Is the thing clear from the black outline alone? If not, no detail will save it.
 3. **Then the 70 / 25 / 5 rule.** 70 percent large quiet surfaces, 25 percent middle parts, 5 percent small things (screws, seams, a dent) in two or three places, not everywhere.
 4. **Look again, from all sides,** and change one thing at a time. Three rounds are normal. A model nobody looked at is not finished.
 
@@ -19,7 +19,7 @@ For agents. You cannot see while you write, so work like a craftsman with a draw
 | changes its section on the way: ship, plane, fish, car body, leaf | loft: a function `point(t along, s round)`, two triangles for each small field | as `hull` in `parts.js`: read it, it is 40 lines |
 | broken or grown: rock, bread, ice | a ball cut by random planes, then a little noise | `rock` in `parts.js` |
 | many of the same: rivets, bricks, leaves, windows | one shape, many places | `THREE.InstancedMesh` |
-| walls, beams, roofs, whole houses | a recipe | `node cli.mjs new building` |
+| walls, beams, roofs, whole houses | a recipe | `agent-3d new building` |
 
 ## What makes it look real
 
@@ -47,4 +47,4 @@ For agents. You cannot see while you write, so work like a craftsman with a draw
 | a hole at the pole of a turned shape | the outline must begin or end at radius 0 |
 | it looks like plastic | one roughness everywhere, no slope on edges, light from all sides |
 
-An example to read: [`examples/lantern.js`](../../examples/lantern.js).
+An example to read: [`examples/models/lantern.js`](../../examples/models/lantern.js).

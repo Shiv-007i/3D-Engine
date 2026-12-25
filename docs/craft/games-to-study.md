@@ -69,5 +69,3 @@ Worth taking as *ideas*:
 3. Parry windows from 0.2 to 0.3 s.
 4. A fixed step of 1/60 or 1/120 s for the fight, apart from the pictures.
 5. Second phase: 2 to 22 % faster, pauses about half as long. **Shorter rests, not shorter signs, make it hard.**
-
-More: [notes/repo_shinobiduel.md](notes/repo_shinobiduel.md) and its neighbours beginning with `repo_`.

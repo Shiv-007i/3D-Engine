@@ -1,6 +1,6 @@
 # Animation pipeline
 
-**A person who walks, runs, stops and turns under a player's hand: use motion matching, not clips.** `3d/animations/steps.json` lists recordings; `node cli.mjs animation steps` fetches them and makes `steps.steps.bin` (2.5 MB). `runtime/steps.js` plays it, `runtime/motion.js` puts it under a sword fighter. The finished file is in the repo.
+**A person who walks, runs, stops and turns under a player's hand: use motion matching, not clips.** `3d/animations/steps.json` lists recordings; `agent-3d animation steps` fetches them and makes `steps.steps.bin` (2.5 MB). `runtime/steps.js` plays it, `runtime/motion.js` puts it under a sword fighter. The finished file is in the repo.
 To add a recording, put `[source, name, from second, to second]` into the job and measure its speed first. Look at the result: `viewer/strip.html?do=run`.
 
 Movements for **people** of the character pipeline. All 20 clips of `ronin_moves` take half a megabyte. No account, no Mixamo, no Blender.
@@ -9,7 +9,7 @@ Movements for **people** of the character pipeline. All 20 clips of `ronin_moves
 
 **State:** the player who ordered the first version found it stiff and boring. The cuts were then reworked by measured feel; nobody has judged them since. Walking and running are still plain loops, the weakest part. For a hero, work out the stride from his speed instead.
 
-`node cli.mjs animation ronin_moves` makes them; the character named in the job must exist first.
+`agent-3d animation ronin_moves` makes them; the character named in the job must exist first.
 
 ## Two kinds of clip, both in `3d/animations/<id>.json`
 
@@ -57,7 +57,7 @@ A foot more than 4 cm in the ground, feet sliding more than 0.6 m/s, the blade m
 
 ## In the game
 
-`demo/player.js` is a complete example: which clip when, combos, rolling, jumping, blending in step.
+`examples/demo/player.js` is a complete example: which clip when, combos, rolling, jumping, blending in step.
 
 ```js
 const moves = await loader.loadAsync('/ronin_moves.glb');           // bones and clips, no mesh

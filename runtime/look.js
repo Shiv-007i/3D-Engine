@@ -9,12 +9,63 @@
 import * as THREE from 'three';
 
 export const PALETTES = {
-  dusk: ['#0d0a14', '#1f1626', '#3a2036', '#5a2a3c', '#7d2f36', '#a83a33', '#d4543a', '#ee8350', '#f7b47a', '#fbdcb0', '#fff6e2', '#2a2f52', '#44518a', '#6d7fb8', '#a3b2d8', '#173036', '#27514f', '#4a7a5e', '#86a566', '#c9c77e', '#4a3226', '#74503a', '#a37a55', '#cfa97c'],
-  night: ['#05060f', '#0e1230', '#1c2350', '#33407d', '#5a6fae', '#93a8d6', '#d3def2', '#2b1330', '#5b1f3f', '#9c3246', '#e0655a', '#f7b26a', '#ffe7a8', '#0f2b33', '#1f5555', '#4f8f77'],
+  dusk: [
+    '#0d0a14',
+    '#1f1626',
+    '#3a2036',
+    '#5a2a3c',
+    '#7d2f36',
+    '#a83a33',
+    '#d4543a',
+    '#ee8350',
+    '#f7b47a',
+    '#fbdcb0',
+    '#fff6e2',
+    '#2a2f52',
+    '#44518a',
+    '#6d7fb8',
+    '#a3b2d8',
+    '#173036',
+    '#27514f',
+    '#4a7a5e',
+    '#86a566',
+    '#c9c77e',
+    '#4a3226',
+    '#74503a',
+    '#a37a55',
+    '#cfa97c',
+  ],
+  night: [
+    '#05060f',
+    '#0e1230',
+    '#1c2350',
+    '#33407d',
+    '#5a6fae',
+    '#93a8d6',
+    '#d3def2',
+    '#2b1330',
+    '#5b1f3f',
+    '#9c3246',
+    '#e0655a',
+    '#f7b26a',
+    '#ffe7a8',
+    '#0f2b33',
+    '#1f5555',
+    '#4f8f77',
+  ],
   pocket: ['#10261b', '#2f5a37', '#7fa04a', '#d2dc8a'],
 };
 const DEFAULTS = {
-  film: { shade: '#1a2340', light: '#ffe2bd', tint: 0.25, contrast: 1.04, colour: 1.05, vignette: 0.24, grain: 0.03, glow: 0.35 },
+  film: {
+    shade: '#1a2340',
+    light: '#ffe2bd',
+    tint: 0.25,
+    contrast: 1.04,
+    colour: 1.05,
+    vignette: 0.24,
+    grain: 0.03,
+    glow: 0.35,
+  },
   pixel: { high: 240, palette: 'dusk', dither: 0.5, line: 0.75, edge: 0.35, focus: 8 },
   paint: { brush: 6, detail: 0.35, focus: 7, colour: 1.12, canvas: 0.05, edge: 0.5 },
   ink: { line: 1.6, tones: 4, hatch: 0.5, dots: 0, paper: '#f3e9d6', ink: '#17121c', wash: 0.85 },
@@ -95,41 +146,122 @@ const FINAL = {
 
 export function createLook(renderer, { style = 'film', ...given } = {}) {
   if (!FINAL[style]) throw new Error(`look: style is ${Object.keys(FINAL).join(', ')}, not ${style}`);
-  const o = { ...DEFAULTS[style] }, u = { tPicture: { value: null }, tDepth: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uNearFar: { value: new THREE.Vector2(0.1, 100) }, uTime: { value: 0 }, uOrtho: { value: 0 }, uLow: { value: new THREE.Vector2(1, 1) }, uShift: { value: new THREE.Vector2() }, uWalk: { value: new THREE.Vector2() }, uRatio: { value: 1 } };
-  const material = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: COMMON + FINAL[style] });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material), flat = new THREE.Scene().add(quad), one = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
-  const small = style === 'film' || style === 'paint', picture = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: style === 'pixel' ? 0 : 4, minFilter: style === 'pixel' ? THREE.NearestFilter : small ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: small, magFilter: style === 'pixel' ? THREE.NearestFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(1, 1) });
-  u.tPicture.value = picture.texture; u.tDepth.value = picture.depthTexture;
-  let seconds = 0; const home = new THREE.Vector3(), step = new THREE.Vector3(), turn = new THREE.Quaternion();
+  const o = { ...DEFAULTS[style] },
+    u = {
+      tPicture: { value: null },
+      tDepth: { value: null },
+      uSize: { value: new THREE.Vector2(1, 1) },
+      uNearFar: { value: new THREE.Vector2(0.1, 100) },
+      uTime: { value: 0 },
+      uOrtho: { value: 0 },
+      uLow: { value: new THREE.Vector2(1, 1) },
+      uShift: { value: new THREE.Vector2() },
+      uWalk: { value: new THREE.Vector2() },
+      uRatio: { value: 1 },
+    };
+  const material = new THREE.ShaderMaterial({
+    uniforms: u,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: COMMON + FINAL[style],
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material),
+    flat = new THREE.Scene().add(quad),
+    one = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  quad.frustumCulled = false;
+  const small = style === 'film' || style === 'paint',
+    picture = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      samples: style === 'pixel' ? 0 : 4,
+      minFilter: style === 'pixel' ? THREE.NearestFilter : small ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter,
+      generateMipmaps: small,
+      magFilter: style === 'pixel' ? THREE.NearestFilter : THREE.LinearFilter,
+      depthTexture: new THREE.DepthTexture(1, 1),
+    });
+  u.tPicture.value = picture.texture;
+  u.tDepth.value = picture.depthTexture;
+  let seconds = 0;
+  const home = new THREE.Vector3(),
+    step = new THREE.Vector3(),
+    turn = new THREE.Quaternion();
 
   const look = {
-    options: o, picture,
+    options: o,
+    picture,
     set(more) {
-      for (const k of Object.keys(more)) if (!(k in o)) throw new Error(`look ${style}: ${k} is not known; there are ${Object.keys(o).join(', ')}`);
-      Object.assign(o, more); const c = (v) => new THREE.Color(v).convertLinearToSRGB();      // the last shader works in the colours of the screen
+      for (const k of Object.keys(more))
+        if (!(k in o)) throw new Error(`look ${style}: ${k} is not known; there are ${Object.keys(o).join(', ')}`);
+      Object.assign(o, more);
+      const c = (v) => new THREE.Color(v).convertLinearToSRGB(); // the last shader works in the colours of the screen
       for (const [k, v] of Object.entries(o)) {
         const name = `u${k[0].toUpperCase()}${k.slice(1)}`;
-        if (k === 'palette') { const list = (PALETTES[v] ?? v); if (!Array.isArray(list) || list.length < 2 || list.length > 32) throw new Error(`look pixel: palette is a list of 2 to 32 colours, or ${Object.keys(PALETTES).join(', ')}`); u.uPalette = { value: Array.from({ length: 32 }, (_, i) => { const q = c(list[i % list.length]); return new THREE.Vector3(q.r, q.g, q.b); }) }; u.uColours = { value: list.length }; } else u[name] = { value: typeof v === 'string' ? c(v) : v };
+        if (k === 'palette') {
+          const list = PALETTES[v] ?? v;
+          if (!Array.isArray(list) || list.length < 2 || list.length > 32)
+            throw new Error(`look pixel: palette is a list of 2 to 32 colours, or ${Object.keys(PALETTES).join(', ')}`);
+          u.uPalette = {
+            value: Array.from({ length: 32 }, (_, i) => {
+              const q = c(list[i % list.length]);
+              return new THREE.Vector3(q.r, q.g, q.b);
+            }),
+          };
+          u.uColours = { value: list.length };
+        } else u[name] = { value: typeof v === 'string' ? c(v) : v };
       }
       return look;
     },
     size(width, height, ratio = renderer.getPixelRatio()) {
-      const w = Math.max(1, Math.floor(width * ratio)), h = Math.max(1, Math.floor(height * ratio)); u.uSize.value.set(w, h); u.uRatio.value = ratio;
-      if (style === 'pixel') { const high = Math.min(h, Math.round(o.high)); u.uLow.value.set(Math.max(1, Math.round(high * w / h)), high); picture.setSize(u.uLow.value.x, u.uLow.value.y); } else picture.setSize(w, h);
+      const w = Math.max(1, Math.floor(width * ratio)),
+        h = Math.max(1, Math.floor(height * ratio));
+      u.uSize.value.set(w, h);
+      u.uRatio.value = ratio;
+      if (style === 'pixel') {
+        const high = Math.min(h, Math.round(o.high));
+        u.uLow.value.set(Math.max(1, Math.round((high * w) / h)), high);
+        picture.setSize(u.uLow.value.x, u.uLow.value.y);
+      } else picture.setSize(w, h);
       return look;
     },
     render(scene, camera, dt = 0) {
-      seconds += dt; u.uTime.value = seconds; u.uNearFar.value.set(camera.near, camera.far); u.uOrtho.value = camera.isOrthographicCamera ? 1 : 0; u.uShift.value.set(0, 0);
+      seconds += dt;
+      u.uTime.value = seconds;
+      u.uNearFar.value.set(camera.near, camera.far);
+      u.uOrtho.value = camera.isOrthographicCamera ? 1 : 0;
+      u.uShift.value.set(0, 0);
       if (style === 'pixel') {
         // the camera moves in whole pixels, so edges do not crawl; what is left over is made good when the picture is enlarged
-        const texel = (camera.isOrthographicCamera ? (camera.top - camera.bottom) / camera.zoom : 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * o.focus) / u.uLow.value.y;
-        home.copy(camera.position); step.copy(home).applyQuaternion(turn.copy(camera.quaternion).invert()); const x = Math.round(step.x / texel) * texel, y = Math.round(step.y / texel) * texel;
-        u.uShift.value.set((step.x - x) / texel, (step.y - y) / texel); u.uWalk.value.set(((Math.round(x / texel) % 4) + 4) % 4, ((Math.round(y / texel) % 4) + 4) % 4); step.x = x; step.y = y; camera.position.copy(step.applyQuaternion(camera.quaternion)); camera.updateMatrixWorld();
+        const texel =
+          (camera.isOrthographicCamera
+            ? (camera.top - camera.bottom) / camera.zoom
+            : 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * o.focus) / u.uLow.value.y;
+        home.copy(camera.position);
+        step.copy(home).applyQuaternion(turn.copy(camera.quaternion).invert());
+        const x = Math.round(step.x / texel) * texel,
+          y = Math.round(step.y / texel) * texel;
+        u.uShift.value.set((step.x - x) / texel, (step.y - y) / texel);
+        u.uWalk.value.set(((Math.round(x / texel) % 4) + 4) % 4, ((Math.round(y / texel) % 4) + 4) % 4);
+        step.x = x;
+        step.y = y;
+        camera.position.copy(step.applyQuaternion(camera.quaternion));
+        camera.updateMatrixWorld();
       }
-      const before = renderer.getRenderTarget(); renderer.setRenderTarget(picture); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(before); renderer.render(flat, one);
-      if (style === 'pixel') { camera.position.copy(home); camera.updateMatrixWorld(); }
+      const before = renderer.getRenderTarget();
+      renderer.setRenderTarget(picture);
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(before);
+      renderer.render(flat, one);
+      if (style === 'pixel') {
+        camera.position.copy(home);
+        camera.updateMatrixWorld();
+      }
     },
-    dispose() { picture.dispose(); material.dispose(); quad.geometry.dispose(); },
+    dispose() {
+      picture.dispose();
+      material.dispose();
+      quad.geometry.dispose();
+    },
   };
   return look.set(given).size(renderer.domElement.clientWidth || 1, renderer.domElement.clientHeight || 1);
 }

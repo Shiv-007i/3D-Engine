@@ -1,12 +1,142 @@
-<!doctype html><meta charset="utf-8"><title>Parts</title><style>body{margin:0;overflow:hidden}</style><script type="module">
-// Looks at runtime/parts.js, merge.js and drift.js: ?show=hull|back|boats|rocks|drift
-import * as THREE from 'three'; import { hull, rock, island, rail, rope } from '../runtime/parts.js'; import { still } from '../runtime/merge.js'; import { createDrift } from '../runtime/drift.js'; import { createOcean } from '../runtime/ocean.js';
-const q = new URLSearchParams(location.search), show = q.get('show') ?? 'hull', r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
-const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 9000), ocean = createOcean({ mood: q.get('mood') ?? 'noon', wind: 6 }), coat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o }), B = (x, y, z, w, h, d, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); return b; }; scene.add(ocean.object); let info = {};
-function ship(o) { const h = hull(o), g = new THREE.Group(), k = h.long / 24; g.add(new THREE.Mesh(h.geometry, coat)); const d = h.at(0.3); g.add(B(d.x, d.y + 1.4 * k, 0, 6 * k, 2.8 * k, d.half * 1.2, M('#ece7da')), B(d.x + 0.6 * k, d.y + 3.8 * k, 0, 3.4 * k, 2 * k, d.half, M('#f3eee2')), B(d.x + 0.6 * k, d.y + 4 * k, 0, 3.5 * k, 0.8 * k, d.half * 1.02, M('#ffd48a', { emissive: '#ffb050', emissiveIntensity: 1.2 }))); const pts = [0.62, 0.72, 0.82, 0.9, 0.96].map((t) => { const a = h.at(t); return [a.x, a.rim, a.half]; }); for (const s of [1, -1]) g.add(new THREE.Mesh(rail(pts.map(([x, y, z]) => [x, y, z * s]), { high: 0.9 * k, thick: 0.03 * k }), M('#ddd'))); const m = h.at(0.62), top = [m.x, m.y + 9 * k, 0]; g.add(B(m.x, m.y + 4.5 * k, 0, 0.22 * k, 9 * k, 0.22 * k, M('#c9a26a'))); const f = h.at(0.98); g.add(new THREE.Mesh(rope(top, [f.x, f.rim, 0], { thick: 0.03 * k }), M('#222')), new THREE.Mesh(rope(top, [d.x, d.y + 4.8 * k, 0], { thick: 0.03 * k }), M('#222'))); g.traverse((x) => { if (x.isMesh) x.castShadow = x.receiveShadow = true; }); still(g); info = g.userData.joined; return g; }
-if (show === 'hull' || show === 'back') { scene.add(ship({ long: 24, wide: 7 })); eye.position.set(...(show === 'hull' ? [26, 9, 24] : [-28, 9, 17])); eye.lookAt(0, 2, 0); }
-if (show === 'boats') { const a = ship({ long: 24, wide: 7 }), b = new THREE.Mesh(hull({ long: 4.6, wide: 1.7, wall: 0.45, high: 0.5, colours: { side: '#e8e0cf', line: '#b03a2a', bottom: '#28465a' } }).geometry, coat), c = ship({ long: 70, wide: 12, high: 5, sheer: 0.4, colours: { side: '#23262a', bottom: '#8a2c20' } }); a.position.set(-6, 0, 0); b.position.set(10, 0, 16); c.position.set(0, 0, -45); scene.add(a, b, c); eye.position.set(20, 9, 44); eye.lookAt(2, 3, -8); }
-if (show === 'rocks') { const i = island({ radius: 24, high: 8 }); const m = new THREE.Mesh(i.geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 })); m.castShadow = m.receiveShadow = true; scene.add(m); for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(rock({ size: [3, 2.4, 3], seed: k + 2, wet: 0 }), m.material); s.position.set(-24 + k * 15, 0.6, 33); s.castShadow = true; scene.add(s); } eye.position.set(30, 15, 66); eye.lookAt(0, 3, 6); info = i; delete info.geometry; }
-if (show === 'drift') ['smoke', 'steam', 'spray', 'dust', 'embers'].forEach((kind, i) => { const d = createDrift({ kind }); scene.add(d.object); for (let t = 0; t < 4; t += 1 / 30) { if (kind !== 'spray' || t % 0.5 < 0.2) d.blow([-16 + i * 8, 2, 0], [0.4, kind === 'spray' ? 6 : 2, 0], kind === 'embers' ? 2 : (t * 30 | 0) % 5 ? 0 : 1); d.update(1 / 30, { wind: [1.4, 0, 0], light: 0.9 }); } eye.position.set(0, 7, 34); eye.lookAt(1, 6, 0); });
-for (let i = 0; i < 60; i++) ocean.update(eye, 1 / 30); r.render(scene, eye); window.done = { ...info, calls: r.info.render.calls, tris: r.info.render.triangles };
+<!doctype html><meta charset="utf-8" /><title>Parts</title
+><style>
+  body {
+    margin: 0;
+    overflow: hidden;
+  }
+</style>
+<script type="module">
+  // Looks at runtime/parts.js, merge.js and drift.js: ?show=hull|back|boats|rocks|drift
+  import * as THREE from 'three';
+  import { hull, rock, island, rail, rope } from '../runtime/parts.js';
+  import { still } from '../runtime/merge.js';
+  import { createDrift } from '../runtime/drift.js';
+  import { createOcean } from '../runtime/ocean.js';
+  const q = new URLSearchParams(location.search),
+    show = q.get('show') ?? 'hull',
+    r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(innerWidth, innerHeight);
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.shadowMap.enabled = true;
+  document.body.append(r.domElement);
+  const scene = new THREE.Scene(),
+    eye = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 9000),
+    ocean = createOcean({ mood: q.get('mood') ?? 'noon', wind: 6 }),
+    coat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+    M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o }),
+    B = (x, y, z, w, h, d, m) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      b.position.set(x, y, z);
+      return b;
+    };
+  scene.add(ocean.object);
+  let info = {};
+  function ship(o) {
+    const h = hull(o),
+      g = new THREE.Group(),
+      k = h.long / 24;
+    g.add(new THREE.Mesh(h.geometry, coat));
+    const d = h.at(0.3);
+    g.add(
+      B(d.x, d.y + 1.4 * k, 0, 6 * k, 2.8 * k, d.half * 1.2, M('#ece7da')),
+      B(d.x + 0.6 * k, d.y + 3.8 * k, 0, 3.4 * k, 2 * k, d.half, M('#f3eee2')),
+      B(
+        d.x + 0.6 * k,
+        d.y + 4 * k,
+        0,
+        3.5 * k,
+        0.8 * k,
+        d.half * 1.02,
+        M('#ffd48a', { emissive: '#ffb050', emissiveIntensity: 1.2 }),
+      ),
+    );
+    const pts = [0.62, 0.72, 0.82, 0.9, 0.96].map((t) => {
+      const a = h.at(t);
+      return [a.x, a.rim, a.half];
+    });
+    for (const s of [1, -1])
+      g.add(
+        new THREE.Mesh(
+          rail(
+            pts.map(([x, y, z]) => [x, y, z * s]),
+            { high: 0.9 * k, thick: 0.03 * k },
+          ),
+          M('#ddd'),
+        ),
+      );
+    const m = h.at(0.62),
+      top = [m.x, m.y + 9 * k, 0];
+    g.add(B(m.x, m.y + 4.5 * k, 0, 0.22 * k, 9 * k, 0.22 * k, M('#c9a26a')));
+    const f = h.at(0.98);
+    g.add(
+      new THREE.Mesh(rope(top, [f.x, f.rim, 0], { thick: 0.03 * k }), M('#222')),
+      new THREE.Mesh(rope(top, [d.x, d.y + 4.8 * k, 0], { thick: 0.03 * k }), M('#222')),
+    );
+    g.traverse((x) => {
+      if (x.isMesh) x.castShadow = x.receiveShadow = true;
+    });
+    still(g);
+    info = g.userData.joined;
+    return g;
+  }
+  if (show === 'hull' || show === 'back') {
+    scene.add(ship({ long: 24, wide: 7 }));
+    eye.position.set(...(show === 'hull' ? [26, 9, 24] : [-28, 9, 17]));
+    eye.lookAt(0, 2, 0);
+  }
+  if (show === 'boats') {
+    const a = ship({ long: 24, wide: 7 }),
+      b = new THREE.Mesh(
+        hull({
+          long: 4.6,
+          wide: 1.7,
+          wall: 0.45,
+          high: 0.5,
+          colours: { side: '#e8e0cf', line: '#b03a2a', bottom: '#28465a' },
+        }).geometry,
+        coat,
+      ),
+      c = ship({ long: 70, wide: 12, high: 5, sheer: 0.4, colours: { side: '#23262a', bottom: '#8a2c20' } });
+    a.position.set(-6, 0, 0);
+    b.position.set(10, 0, 16);
+    c.position.set(0, 0, -45);
+    scene.add(a, b, c);
+    eye.position.set(20, 9, 44);
+    eye.lookAt(2, 3, -8);
+  }
+  if (show === 'rocks') {
+    const i = island({ radius: 24, high: 8 });
+    const m = new THREE.Mesh(i.geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    m.castShadow = m.receiveShadow = true;
+    scene.add(m);
+    for (let k = 0; k < 4; k++) {
+      const s = new THREE.Mesh(rock({ size: [3, 2.4, 3], seed: k + 2, wet: 0 }), m.material);
+      s.position.set(-24 + k * 15, 0.6, 33);
+      s.castShadow = true;
+      scene.add(s);
+    }
+    eye.position.set(30, 15, 66);
+    eye.lookAt(0, 3, 6);
+    info = i;
+    delete info.geometry;
+  }
+  if (show === 'drift')
+    ['smoke', 'steam', 'spray', 'dust', 'embers'].forEach((kind, i) => {
+      const d = createDrift({ kind });
+      scene.add(d.object);
+      for (let t = 0; t < 4; t += 1 / 30) {
+        if (kind !== 'spray' || t % 0.5 < 0.2)
+          d.blow(
+            [-16 + i * 8, 2, 0],
+            [0.4, kind === 'spray' ? 6 : 2, 0],
+            kind === 'embers' ? 2 : ((t * 30) | 0) % 5 ? 0 : 1,
+          );
+        d.update(1 / 30, { wind: [1.4, 0, 0], light: 0.9 });
+      }
+      eye.position.set(0, 7, 34);
+      eye.lookAt(1, 6, 0);
+    });
+  for (let i = 0; i < 60; i++) ocean.update(eye, 1 / 30);
+  r.render(scene, eye);
+  window.done = { ...info, calls: r.info.render.calls, tris: r.info.render.triangles };
 </script>

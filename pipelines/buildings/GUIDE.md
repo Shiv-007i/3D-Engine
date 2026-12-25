@@ -29,7 +29,7 @@ Lists of parts share a number: `porch_post 3 of 4` is the third piece of that pa
 
 `keep` is how much of its own colour stays (0 only the tint, 1 all), `contrast` how strong its marks are. List of all names: https://api.polyhaven.com/assets?t=textures
 
-![The same house, four names changed](../../docs/proof/textures.webp)
+![The same house, four names changed](../../docs/images/textures.webp)
 
 ## Sculta: what costs time if you do not know it
 
@@ -55,7 +55,7 @@ Give baked things one sun with shadows and no ambient or hemisphere light. The s
 must be those of the job, or shadows and baked light disagree.
 
 `gltf.asset.extras.solid` holds what one can bump into: `boxes` for people, `roof` (roof and cloth) for cameras only, each
-`[x0, y0, z0, x1, y1, z1]` in metres. `demo/physics.js` shows how to walk among them. People need 1.9 m under every beam they
+`[x0, y0, z0, x1, y1, z1]` in metres. `examples/demo/physics.js` shows how to walk among them. People need 1.9 m under every beam they
 should pass, hat included: `house_01` was built a little low and stands at 1.25 times its size in the demo.
 
 ## Limits today

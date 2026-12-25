@@ -5,37 +5,18 @@ textures/
 .gemini-team/
 generated/
 assets/
-3d/.work/
+examples/3d/.work/
 *.glb
 # the finished examples stay in the repo, so that the demo runs right after a clone
-!3d/out/*/*.glb
+!examples/3d/out/*/*.glb
 clips/
 # outside tools are fetched only when asked for: node cli.mjs tools
-tools/
+/tools/
 # a map of the code for AI agents: graphify extract . --code-only
 graphify-out/
 # sprite sheets are made again in seconds
-3d/out/*/sprites/
+examples/3d/out/*/sprites/
 
-# websites and games made with the engine stay on this computer; only the four starting examples belong to the repo
-/sites/*/
-!/sites/bowl/
-!/sites/watch/
-!/sites/play/
-!/sites/wanderer/
-/docs/proof/shoal.webp
-/docs/proof/keys.webp
-/docs/proof/cabin.webp
-/docs/proof/house.webp
-/docs/proof/soda.webp
-/docs/proof/courier.webp
-/docs/proof/balloon.webp
-/docs/proof/warm.webp
-/docs/proof/flowers.webp
-/docs/proof/dust.webp
-/docs/proof/lift.webp
-/docs/proof/chess.webp
-/docs/proof/naoshi.webp
-/docs/proof/deepend.webp
-/docs/proof/petrichor.webp
-/docs/proof/foldout.webp
+# websites and games made with the engine stay on this computer
+/sites/
+*.tgz

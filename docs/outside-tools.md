@@ -2,7 +2,7 @@
 
 Only want to know whether to install something? [All repos in one place](repos.md). This page tells what happened when we tried them.
 
-Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 4050 laptop; "read" means only its code, documents and licence were read. Sizes, versions and warnings are in `tools.json`; `node cli.mjs tools` prints them. **Take a tool only if your project needs it.**
+Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 4050 laptop; "read" means only its code, documents and licence were read. Sizes, versions and warnings are in `tools.json`; `agent-3d tools` prints them. **Take a tool only if your project needs it.**
 
 | Tool | Verdict | Licence | How far it was tested |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 
 | [Humanoit](https://github.com/azakhary/humanoit), anime head only | **In use:** `runtime/face.js` | MIT (this part) | tried |
 | [FashionCraft](https://github.com/opopina/fashioncraft) | **Use for one large simple garment**, not a whole outfit | MIT, bodies CC0 | tried |
 | [foil](https://github.com/codepawl/foil) | **Worth using for light maps**, a small gain | MIT | tried |
-| [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | **For realistic projects:** `node cli.mjs hair <head.glb>` | MIT | tried |
+| [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | **For realistic projects:** `agent-3d hair <head.glb>` | MIT | tried |
 | [RGBMocap](https://github.com/toyxyz/toyxyz_RGBMocap) | Link only. **About 20 GB: never fetch it without the owner's yes** | code MIT, each AI model has its own | read |
 | [ml-Inbetweener](https://github.com/lopezmauro/ml-Inbetweener) | Link only. **Not for projects that earn money** | code GPL-3.0, weights CC BY-NC 4.0 | read |
 | [NeDO for Blender](https://github.com/Ni-zav/nedo-blender) | For films: baked layered cloth. Too slow for live cloth | add-on GPL-3.0 | read |
@@ -20,7 +20,7 @@ Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 
 | [DigiHuman](https://github.com/Danial-Kord/DigiHuman) | Skip: copies a webcam onto a Unity character | GPL-3.0 | read |
 | [NeXus](https://insydium.ltd/products/nexus/) | Skip | paid, needs internet to run | read |
 
-![Left: our body and clothes with the anime face. Right: outside tools only.](proof/two-characters.webp)
+![Left: our body and clothes with the anime face. Right: outside tools only.](images/two-characters.webp)
 
 Left: our ronin with Humanoit's face. Right: FashionCraft's body and clothes with the same face. For a hero our own outfit wins easily. For a villager in plain clothes the right one is a fair start.
 

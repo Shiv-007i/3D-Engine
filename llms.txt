@@ -1,0 +1,18 @@
+# 3D Engine (npm name: agent-3d)
+
+> A 3D workshop for AI agents: three.js building blocks, templates for websites and games, pipelines that turn short text files into models, and commands that let an agent see and test what it made. Runs locally, no key needed.
+
+Install: `npm install github:Shiv-007i/3D-Engine`. Needs Node.js 22.12 or newer.
+
+## Start here
+
+- [SKILL.md](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/SKILL.md): all commands, and which guide to read for which task
+- [Thinking with the engine](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/docs/hints.md): two minutes before the first line of code
+- [Runtime reference](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/docs/runtime.md): every building block in one line
+- [Getting started](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/docs/getting-started.md)
+
+## Guides
+
+- [Handbook](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/docs/README.md): one question, one page
+- [Outside tools](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/docs/repos.md): which 3D repos are worth it, size and licence
+- [Licences](https://raw.githubusercontent.com/Shiv-007i/3D-Engine/main/docs/licences.md): runtime and templates MIT, tools GPL-3.0-or-later

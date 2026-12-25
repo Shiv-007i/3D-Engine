@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open Hours: a watch that takes itself apart</title>
+    <meta
+      name="description"
+      content="A mechanical watch that runs in your browser, comes apart into 193 pieces while you scroll, and goes together again. Demo page of the 3D engine."
+    />
+    <meta name="theme-color" content="#12171d" />
+    <link rel="preload" href="./fonts/big-shoulders-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%2312305f' stroke='%23c8ccd2' stroke-width='3'/><path d='M16 8v8l6 4' stroke='%23e3ae52' stroke-width='3' fill='none'/></svg>"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#order">Skip to the end</a>
+    <header>
+      <a class="mark" href="#top" aria-label="Open Hours, to the top">Open Hours</a>
+      <nav aria-label="Main">
+        <a href="#open">Open</a><a href="#all">Every part</a><a href="#beat">Slow motion</a
+        ><a href="#bare">How it is drawn</a><a class="buy" href="#order">Write to us</a>
+      </nav>
+    </header>
+
+    <!-- behind the watch: the canvas is see-through, so it hangs in front of the words -->
+    <p class="name" aria-hidden="true"><span>Open</span> <span>Hours</span></p>
+    <picture
+      ><source media="(max-aspect-ratio: 1/1)" srcset="./poster-tall.webp" />
+      <img class="poster" src="./poster.webp" alt="" fetchpriority="high"
+    /></picture>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <main>
+      <section id="top" data-shot="hero">
+        <div class="say">
+          <h1><span class="hide">Open Hours.</span> It shows your time. Then it shows everything.</h1>
+          <p>A mechanical watch that really runs, here in your browser. Scroll, and it takes itself apart.</p>
+        </div>
+      </section>
+      <section id="open" data-shot="open">
+        <div class="say">
+          <h2>Glass first. Then the hands.</h2>
+          <p>
+            Layer by layer, from the top: glass, hands, dial, screws, and only then the bridges underneath. Watch the
+            screws. They turn as they come out.
+          </p>
+        </div>
+      </section>
+      <section id="all" data-shot="all">
+        <div class="say">
+          <h2><span data-count>193</span> parts.</h2>
+          <p>Each is a thing of its own, and each finds its way back.</p>
+        </div>
+        <div aria-hidden="true">
+          <b class="tag" data-part="Sapphire glass">sapphire glass</b
+          ><b class="tag low" data-part="Seconds hand">hands</b><b class="tag" data-part="Dial">dial</b
+          ><b class="tag low" data-part="Balance cock">bridges</b><b class="tag" data-part="Main plate">main plate</b>
+        </div>
+      </section>
+      <section id="train" data-shot="train">
+        <div class="say">
+          <h2>Five wheels turn a spring into time.</h2>
+          <p>
+            The spring in the barrel pushes slowly and hard. Each wheel runs faster than the one before, until the last
+            lets go of one tooth at a time. The teeth are counted: 78, 80, 75 and 72. That is why the hands are right.
+          </p>
+        </div>
+      </section>
+      <section id="beat" data-shot="beat">
+        <div class="say">
+          <h2>This is the tick.</h2>
+          <p>
+            The balance swings, the fork tips over, one tooth slips past. Six times a second in a real one. Here time
+            runs fourteen times slower, so you can see it happen.
+          </p>
+        </div>
+      </section>
+      <section id="bare" data-shot="bare">
+        <div class="say">
+          <h2>No photograph. No film. No model file.</h2>
+          <p>
+            On one side the finished watch, on the other what your screen is given:
+            <span data-triangles>134,236</span> triangles, cut from numbers when you opened this page, lit and drawn
+            again for every picture.
+          </p>
+        </div>
+      </section>
+      <section id="order" data-shot="order">
+        <form class="say" id="form">
+          <h2>Closed again. Nothing left over.</h2>
+          <dl>
+            <div>
+              <dt>Parts</dt>
+              <dd data-count>193</dd>
+            </div>
+            <div>
+              <dt>Beats an hour</dt>
+              <dd>21,600</dd>
+            </div>
+            <div>
+              <dt>Weight of this page</dt>
+              <dd>about 0.3 MB</dd>
+            </div>
+          </dl>
+          <label
+            >Your e-mail <input type="email" name="mail" autocomplete="email" placeholder="name@example.com" required
+          /></label>
+          <button class="go">Write to us</button>
+          <p role="status" id="answer">
+            This is a demo page. There is no such watch to buy, and nothing you type leaves it.
+          </p>
+        </form>
+      </section>
+    </main>
+    <footer><p>Made with the 3D engine. The watch is worked out and drawn live in your browser.</p></footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

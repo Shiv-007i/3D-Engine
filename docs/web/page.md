@@ -1,12 +1,12 @@
 # Websites: how the page is built
 
 ```
-node cli.mjs site                    look at the first example: a tea bowl, five pictures, made of code alone
-node cli.mjs site watch              a machine: 193 parts that run, come apart and close, seven pictures
-node cli.mjs site play               a playground: throw, lift and break painted things, five places
-node cli.mjs site wanderer           another: a figure in moving clothes, six pictures
-node cli.mjs new site my_shop        copy the bowl into your project; then: npm install, npm run dev
-node cli.mjs new site my_hero wanderer
+agent-3d site                    look at the first example: a tea bowl, five pictures, made of code alone
+agent-3d site watch              a machine: 193 parts that run, come apart and close, seven pictures
+agent-3d site play               a playground: throw, lift and break painted things, five places
+agent-3d site character           another: a figure in moving clothes, six pictures
+agent-3d new site my_shop        copy the bowl into your project; then: npm install, npm run dev
+agent-3d new site my_hero character
 ```
 
 ## The method
@@ -31,7 +31,7 @@ const stage = createStage({ canvas, update, shots: {
 
 ## A thing that comes apart
 
-[`sites/watch`](../../sites/watch/watch.js) shows how (ours):
+[`templates/machine`](../../templates/machine/watch.js) shows how (ours):
 - **Every part knows three things:** its place, where it flies, and on which part of the way it travels. One number, `apart`, moves them all; scrolling only changes that number.
 - **An order that makes sense:** cover, small things on top, screws (they turn while they come out), then what they held. Never all at once: that looks like an accident.
 - **Keep a line.** Parts of one axle stay on one line, like beads; loose small things may scatter.
@@ -42,7 +42,7 @@ const stage = createStage({ canvas, update, shots: {
 
 ## Physics on a page
 
-[`sites/play`](../../sites/play/main.js) is the pattern (ours):
+[`templates/playground`](../../templates/playground/main.js) is the pattern (ours):
 - **Everything sleeps until it is touched.** A street full of things then costs nothing.
 - **Say in one line what the hand can do,** and let the pointer show it: a cross, an open hand, a closed one. On a phone a tap throws; pulling stays scrolling.
 - Never catch the scroll wheel. Never start a pull on a button or a link.
@@ -70,7 +70,7 @@ const stage = createStage({ canvas, update, shots: {
 
 ## Loading
 
-1. HTML, colours and a poster: under 100 KB. The poster is a real photo of the first shot: `node cli.mjs poster <folder>`.
+1. HTML, colours and a poster: under 100 KB. The poster is a real photo of the first shot: `agent-3d poster <folder>`.
 2. The first model. Everything else comes later or when it is scrolled to.
 3. Warm the shaders before the poster goes (`compileAsync`), otherwise the first scroll stops. One maker measured 2.7 s from a single large shader.
 4. Models: meshopt, pictures WebP inside; for many or large pictures KTX2, which also saves graphics memory. Our pipelines pack this way.

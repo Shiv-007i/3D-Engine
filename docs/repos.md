@@ -27,12 +27,12 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 
 | You need | Project | How | MB | Licence | State |
 |---|---|---|---|---|---|
-| grass, maple, bamboo | [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) | `node cli.mjs tools add procthreetree` | 8 (all of it: 112) | MIT | tried, in use |
-| a new open anime face | [Humanoit](https://github.com/azakhary/humanoit), head only | `node cli.mjs tools add humanoit` | 5 (20) | MIT for this part. **Its bodies bring Epic's contract** | tried, in use |
-| hair cards on a sculpted head | [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | `node cli.mjs tools add mesh-2-hair` | 22 | MIT | tried |
-| one simple garment with real folds | [FashionCraft](https://github.com/opopina/fashioncraft) | `node cli.mjs tools add fashioncraft` | 52, program 65 more | MIT | tried |
+| grass, maple, bamboo | [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) | `agent-3d tools add procthreetree` | 8 (all of it: 112) | MIT | tried, in use |
+| a new open anime face | [Humanoit](https://github.com/azakhary/humanoit), head only | `agent-3d tools add humanoit` | 5 (20) | MIT for this part. **Its bodies bring Epic's contract** | tried, in use |
+| hair cards on a sculpted head | [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | `agent-3d tools add mesh-2-hair` | 22 | MIT | tried |
+| one simple garment with real folds | [FashionCraft](https://github.com/opopina/fashioncraft) | `agent-3d tools add fashioncraft` | 52, program 65 more | MIT | tried |
 | a building that collapses, for a film or as an animated model | [Physika](https://github.com/voyager-so/physika) 0.3.0 | in a folder of its own: `uv venv phys`, `uv pip install --python phys/Scripts/python.exe --only-binary :all: physika` | 51 with Python parts | MIT or Apache-2.0, its Blender part GPL-3.0 | tried: a concrete wall of 70 pieces struck by a weight, 0.8 s, saved as an animated GLB of 0.34 MB (`physika export wall.vsim --gltf wall.glb`). Worked out beforehand, never live. Young project: pin the version |
-| UV for a model that has none | [foil](https://github.com/codepawl/foil) | `node cli.mjs tools add foil` | 4 | MIT | tried |
+| UV for a model that has none | [foil](https://github.com/codepawl/foil) | `agent-3d tools add foil` | 4 | MIT | tried |
 | darkness in corners, live | [n8ao](https://github.com/N8python/n8ao) | `npm i n8ao --legacy-peer-deps` (it names `postprocessing`, which refuses three 0.188) | 1 | CC0 | read; much used |
 | many screen effects at once | [postprocessing](https://github.com/pmndrs/postprocessing) | `npm i postprocessing` | 2.8 | Zlib | **does not go with three 0.188:** 6.39.6 wants less than 0.188. Use `runtime/look.js`, or the passes in `three/addons` |
 | a smoother wheel | [Lenis](https://github.com/darkroomengineering/lenis) | `npm i lenis` | 0.6 | MIT | read; much used. `stage.js` works without it |
@@ -92,7 +92,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [RPGAtlas](https://github.com/DriftwoodGaming/RPGAtlas) | a maker for role-playing games | 38 | GPL-3.0 |
 | [aseprite-colorcard](https://github.com/zalix816/aseprite-colorcard) | colour ramps for pixel art | 0.1 | MIT |
 
-`node cli.mjs sprites` makes sheets from our own characters.
+`agent-3d sprites` makes sheets from our own characters.
 
 ### Games, and skills for agents
 

@@ -4,26 +4,82 @@
 import * as THREE from 'three';
 import { WIND_GLSL, wind } from './wind.js';
 
-export async function loadGrass(loader, base) { const g = await loader.loadAsync(`${base}.glb`); g.scene.updateMatrixWorld(true); const part = (n) => { const m = g.scene.getObjectByName(n); return m.geometry.clone().applyMatrix4(m.matrixWorld); }; return { geometry: part('grass'), simple: part('grass_far'), ...g.asset.extras }; }
+export async function loadGrass(loader, base) {
+  const g = await loader.loadAsync(`${base}.glb`);
+  g.scene.updateMatrixWorld(true);
+  const part = (n) => {
+    const m = g.scene.getObjectByName(n);
+    return m.geometry.clone().applyMatrix4(m.matrixWorld);
+  };
+  return { geometry: part('grass'), simple: part('grass_far'), ...g.asset.extras };
+}
 
 // grows: how thick the grass stands at a place, asked once for every spot of a square `area` metres to each side of the middle
 // rings: [distance, share of the blades]; tint: multiplies the grass colour; sky: soft light from above
-export function createGrass(kind, { grows = () => 1, area = 64, detail = 512, rings = [[9, 1], [20, 0.5], [44, 0.2]], sky = 0x8fa0c8, shadow = true, height = 1 } = {}) {
+export function createGrass(
+  kind,
+  {
+    grows = () => 1,
+    area = 64,
+    detail = 512,
+    rings = [
+      [9, 1],
+      [20, 0.5],
+      [44, 0.2],
+    ],
+    sky = 0x8fa0c8,
+    shadow = true,
+    height = 1,
+  } = {},
+) {
   const map = new Uint8Array(detail * detail);
-  for (let j = 0; j < detail; j++) for (let i = 0; i < detail; i++) map[j * detail + i] = 255 * Math.min(1, Math.max(0, grows(((i + 0.5) / detail * 2 - 1) * area, ((j + 0.5) / detail * 2 - 1) * area)));
-  const where = new THREE.DataTexture(map, detail, detail, THREE.RedFormat); where.magFilter = where.minFilter = THREE.LinearFilter; where.needsUpdate = true;
-  const rgb = (c) => new THREE.Color().setRGB(...c.map((v) => v / 255), THREE.SRGBColorSpace), far = rings.at(-1)[0];
-  const uniforms = { ...wind.uniforms, uWhere: { value: where }, uArea: { value: area }, uFeet: { value: new THREE.Vector3(1e6, 0, 0) }, uEye: { value: new THREE.Vector3() }, uSky: { value: new THREE.Color(sky) }, uRoot: { value: rgb(kind.colours.root) }, uTip: { value: rgb(kind.colours.tip) }, uDry: { value: rgb(kind.colours.dry) }, uTall: { value: height } };
-  const group = new THREE.Group(), size = kind.size, most = 400;
+  for (let j = 0; j < detail; j++)
+    for (let i = 0; i < detail; i++)
+      map[j * detail + i] =
+        255 *
+        Math.min(1, Math.max(0, grows((((i + 0.5) / detail) * 2 - 1) * area, (((j + 0.5) / detail) * 2 - 1) * area)));
+  const where = new THREE.DataTexture(map, detail, detail, THREE.RedFormat);
+  where.magFilter = where.minFilter = THREE.LinearFilter;
+  where.needsUpdate = true;
+  const rgb = (c) => new THREE.Color().setRGB(...c.map((v) => v / 255), THREE.SRGBColorSpace),
+    far = rings.at(-1)[0];
+  const uniforms = {
+    ...wind.uniforms,
+    uWhere: { value: where },
+    uArea: { value: area },
+    uFeet: { value: new THREE.Vector3(1e6, 0, 0) },
+    uEye: { value: new THREE.Vector3() },
+    uSky: { value: new THREE.Color(sky) },
+    uRoot: { value: rgb(kind.colours.root) },
+    uTip: { value: rgb(kind.colours.tip) },
+    uDry: { value: rgb(kind.colours.dry) },
+    uTall: { value: height },
+  };
+  const group = new THREE.Group(),
+    size = kind.size,
+    most = 400;
   const layers = rings.map(([to, share], ring) => {
-    const from = ring ? kind.simple : kind.geometry, g = from.clone(); g.setDrawRange(0, Math.floor((from.index.count * share) / 3) * 3);      // only the nearest ring has blades that bend
+    const from = ring ? kind.simple : kind.geometry,
+      g = from.clone();
+    g.setDrawRange(0, Math.floor((from.index.count * share) / 3) * 3); // only the nearest ring has blades that bend
     const material = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
     material.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, uniforms, { uFrom: { value: ring ? rings[ring - 1][0] : 0 }, uTo: { value: to }, uShare: { value: share }, uNext: { value: rings[ring + 1]?.[1] ?? 0 } });
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 _foot;uniform sampler2D uWhere;uniform float uArea,uFrom,uTo,uShare,uNext,uTall;uniform vec3 uFeet,uEye;varying vec3 vBlade;varying float vGust;${WIND_GLSL}`)
+      Object.assign(s.uniforms, uniforms, {
+        uFrom: { value: ring ? rings[ring - 1][0] : 0 },
+        uTo: { value: to },
+        uShare: { value: share },
+        uNext: { value: rings[ring + 1]?.[1] ?? 0 },
+      });
+      s.vertexShader = s.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+        attribute vec4 _foot;uniform sampler2D uWhere;uniform float uArea,uFrom,uTo,uShare,uNext,uTall;uniform vec3 uFeet,uEye;varying vec3 vBlade;varying float vGust;${WIND_GLSL}`,
+        )
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(mix(normal,vec3(0.,1.,0.),.72));')
-        .replace('#include <begin_vertex>', `
+        .replace(
+          '#include <begin_vertex>',
+          `
         vec3 foot=(instanceMatrix*vec4(_foot.x,0.,_foot.y,1.)).xyz;
         float thick=texture2D(uWhere,foot.xz/uArea*.5+.5).r,away=distance(foot.xz,uEye.xz);
         // blades leave one by one towards the edge of a ring; those that stay grow wider, so the meadow keeps its cover
@@ -44,45 +100,87 @@ export function createGrass(kind, { grows = () => 1, area = 64, detail = 512, ri
         // a blade that does not grow here is a point, not a speck on the ground
         if(up<.03)grown=vec3(_foot.x,-.2,_foot.y);
         vBlade=vec3(uv.x,uv.y,away);vGust=g;
-        vec3 transformed=grown;`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRoot,uTip,uDry,uSky;varying vec3 vBlade;varying float vGust;')
-        .replace('#include <map_fragment>', `
+        vec3 transformed=grown;`,
+        );
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform vec3 uRoot,uTip,uDry,uSky;varying vec3 vBlade;varying float vGust;',
+        )
+        .replace(
+          '#include <map_fragment>',
+          `
           // at an edge the value may lie a little below 0, and pow() of that is a black dot
           float high=clamp(vBlade.x,0.,1.);
           vec3 blade=mix(uRoot,mix(uTip,uDry,smoothstep(.62,1.,vBlade.y)*.8),pow(high,1.3)*.85+.15);
-          diffuseColor.rgb=blade*(.86+.28*vBlade.y)*(1.+vGust*.32*vBlade.x);`)
+          diffuseColor.rgb=blade*(.86+.28*vBlade.y)*(1.+vGust*.32*vBlade.x);`,
+        )
         .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
-        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        .replace(
+          '#include <lights_fragment_maps>',
+          `#include <lights_fragment_maps>
         irradiance+=uSky*PI*(.45+.75*vBlade.x);
         #if NUM_DIR_LIGHTS>0
         irradiance+=directionalLights[0].color*vBlade.x*.32;
-        #endif`)
-        .replace('#include <opaque_fragment>', `
+        #endif`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
           #if NUM_DIR_LIGHTS>0
             float through=pow(max(dot(normalize(vViewPosition),-directionalLights[0].direction),0.),3.);
             outgoingLight+=diffuseColor.rgb*directionalLights[0].color*through*vBlade.x*.5;
           #endif
-          #include <opaque_fragment>`);
+          #include <opaque_fragment>`,
+        );
     };
     material.customProgramCacheKey = () => 'meadow';
-    const mesh = new THREE.InstancedMesh(g, material, most); mesh.frustumCulled = false; mesh.receiveShadow = shadow; mesh.count = 0; group.add(mesh); return { mesh, from: ring ? rings[ring - 1][0] : 0, to };
+    const mesh = new THREE.InstancedMesh(g, material, most);
+    mesh.frustumCulled = false;
+    mesh.receiveShadow = shadow;
+    mesh.count = 0;
+    group.add(mesh);
+    return { mesh, from: ring ? rings[ring - 1][0] : 0, to };
   });
-  const frustum = new THREE.Frustum(), look = new THREE.Matrix4(), box = new THREE.Box3(), at = new THREE.Matrix4(), eye = uniforms.uEye.value;
+  const frustum = new THREE.Frustum(),
+    look = new THREE.Matrix4(),
+    box = new THREE.Box3(),
+    at = new THREE.Matrix4(),
+    eye = uniforms.uEye.value;
   return {
-    group, uniforms, get triangles() { return layers.reduce((n, l) => n + (l.mesh.count * l.mesh.geometry.drawRange.count) / 3, 0); },
+    group,
+    uniforms,
+    get triangles() {
+      return layers.reduce((n, l) => n + (l.mesh.count * l.mesh.geometry.drawRange.count) / 3, 0);
+    },
     update(camera, feet) {
-      camera.updateMatrixWorld(); eye.setFromMatrixPosition(camera.matrixWorld); if (feet) uniforms.uFeet.value.copy(feet);
+      camera.updateMatrixWorld();
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      if (feet) uniforms.uFeet.value.copy(feet);
       frustum.setFromProjectionMatrix(look.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (const l of layers) l.mesh.count = 0;
-      const ci = Math.round(eye.x / size), cj = Math.round(eye.z / size), n = Math.ceil(far / size);
-      for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) {
-        const x = i * size, z = j * size, away = Math.max(0, Math.hypot(Math.max(0, Math.abs(x - eye.x) - size / 2), Math.max(0, Math.abs(z - eye.z) - size / 2)));
-        if (away > far || Math.abs(x) > area || Math.abs(z) > area) continue;
-        const l = layers.find((q) => away < q.to); if (!l || l.mesh.count >= most) continue;
-        box.min.set(x - size / 2 - 0.4, -0.1, z - size / 2 - 0.4); box.max.set(x + size / 2 + 0.4, 0.7, z + size / 2 + 0.4);
-        if (frustum.intersectsBox(box)) l.mesh.setMatrixAt(l.mesh.count++, at.makeTranslation(x, 0, z));
+      const ci = Math.round(eye.x / size),
+        cj = Math.round(eye.z / size),
+        n = Math.ceil(far / size);
+      for (let j = cj - n; j <= cj + n; j++)
+        for (let i = ci - n; i <= ci + n; i++) {
+          const x = i * size,
+            z = j * size,
+            away = Math.max(
+              0,
+              Math.hypot(Math.max(0, Math.abs(x - eye.x) - size / 2), Math.max(0, Math.abs(z - eye.z) - size / 2)),
+            );
+          if (away > far || Math.abs(x) > area || Math.abs(z) > area) continue;
+          const l = layers.find((q) => away < q.to);
+          if (!l || l.mesh.count >= most) continue;
+          box.min.set(x - size / 2 - 0.4, -0.1, z - size / 2 - 0.4);
+          box.max.set(x + size / 2 + 0.4, 0.7, z + size / 2 + 0.4);
+          if (frustum.intersectsBox(box)) l.mesh.setMatrixAt(l.mesh.count++, at.makeTranslation(x, 0, z));
+        }
+      for (const l of layers) {
+        l.mesh.visible = l.mesh.count > 0;
+        l.mesh.instanceMatrix.needsUpdate = true;
       }
-      for (const l of layers) { l.mesh.visible = l.mesh.count > 0; l.mesh.instanceMatrix.needsUpdate = true; }
     },
   };
 }

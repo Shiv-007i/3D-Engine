@@ -5,7 +5,7 @@ Three ways to a game that looks 2D. Choose by who has to draw.
 | Way | Take it when | In this engine |
 |---|---|---|
 | **3D shown as pixels, ink or paint** | the world is 3D, the look is not; camera and light may move | `createLook`, style `pixel`, `ink` or `paint` |
-| **3D turned into sprite sheets** | a real 2D game in Phaser, PixiJS, Godot | `node cli.mjs sprites` |
+| **3D turned into sprite sheets** | a real 2D game in Phaser, PixiJS, Godot | `agent-3d sprites` |
 | **flat figures in a 3D world** (HD-2D) | the charm of old role-playing games | sprite sheets in Three.js, see below |
 
 ## 3D as pixel art
@@ -15,9 +15,9 @@ const look = createLook(renderer, { style: 'pixel', high: 240, palette: 'dusk' }
 look.render(scene, camera, seconds);          // instead of renderer.render
 ```
 
-![The demo as pixel art](../proof/pixel.webp)
+![The demo as pixel art](../images/pixel.webp)
 
-Try it: `node cli.mjs demo`, then add `?look=pixel` to the address.
+Try it: `agent-3d demo`, then add `?look=pixel` to the address.
 
 What makes it real pixel art and not a mosaic (all of it is in [`look.js`](../../runtime/look.js)):
 1. **Drawn small**, 180 to 360 rows, and enlarged without smoothing. A filter over a large picture flickers.
@@ -34,13 +34,13 @@ Not solved, here or elsewhere: a freely turning perspective camera always crawls
 `style: 'ink'`: outlines from depth and surface direction, light in steps, strokes or printed dots in the dark, paper grain. `?look=ink` in the demo. 0.8 ms at 1920 x 1080 on an RTX 4050.
 Works best with few colours and large quiet areas. On leaves and grass lower `line`, or they turn black.
 
-![The demo drawn with ink](../proof/ink.webp)
+![The demo drawn with ink](../images/ink.webp)
 
 ## Painted, like the backgrounds of anime films
 
 `style: 'paint'`, or `?look=paint` in the demo. Broad strokes far away, fine ones near the hero, so he stays clear.
 
-![The demo as a painting](../proof/paint.webp)
+![The demo as a painting](../images/paint.webp)
 
 - **How:** a Kuwahara filter. Round every point lie eight slices; the calmest one gives the colour. So surfaces become strokes and edges stay sharp. The strokes follow the lines of the picture.
 - `brush`: half the width of a stroke, 4 to 8. Above that small things vanish.
@@ -50,12 +50,12 @@ Works best with few colours and large quiet areas. On leaves and grass lower `li
 ## Sprite sheets
 
 ```
-node cli.mjs sprites crimson_ronin walk,run,slant palette=dusk high=64 ways=8 frames=8
+agent-3d sprites crimson_ronin walk,run,slant palette=dusk high=64 ways=8 frames=8
 ```
 
 One sheet for each movement: **rows are directions, columns are moments.** Beside it a `.normal.png` (for light in a 2D engine) and a `.json` in the shape that Phaser and Aseprite use. About 9 seconds a movement.
 
-![Walking in eight directions, a cut, and the sheet for light](../proof/sprites.webp)
+![Walking in eight directions, a cut, and the sheet for light](../images/sprites.webp)
 
 | Setting | Meaning | Given |
 |---|---|---|

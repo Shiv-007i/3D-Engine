@@ -9,7 +9,7 @@ anime(gltf.scene, { fabric: WARDROBE });
 
 [`fabric.js`](../../runtime/fabric.js) draws threads, woven patterns, stitched seams, laced plates, lacquer, metal, straw and cord **in the shader, in true centimetres**. No picture is loaded, it is sharp at 10 cm, and it fades before it could flicker. It reads how large each part really is from the model. In our demo at 1920 x 1080 the frame rate was the same with and without it: 144 a second, the limit of that screen.
 
-![Threads, seams and laced armour](../proof/cloth.webp)
+![Threads, seams and laced armour](../images/cloth.webp)
 
 **Another model:** name its fields in 16ths of its picture.
 ```js
@@ -23,12 +23,12 @@ anime(model, { fabric: { jacket: { at: [0, 0, 8, 8], of: 'twill', pattern: 'wave
 
 How many game characters are made: a simple shape, and a small picture wrapped round it that already holds light, worn edges and grain. [`paint.js`](../../runtime/paint.js) does it by itself for any shape.
 
-![The same shapes, bare and painted, and the picture that is wrapped round one of them](../proof/painted.webp)
+![The same shapes, bare and painted, and the picture that is wrapped round one of them](../images/painted.webp)
 
 ```js
 const { pieces, material } = paint([[{ geometry, as: { kind: 'wood', colour: '#a8672f', plank: 8, nails: true } }]], { texel: 44 });
 ```
-Kinds: wood, iron, clay, stone, cloth, straw, skin, rind, flesh. `stamp` puts a small drawing on one side: a face, a sign. Fields of [`things.js`](../../sites/play/things.js) show all of them.
+Kinds: wood, iron, clay, stone, cloth, straw, skin, rind, flesh. `stamp` puts a small drawing on one side: a face, a sign. Fields of [`things.js`](../../templates/playground/things.js) show all of them.
 
 **What painters do, and the code after them**
 1. **Light and dark first, colour later.** The sun stands above: tops light, undersides dark, and the whole thing a little darker towards the ground.

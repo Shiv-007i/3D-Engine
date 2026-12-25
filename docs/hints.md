@@ -132,13 +132,13 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 
 ## A model nobody has yet
 
-Measure, outline, detail, and look after each step: `node cli.mjs model my_lamp.js` shows it from every side and names faults. The whole way, with the right tool for every shape: [look/models.md](look/models.md).
+Measure, outline, detail, and look after each step: `agent-3d model my_lamp.js` shows it from every side and names faults. The whole way, with the right tool for every shape: [look/models.md](look/models.md).
 
 ## A loading page and motion
 
 - `createCurtain` (`curtain.js`) at once, before anything heavy: `scene: 'horizon' | 'crack' | 'iris' | 'sheet'` or your own small drawing. Build everything inside `await curtain.step(weight, () => ...)`; the progress is then true. `await curtain.open({ during(k) { camera moves in } })` leads into the first picture and sets `window.ready`.
 - `createTimeline` for things that follow each other, `track` for one value along keys, `cue(i, n, k)` for groups that arrive one after the other, `EASE` for the right curves (`timeline.js`).
-- `createFilm({ camera, shots })` for opening shots and trailers: every shot has seconds, eye, look, lens. `node cli.mjs film <address> out.mp4` makes a real video of it, picture by picture, and a sheet of twelve moments. It films any other page too, with `scroll=0:0,3:0,12:1`.
+- `createFilm({ camera, shots })` for opening shots and trailers: every shot has seconds, eye, look, lens. `agent-3d film <address> out.mp4` makes a real video of it, picture by picture, and a sheet of twelve moments. It films any other page too, with `scroll=0:0,3:0,12:1`.
 - Numbers for motion, loading pages, films: [motion.md](look/motion.md).
 
 ## A small game
@@ -146,7 +146,7 @@ Measure, outline, detail, and look after each step: `node cli.mjs model my_lamp.
 - `createGame` (`game.js`) is the shell: title over the living world, start, pause, end with counted numbers, again; `input.x, input.y, input.to, input.go` are the same for keys, mouse, finger and gamepad; `?auto=1` starts at once so that a camera can watch. You write `begin`, `update(dt, input, game)` and `idle`. Example: `runtime/game.js`, a hundred lines.
 - The world behind the title is the first promise: let it live in `idle`.
 - Earned something: a movement, a light, a short word (`game.say`), all at once.
-- Before you show it: `node cli.mjs judge <address>`, then `node cli.mjs monkey <address>`.
+- Before you show it: `agent-3d judge <address>`, then `agent-3d monkey <address>`.
 
 ## A sea with ships
 

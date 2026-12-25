@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Naoshi: a tea bowl, broken and mended with gold</title>
+    <meta
+      name="description"
+      content="A tea bowl that broke into twelve pieces and was put together again with gold. Sample page of the 3D engine."
+    />
+    <meta name="theme-color" content="#d8542a" />
+    <link rel="preload" href="./fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23181012' d='M3 10h26a13 13 0 0 1-26 0Z'/><path stroke='%23f0a93a' stroke-width='2' fill='none' d='m13 10 3 6-3 7'/></svg>"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#order">Skip to the order</a>
+    <header>
+      <a class="mark" href="#top" aria-label="Naoshi, to the top">Naoshi</a>
+      <nav aria-label="Main">
+        <a href="#pieces">Broken</a><a href="#gold">Mended</a><a href="#inside">Inside</a
+        ><a class="buy" href="#order">Ask for one</a>
+      </nav>
+    </header>
+
+    <!-- behind the bowl: the canvas is see-through, so the pieces hang in front of the word -->
+    <p class="name" aria-hidden="true"><span>Bro</span><span>ken</span></p>
+    <picture
+      ><source media="(max-aspect-ratio: 1/1)" srcset="./poster-tall.webp" />
+      <img class="poster" src="./poster.webp" alt="" fetchpriority="high"
+    /></picture>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <main>
+      <section id="top" data-shot="hero">
+        <div class="say">
+          <h1><span class="hide">Naoshi.</span> It fell. We kept every piece.</h1>
+          <p>Naoshi is a tea bowl that has been dropped once, on purpose, and put back together with gold.</p>
+          <p><a class="go" href="#order">Ask for one</a></p>
+        </div>
+      </section>
+      <section id="pieces" data-shot="pieces">
+        <div class="say">
+          <h2>Twelve pieces, none thrown away.</h2>
+          <p>
+            No two bowls break alike. The small pieces lie where it hit the floor, the large ones on the far side. Look
+            at the raw clay in the break.
+          </p>
+        </div>
+      </section>
+      <section id="gold" data-shot="gold">
+        <div class="say">
+          <h2>The crack is the best part.</h2>
+          <p>
+            Lacquer holds it, gold covers the lacquer. Kintsugi is an old Japanese craft that does not hide the damage.
+            It shows you where to look.
+          </p>
+        </div>
+      </section>
+      <section id="inside" data-shot="inside">
+        <div class="say">
+          <h2>Drink up, then look down.</h2>
+          <p>
+            The glaze pooled into blue spots in the kiln. With tea in it you will not see them. That is a reason to
+            finish your tea.
+          </p>
+        </div>
+      </section>
+      <section id="order" data-shot="order">
+        <form class="say" id="form">
+          <h2>Yours will break differently.</h2>
+          <dl>
+            <div>
+              <dt>Holds</dt>
+              <dd>one large tea</dd>
+            </div>
+            <div>
+              <dt>Wash</dt>
+              <dd>by hand</dd>
+            </div>
+            <div>
+              <dt>Price</dt>
+              <dd>to be set</dd>
+            </div>
+          </dl>
+          <label
+            >Your e-mail <input type="email" name="mail" autocomplete="email" placeholder="name@example.com" required
+          /></label>
+          <button class="go">Ask for one</button>
+          <p role="status" id="answer">This is a sample page. Nothing is sold, and nothing you type leaves it.</p>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <p>Made with the 3D engine. The bowl is drawn live in your browser; there is no photograph and no model file.</p>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

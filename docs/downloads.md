@@ -1,6 +1,6 @@
 # What to download, where, and how
 
-For AI agents and people. **Begin with `node cli.mjs check`:** it says what is here, what is missing, and how to get it. Then take only the rows your task needs.
+For AI agents and people. **Begin with `agent-3d check`:** it says what is here, what is missing, and how to get it. Then take only the rows your task needs.
 Sizes were measured on Windows on 25 December 2026, unless marked "about".
 
 ## 1. Always
@@ -20,9 +20,9 @@ Now the demo, all finished examples and everything in `runtime/` work. **For usi
 |---|---|---|---|---|
 | buildings, characters | Blender **5.1**, the tested version | https://www.blender.org/download/ | installer; set `BLENDER` to its path if it is not found | 977 MB installed |
 | characters | the add-on MPFB | Blender's own add-on site | `blender --online-mode --command extension install -s -e mpfb` | |
-| grass, maple, bamboo, bushes | ProcThreeTree | https://github.com/SamG-Coder/ProcThreeTree | `node cli.mjs tools add procthreetree` | 8 MB |
-| a new build of the open face | Humanoit, head only | https://github.com/azakhary/humanoit | `node cli.mjs tools add humanoit` | 5 MB |
-| hair cards for a sculpted head | mesh-2-hair | https://github.com/vibegameengine/mesh-2-hair | `node cli.mjs tools add mesh-2-hair` | 22 MB |
+| grass, maple, bamboo, bushes | ProcThreeTree | https://github.com/SamG-Coder/ProcThreeTree | `agent-3d tools add procthreetree` | 8 MB |
+| a new build of the open face | Humanoit, head only | https://github.com/azakhary/humanoit | `agent-3d tools add humanoit` | 5 MB |
+| hair cards for a sculpted head | mesh-2-hair | https://github.com/vibegameengine/mesh-2-hair | `agent-3d tools add mesh-2-hair` | 22 MB |
 
 Trees such as sakura, ginkgo and pine need nothing more. `tools add` always takes the exact version that was looked at.
 

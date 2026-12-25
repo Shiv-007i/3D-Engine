@@ -1,8 +1,10 @@
 # Websites: how the page is built
 
 ```
-node cli.mjs site                  look at the finished example: six pictures, one figure
-node cli.mjs new site my_shop      copy it into your project; then: npm install, npm run dev
+node cli.mjs site                    look at the first example: a tea bowl, five pictures, made of code alone
+node cli.mjs site wanderer           the second: a figure in moving clothes, six pictures
+node cli.mjs new site my_shop        copy the bowl into your project; then: npm install, npm run dev
+node cli.mjs new site my_hero wanderer
 ```
 
 ## The method
@@ -44,7 +46,7 @@ const stage = createStage({ canvas, update, shots: {
 
 ## Loading
 
-1. HTML, colours and a poster: under 100 KB. The poster is a real photo of the first shot: `node sites/poster.mjs <site>`.
+1. HTML, colours and a poster: under 100 KB. The poster is a real photo of the first shot: `node cli.mjs poster <folder>`.
 2. The first model. Everything else comes later or when it is scrolled to.
 3. Warm the shaders before the poster goes (`compileAsync`), otherwise the first scroll stops. One maker measured 2.7 s from a single large shader.
 4. Models: meshopt, pictures WebP inside; for many or large pictures KTX2, which also saves graphics memory. Our pipelines pack this way.

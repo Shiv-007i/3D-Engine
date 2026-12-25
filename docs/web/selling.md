@@ -33,7 +33,7 @@ A juror's list of what loses: effects without order, stutter, broken phone versi
 - which phones and browsers count
 - what later changes cost
 
-**You may sell sites made with this engine.** What goes into a site, `runtime/` and the example `sites/wanderer/`, is under the MIT licence: the client's code may stay closed. Leave the licence files with the code, and the letters' `OFL-*.txt` with the fonts. The two samurai of the example are not part of that: put the client's own thing in their place. Models you make with the engine are yours.
+**You may sell sites made with this engine.** What goes into a site, `runtime/` and the example sites, is under the MIT licence: the client's code may stay closed. Leave the licence files with the code, and the letters' `OFL-*.txt` with the fonts. The tea bowl may be used too. The two samurai of the other example are not part of that: put the client's own thing in their place. Models you make with the engine are yours.
 
 ## Hand over
 

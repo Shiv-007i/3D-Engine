@@ -17,6 +17,7 @@ const HELP = `3d engine. Run from the project's folder:
   sprites <character> [moves] [setting=value ...]   sheets of small pictures for 2D games: walk,run,stand or a sword move; high=64 ways=8 frames=8 palette=dusk
   new site <id> [from]                       a whole 3D website in its own folder: npm install, npm run dev
   site [id]                  look at an example site of the engine
+  poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
   visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
   photo <address> [phone]    a picture of any web page, HTML and 3D, and the errors in it
   list                       examples to start from
@@ -70,6 +71,11 @@ async function main() {
   if (command === 'sprites') {
     const moves = rest.slice(1).filter((a) => !a.includes('=')).join(',') || 'stand,walk,run', settings = Object.fromEntries(rest.filter((a) => a.includes('=')).map((a) => a.split('=')));
     return (await import('./pipelines/sprites/run.mjs')).run(project, named(rest[0]), moves.split(','), settings);
+  }
+  if (command === 'poster') {
+    if (!rest[0]) throw new Error('poster needs the folder of a site. For example: poster my_shop');
+    const made = await (await import('./sites/poster.mjs')).poster(path.resolve(project, rest[0])); process.exitCode = made.problems.length ? 1 : 0;
+    return console.log(JSON.stringify(made));
   }
   if (command === 'visit') {
     if (!/^https?:/.test(rest[0] ?? '')) throw new Error('visit needs an address. For example: visit http://localhost:4173/');

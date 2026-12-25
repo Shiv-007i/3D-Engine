@@ -5,10 +5,10 @@ import { ENGINE, slashes } from '../shared/steps.mjs';
 
 export const sites = () => fs.readdirSync(path.join(ENGINE, 'sites'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ENGINE, 'sites', d.name, 'site.json'))).map((d) => d.name);
 
-export function newSite(project, id, from = 'wanderer') {
+export function newSite(project, id, from = 'bowl') {
   if (!sites().includes(from)) throw new Error(`no example site ${from}; there are: ${sites().join(', ')}`);
   const source = path.join(ENGINE, 'sites', from), to = path.join(project, id); if (fs.existsSync(to)) throw new Error(`${slashes(to)} exists already`);
-  const { assets } = JSON.parse(fs.readFileSync(path.join(source, 'site.json'), 'utf8')); fs.cpSync(source, to, { recursive: true }); fs.rmSync(path.join(to, 'site.json'));
+  const { assets } = JSON.parse(fs.readFileSync(path.join(source, 'site.json'), 'utf8')); fs.cpSync(source, to, { recursive: true }); fs.rmSync(path.join(to, 'site.json')); fs.copyFileSync(path.join(ENGINE, 'sites/HOW.md'), path.join(to, 'README.md'));
   const main = path.join(to, 'main.js'), text = fs.readFileSync(main, 'utf8'), wanted = [...text.matchAll(/'\.\.\/\.\.\/runtime\/([\w-]+\.js)'/g)].map((m) => m[1]), taken = new Set();
   fs.writeFileSync(main, text.replaceAll("'../../runtime/", "'./engine/")); fs.mkdirSync(path.join(to, 'engine')); fs.copyFileSync(path.join(ENGINE, 'runtime/LICENSE'), path.join(to, 'engine/LICENSE'));
   while (wanted.length) { const f = wanted.pop(); if (taken.has(f)) continue; taken.add(f); const code = fs.readFileSync(path.join(ENGINE, 'runtime', f), 'utf8'); fs.writeFileSync(path.join(to, 'engine', f), code); for (const m of code.matchAll(/from '\.\/([\w-]+\.js)'/g)) wanted.push(m[1]); }

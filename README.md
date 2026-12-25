@@ -7,6 +7,25 @@
 The aim: anyone can make their own 3D models, characters and movement, without paying for a service and with as few AI tokens as possible.
 It works with Claude Code, or any agent that can write a file and run a command. You can also write the files yourself.
 
+## A 3D website in five minutes
+
+```
+git clone https://github.com/Shiv-007i/3D-Engine.git
+cd 3D-Engine
+npm ci --ignore-scripts
+node cli.mjs new site my_shop      # copies a finished, good-looking page into my_shop/
+cd my_shop
+npm install
+npm run dev                        # opens at http://localhost:5173
+```
+
+Then change the words, put **your own 3D model** (any `.glb` file) into `public/`, and write its name into one line. `my_shop/README.md` tells the rest. You may sell what you make.
+Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
+
+![A tea bowl, broken into twelve pieces and mended with gold as you scroll; laptop and phone](docs/proof/bowl.webp)
+
+This bowl has no model file and no photograph: it is drawn by [100 lines of code](sites/bowl/bowl.js). **With an AI agent,** say: *"Read SKILL.md in this folder, then make me a website for ..."*
+
 ## How it works
 
 ```
@@ -88,7 +107,7 @@ Clothes fit bodies close to the example; other builds are not solved. Needs Blen
 3. **A photo studio** of soft lights that needs no download. [Code](runtime/studio.js)
 4. **Test:** `visit` scrolls through the page like a strict visitor, on a laptop, on a slow phone, without motion and without 3D, and names what is wrong.
 
-`node cli.mjs new site my_shop` copies the example into a folder that stands on its own: 1.9 MB with two figures. [How a page is built](docs/web/page.md)
+`node cli.mjs new site my_shop` copies the bowl from above; `new site my_hero wanderer` copies the page with the samurai: 1.9 MB with two figures. Both stand on their own. [How a page is built](docs/web/page.md)
 
 ![The example site: six pictures, one figure, laptop and phone](docs/proof/site.webp)
 
@@ -194,9 +213,9 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example site [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 
-- The finished examples in `3d/out`, the two samurai of the example site among them, belong to the engine and are there to learn from. Put your own thing on a page before you sell it.
+- The finished examples in `3d/out`, the two samurai of the example site among them, belong to the engine and are there to learn from. Put your own thing in their place before you sell a page. The tea bowl is code and MIT, so it may stay.
 - Parts by other people keep their own licences: [docs/licences.md](docs/licences.md).

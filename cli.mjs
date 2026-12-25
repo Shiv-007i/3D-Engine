@@ -13,33 +13,38 @@ const KINDS = {
   character: 'characters',
   animation: 'animations',
 };
-const HELP = `agent-3d. Run it from your project's folder:
-  building <id>              make 3d/buildings/<id>.json (shape: <id>.sculta)
-  tree <id>                  make 3d/trees/<id>.json
-  grass <id>                 make 3d/grass/<id>.json
-  character <id>             make 3d/characters/<id>.json
-  animation <id>             make 3d/animations/<id>.json (needs its character)
-  new building|tree|grass|character|animation <id> [from]   start a new one from an example
-  sprites <character> [moves] [setting=value ...]   sheets of small pictures for 2D games: walk,run,stand or a sword move; high=64 ways=8 frames=8 palette=dusk
-  new site <id> [from]                       a whole 3D website in its own folder: npm install, npm run dev
-  new game <id>                              a whole small game in its own folder: loading page, title, pause, end, keys, mouse, touch
-  site [template]            look at a template before you copy it
-  poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
-  film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]   a real video of a page, a game or a film scene, picture by picture
-  model <file.js> [export] [sheet.webp]   a model written in code from every side: size, triangles, open edges, faces turned the wrong way
-  page <folder>              makes index.html and style.css of a scroll website from <folder>/page.json: short words in, a finished page out
-  monkey <address>           plays or uses it like an impatient child, laptop and phone: buttons, all keys, pause, window sizes, swipes; says what broke
-  judge <address> [sheet]   all moments of a website or a game on one sheet, laptop and phone, with errors, the true cost of a picture, and freezes. A game plays itself with ?auto=1
-  visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
-  photo <address> [phone]    a picture of any web page, HTML and 3D, and the errors in it
-  list                       examples to start from
-  view [id]                  walk round the finished assets in the browser
-  demo                       play the proof: house, trees and ronin together
-  hair <head.glb> [cards]    realistic projects: hair cards from sculpted hair (needs the tool mesh-2-hair)
-  faults <file.glb>          floating parts, posts that stop short, flickering surfaces, holes; at most ten
-  check                      what works on this computer, and what is missing
-  tools [add <id>]           outside tools: what each is for, its size and its warnings
-  install                    let Claude Code use the engine in every project`;
+const HELP = `agent-3d: a 3D workshop. Run it from your project's folder.
+
+START
+  list                         examples and templates to start from
+  new site <id> [template]     a 3D website in its own folder: product, machine, character, playground
+  new game <id>                a small whole game in its own folder
+  new <kind> <id> [example]    a job file for a model; kinds: tree, building, grass, character, animation
+  site [template]              look at a template before you copy it
+  demo                         play the demo world
+
+MAKE
+  tree | building | grass | character | animation <id>      make 3d/<kind>s/<id>.json
+  view [id]                    walk round the finished models in the browser
+  sprites <character> [moves] [high=64 ways=8 frames=8 palette=dusk]      sheets for 2D games: walk,run,stand or a sword move
+  page <folder>                index.html and style.css of a scroll website from <folder>/page.json
+  film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]      a video, picture by picture
+  poster <folder>              the still picture a website shows before its 3D is there
+  hair <head.glb> [cards]      hair cards from sculpted hair (needs the tool mesh-2-hair)
+
+LOOK AND TEST
+  judge <address> [sheet.webp]     every moment on one sheet, laptop and phone: errors, speed, freezes, unreadable text
+  monkey <address>                 plays or uses it like an impatient child and says what broke
+  visit <address>                  weight, slow phone, scrolling, no motion, no 3D (give it the finished build)
+  photo <address> [phone] [file.png]      one picture and the errors on the page
+  model <file.js> [export] [sheet.webp]   a model in code from every side: size, triangles, holes, floating parts
+  faults <file.glb>                floating parts, short posts, flickering surfaces, holes
+
+SET UP
+  check                        what works on this computer, and what is missing
+  tools [add <id>]             outside tools: what each is for, its size, its warnings
+  install                      let Claude Code use the engine in every project
+  --version`;
 
 const [command, ...rest] = process.argv.slice(2),
   project = process.cwd();
@@ -190,7 +195,7 @@ async function main() {
           rest[0],
           phone ? { width: 390, height: 844, ratio: 2, phone, settle: 2500 } : { settle: 2500 },
         ),
-        file = path.join(project, `photo${phone ? '-phone' : ''}.png`);
+        file = path.resolve(project, rest.find((a) => a.endsWith('.png')) ?? `photo${phone ? '-phone' : ''}.png`);
       fs.writeFileSync(file, png);
       console.log(JSON.stringify({ picture: slashes(file), ...more }));
       process.exitCode = more.errors.length ? 1 : 0;
@@ -218,6 +223,10 @@ async function main() {
     const text = fs.readFileSync(path.join(ENGINE, 'SKILL.md'), 'utf8'),
       dir = path.join(os.homedir(), '.claude/skills/3d-engine');
     header(text);
+    if (/[\\/]_npx[\\/]/.test(ENGINE))
+      throw new Error(
+        'npx keeps the engine only for a while. First: npm install --global --allow-git=root github:Shiv-007i/3D-Engine',
+      );
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'SKILL.md'), text.replaceAll('{ENGINE}', slashes(ENGINE)));
     return console.log(slashes(path.join(dir, 'SKILL.md')));

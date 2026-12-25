@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { faults } from '../shared/faults.mjs';
-import { ENGINE } from '../shared/steps.mjs';
+import { ENGINE, packageDir } from '../shared/steps.mjs';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-'));
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -19,7 +19,7 @@ async function look(text) {
   execFileSync(
     process.execPath,
     [
-      path.join(ENGINE, 'node_modules/sculta-3d/bin/sculta.mjs'),
+      path.join(packageDir('sculta-3d'), 'bin/sculta.mjs'),
       'eval',
       '--strict',
       '--scene',

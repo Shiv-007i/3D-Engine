@@ -60,7 +60,10 @@ test('what goes into games and sites is MIT and takes nothing from the GPL part'
 test('the skill header can be read, and a broken one is refused', () => {
   const text = fs.readFileSync(path.join(ENGINE, 'SKILL.md'), 'utf8');
   assert.equal(header(text).name, '3d-engine');
+  assert.equal(header(text.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n')).name, '3d-engine', 'Windows line ends');
   assert.throws(() => header('---\nname: 3d-engine\ndescription: for any game: cars\n---\n'), /header/);
+  assert.throws(() => header('# no header at all\n'), /header/);
+  assert.throws(() => header(`---\nname: a\ndescription: >-\n  ${'x'.repeat(1025)}\n---\n`), /1025 letters/);
 });
 
 test('Node versions at the border', () =>

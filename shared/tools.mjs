@@ -30,7 +30,7 @@ export function drift(id) {
 export function need(id) {
   if (!fs.existsSync(path.join(folder(id), '.git')))
     throw new Error(
-      `this job needs ${TOOLS[id].name}, about ${TOOLS[id].megabytes} MB. Get it with: node cli.mjs tools add ${id}`,
+      `this job needs ${TOOLS[id].name}, about ${TOOLS[id].megabytes} MB. Get it with: agent-3d tools add ${id}`,
     );
   const d = drift(id);
   if (d) console.error(`note: ${TOOLS[id].name} ${d}`);

@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 import { openEye } from './photo.mjs';
-import { ENGINE } from './steps.mjs';
+import { CACHE, ENGINE, MAY_READ } from './steps.mjs';
 
 export async function poster(folder) {
   const dir = path.resolve(folder),
@@ -18,9 +18,9 @@ export async function poster(folder) {
     configFile: false,
     root: dir,
     publicDir: inside ? path.join(ENGINE, 'examples/3d/out') : path.join(dir, 'public'),
-    cacheDir: path.join(dir, inside ? '../../node_modules/.vite' : 'node_modules/.vite', 'poster'),
+    cacheDir: path.join(inside ? CACHE : path.join(dir, 'node_modules/.vite'), 'poster'),
     logLevel: 'silent',
-    server: { port: 5241, fs: { allow: inside ? [ENGINE] : [dir] } },
+    server: { port: 5241, fs: { allow: inside ? MAY_READ : [dir] } },
   });
   await server.listen();
   const eye = await openEye(),

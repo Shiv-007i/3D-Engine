@@ -52,7 +52,7 @@ ${d.foot ? `<footer>${esc(d.foot)}</footer>\n` : ''}<script type="module" src="m
     `@font-face{font-family:'${name}';src:url(fonts/${f}) format('woff2');font-weight:${w};font-display:swap}`;
   fs.writeFileSync(
     path.join(dir, 'style.css'),
-    `/* made by "node cli.mjs page ${path.basename(dir)}" from page.json; change it there */
+    `/* made by "agent-3d page ${path.basename(dir)}" from page.json; change it there */
 ${face(head, headFile, headWeight)}${face(text, plain, bold ? 500 : '100 900')}${bold ? face(text, bold, 700) : ''}
 :root{--ink:${d.ink};--ground:${d.colour};--round:${d.round ?? 12}px;--edge:clamp(20px,5vw,88px);font:500 20px/1.5 '${text}',system-ui,sans-serif;color:var(--ink);scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0;overflow-x:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}main{position:relative;z-index:2;pointer-events:none}a,button,input,select,label,fieldset{pointer-events:auto}
 header{position:fixed;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:22px var(--edge);color:var(--ink);pointer-events:none}header a{color:inherit;text-decoration:none}.mark{font:${headWeight} 30px/1 '${head}',Georgia,serif}.mark,.cta{white-space:nowrap}.cta{font-weight:700;background:var(--ink);color:var(--ground)!important;padding:13px 20px;border-radius:var(--round);transition:transform .25s cubic-bezier(.16,1,.3,1)}.cta:hover{transform:translateY(-2px)}

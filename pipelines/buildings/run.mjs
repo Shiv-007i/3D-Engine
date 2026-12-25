@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { preview } from '../../shared/preview.mjs';
 import { faults } from '../../shared/faults.mjs';
-import { BLENDER, ENGINE, open } from '../../shared/steps.mjs';
+import { BLENDER, ENGINE, open, packageDir } from '../../shared/steps.mjs';
 import { textures } from '../../shared/textures.mjs';
 import { check } from './check.mjs';
 import { pack } from './pack.mjs';
@@ -21,7 +21,7 @@ export async function run(project, id) {
     paint = file('textures');
   await step('model', [recipe], 0, [raw], () =>
     tool('model', process.execPath, [
-      path.join(ENGINE, 'node_modules/sculta-3d/bin/sculta.mjs'),
+      path.join(packageDir('sculta-3d') ?? '', 'bin/sculta.mjs'),
       'eval',
       '--strict',
       '--scene',

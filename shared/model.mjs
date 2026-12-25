@@ -6,7 +6,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 import { openEye } from './photo.mjs';
-import { ENGINE, slashes } from './steps.mjs';
+import { ENGINE, MAY_READ, packageDir, slashes } from './steps.mjs';
 
 export async function model(file, name = 'default', sheet = 'model.webp') {
   if (!fs.existsSync(file)) throw new Error(`${slashes(file)} does not exist`);
@@ -20,12 +20,17 @@ export async function model(file, name = 'default', sheet = 'model.webp') {
       logLevel: 'silent',
       resolve: {
         alias: [
-          { find: /^three\/addons\//, replacement: `${slashes(ENGINE)}/node_modules/three/examples/jsm/` },
-          { find: /^three$/, replacement: `${slashes(ENGINE)}/node_modules/three/build/three.module.js` },
+          { find: /^three\/addons\//, replacement: `${slashes(packageDir('three'))}/examples/jsm/` },
+          { find: /^three$/, replacement: `${slashes(packageDir('three'))}/build/three.module.js` },
         ],
         dedupe: ['three'],
       },
-      server: { port: 0, hmr: false, watch: null, fs: { allow: [ENGINE, up(path.dirname(real)), path.dirname(real)] } },
+      server: {
+        port: 0,
+        hmr: false,
+        watch: null,
+        fs: { allow: [...MAY_READ, up(path.dirname(real)), path.dirname(real)] },
+      },
     }),
     eye = await openEye();
   try {

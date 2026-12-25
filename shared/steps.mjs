@@ -2,12 +2,26 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { faults } from './job.mjs';
 
 export const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // a program: where the user says it is, in one of the usual places, or on the PATH
+// npm puts packages inside the engine (a clone) or beside it (installed into a project): the nearest one counts
+export function packageDir(name) {
+  for (let dir = ENGINE; ; dir = path.dirname(dir)) {
+    const at = path.join(dir, 'node_modules', name);
+    if (fs.existsSync(at)) return at;
+    if (path.dirname(dir) === dir) return null;
+  }
+}
+const inside = packageDir('three')?.startsWith(ENGINE + path.sep);
+export const MAY_READ = [ENGINE, ...(inside ? [] : [packageDir('three')].filter(Boolean).map((d) => path.dirname(d)))];
+// what Vite prepares: in the clone, or in the temporary folder, because an installed package may be write protected
+export const CACHE = inside ? path.join(ENGINE, 'node_modules/.vite') : path.join(os.tmpdir(), 'agent-3d-vite');
+
 export const program = (told, places, names) =>
   told ||
   places.find((p) => fs.existsSync(p)) ||
@@ -54,6 +68,19 @@ const PH = 'Poly Haven textures: CC0',
   };
 export const sourcesOf = (kind) => SOURCES[kind] ?? [];
 
+// a computer that went off while writing leaves half a file: then nothing counts as done
+function readStamps(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')) ?? {};
+  } catch {
+    return {};
+  }
+}
+const hasContent = (f) => {
+  const it = fs.statSync(f, { throwIfNoEntry: false });
+  return Boolean(it && (it.isDirectory() ? fs.readdirSync(f).length : it.size));
+};
+
 export function open(project, kind, id) {
   const root = path.join(project, '3d'),
     jobFile = path.join(root, kind, `${id}.json`);
@@ -77,7 +104,7 @@ export function open(project, kind, id) {
   if (wrong.length) throw new Error(`${slashes(jobFile)}\n  ${wrong.join('\n  ')}`);
   const file = (name) => path.join(work, name);
   const stampFile = file('stamps.json'),
-    stamps = fs.existsSync(stampFile) ? JSON.parse(fs.readFileSync(stampFile, 'utf8')) : {};
+    stamps = readStamps(stampFile);
   const seconds = {};
   // another Blender or other packages can give another result from the same files
   const TOOLS = [
@@ -90,8 +117,7 @@ export function open(project, kind, id) {
     const hash = createHash('sha256').update(JSON.stringify([settings, TOOLS]));
     for (const f of inputs) hash.update(fs.readFileSync(f));
     const stamp = hash.digest('hex');
-    if (stamps[name] === stamp && outputs.every((f) => fs.existsSync(f) && fs.statSync(f).size))
-      return void (seconds[name] = 'unchanged');
+    if (stamps[name] === stamp && outputs.every(hasContent)) return void (seconds[name] = 'unchanged');
     const start = Date.now();
     // stopped half way, a step must count as not done, whatever lies there
     delete stamps[name];

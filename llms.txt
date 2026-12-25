@@ -2,7 +2,7 @@
 
 > A 3D workshop for AI agents: three.js building blocks, templates for websites and games, pipelines that turn short text files into models, and commands that let an agent see and test what it made. Runs locally, no key needed.
 
-Install: `npm install github:Shiv-007i/3D-Engine`. Needs Node.js 22.12 or newer.
+Install: `npm install --allow-git=root github:Shiv-007i/3D-Engine`. Needs Node.js 22.12 or newer.
 
 ## Start here
 

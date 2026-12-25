@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { BROWSER } from './preview.mjs';
-import { BLENDER, ENGINE, nodeFits } from './steps.mjs';
+import { BLENDER, ENGINE, nodeFits, packageDir } from './steps.mjs';
 import { drift, folder, TOOLS } from './tools.mjs';
 
 const under = (dir, name, deep = 4) => {
@@ -25,9 +25,7 @@ const version = (file, ...a) => {
 
 export function check() {
   const node = nodeFits(process.versions.node),
-    packages =
-      fs.existsSync(path.join(ENGINE, 'node_modules/three')) &&
-      fs.existsSync(path.join(ENGINE, 'node_modules/sculta-3d')),
+    packages = ['three', 'vite', 'sharp', 'sculta-3d'].every(packageDir),
     browser = BROWSER,
     blender = version(BLENDER, '--version'),
     git = version('git', '--version');
@@ -40,7 +38,7 @@ export function check() {
   const say = (ok, what, help) =>
     console.log(`${ok ? 'ok     ' : 'missing'}  ${what}${ok ? '' : `\n         ${help}`}`);
   say(node, `Node.js ${process.versions.node}`, 'install Node.js 22.12 or newer from https://nodejs.org');
-  say(packages, 'packages', `in ${ENGINE} run: npm ci --ignore-scripts`);
+  say(packages, 'packages', `install the engine again; in a clone, run in ${ENGINE}: npm ci --ignore-scripts`);
   say(browser, 'Chrome or Edge, for the preview pictures', 'install one of them, or set CHROME to its path');
   say(
     blender,
@@ -60,6 +58,6 @@ export function check() {
     if (d) console.log(`changed  ${t}: ${d}`);
   }
   console.log(
-    `outside tools here: ${got.join(', ') || 'none, and none is needed for the demo'}. All of them, with sizes and warnings: node cli.mjs tools`,
+    `outside tools here: ${got.join(', ') || 'none, and none is needed for the demo'}. All of them, with sizes and warnings: agent-3d tools`,
   );
 }

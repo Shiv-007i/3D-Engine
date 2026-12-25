@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { createServer } from 'vite';
-import { ENGINE, program } from './steps.mjs';
+import { CACHE, ENGINE, MAY_READ, program } from './steps.mjs';
 
 export const BROWSER = program(
   process.env.CHROME,
@@ -28,9 +28,9 @@ export async function serve(root, port, page = 'viewer') {
     configFile: false,
     root: path.join(ENGINE, page),
     publicDir: path.join(root, 'out'),
-    cacheDir: path.join(ENGINE, 'node_modules/.vite', page.replace(/\W+/g, '_')),
+    cacheDir: path.join(CACHE, page.replace(/\W+/g, '_')),
     logLevel: 'silent',
-    server: { port, fs: { allow: [ENGINE, root] } },
+    server: { port, fs: { allow: [...MAY_READ, root] } },
   });
   await server.listen();
   return server;

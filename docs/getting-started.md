@@ -5,7 +5,7 @@ From an empty folder to a 3D page that is yours. You need [Node.js](https://node
 ## 1. Install
 
 ```bash
-npm install --global github:Shiv-007i/3D-Engine
+npm install --global --allow-git=root github:Shiv-007i/3D-Engine
 agent-3d check          # what works on this computer, and what is missing
 ```
 
@@ -38,7 +38,7 @@ You get one sheet with every moment on laptop and phone, and a short list: error
 Choose one from the [reference](runtime.md) and read the first lines of its file. In a project of your own:
 
 ```bash
-npm install github:Shiv-007i/3D-Engine three@0.188.0
+npm install --allow-git=root github:Shiv-007i/3D-Engine three@0.188.0
 ```
 
 ```js

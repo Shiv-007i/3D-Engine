@@ -30,16 +30,18 @@ It runs on your own computer. No account, no key, no cloud.
 ## Install
 
 ```bash
-npm install github:Shiv-007i/3D-Engine      # into your project, as "agent-3d"
+npm install --allow-git=root github:Shiv-007i/3D-Engine
 ```
+
+That puts it into your project under the name `agent-3d`. (npm 12 wants the flag for anything that comes from GitHub; older versions ignore it.)
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and, for the pictures, Chrome or Edge.
 
 **For Claude Code**, once for all projects:
 
 ```bash
-npm install --global github:Shiv-007i/3D-Engine
-agent-3d install                            # adds the skill "3d-engine"
+npm install --global --allow-git=root github:Shiv-007i/3D-Engine
+agent-3d install      # adds the skill "3d-engine"
 ```
 
 Then just ask: *"Make me a 3D website for my coffee shop."*

@@ -7,6 +7,8 @@ import { createStage, createStudio } from 'agent-3d'; // the common parts
 import { createOcean } from 'agent-3d/ocean'; // any part by its name
 ```
 
+In all of them `dt` is the time since the last picture and `time` the time since the start, both in seconds. Lengths are metres, y is up.
+
 Made by `npm run docs`; do not edit by hand.
 
 ## Websites and the stage
@@ -35,8 +37,8 @@ Made by `npm run docs`; do not edit by hand.
 | [`agent-3d/grass`](../runtime/grass.js) | A meadow that goes with the camera: square tiles from the grass pipeline, thinner with distance, bending in the wind and under feet. | `loadGrass`, `createGrass` |
 | [`agent-3d/wind`](../runtime/wind.js) | One wind for everything: grass, leaves, cloth, petals and fog ask the same field, so they always agree. | `WIND_GLSL`, `Wind`, `wind` |
 | [`agent-3d/drift`](../runtime/drift.js) | Smoke, steam, spray, dust, embers: torn clouds that open, stretch and fade. One draw call for all of them, no textures. Never round balls. | `createDrift` |
-| [`agent-3d/petals`](../runtime/petals.js) | Petals or leaves drifting round the camera on the wind of wind.js. All in the shader: petals.update(camera, seconds). | `createPetals` |
-| [`agent-3d/parts`](../runtime/parts.js) | Parts that many games need and that take long to get right: hulls of boats and ships, rocks, islands, railings, ropes. Only numbers, no files; every call gives one geometry with colours in its points. | `hull`, `rock`, `island`, `rail`, `rope` |
+| [`agent-3d/petals`](../runtime/petals.js) | Petals or leaves drifting round the camera on the wind of wind.js. All in the shader: petals.update(camera, time). | `createPetals` |
+| [`agent-3d/parts`](../runtime/parts.js) | Parts that many games need and that take long to get right: hulls of boats and ships, rocks, islands, railings, ropes. Only numbers, no files; hulls, rocks and islands have their colours in their points. | `hull`, `rock`, `island`, `rail`, `rope` |
 
 ## Things and materials
 
@@ -53,7 +55,7 @@ Made by `npm run docs`; do not edit by hand.
 | [`agent-3d/paint`](../runtime/paint.js) | Paints 3D things the way artists paint game characters: a small picture of few pixels, with the light already in it. | `ramp`, `paint` |
 | [`agent-3d/fabric`](../runtime/fabric.js) | What cloth is made of, seen close: threads, woven patterns, seams with stitches, laced armour, lacquer, metal, straw. | `WARDROBE`, `createFabric`, `FABRIC_GLSL` |
 | [`agent-3d/cloud`](../runtime/cloud.js) | Dust that takes shapes: tens of thousands of glowing grains that are a star, then a galaxy, then a tree, then anything you have built. One draw call; everything moves on the graphics card, nothing is sent while the page runs. | `star`, `burst`, `galaxy`, `planet`, `tree`, `people` |
-| [`agent-3d/reef`](../runtime/reef.js) | Life in the deep that glows by itself: jellyfish that pulse and drift, and a cliff full of coral. One draw call each, bent on the graphics card. | `createJellies`, `createReef` |
+| [`agent-3d/reef`](../runtime/reef.js) | Life in the deep that glows by itself: jellyfish that pulse and drift, and a cliff full of coral. One draw call for all jellyfish, four for the cliff, bent on the graphics card. | `createJellies`, `createReef` |
 | [`agent-3d/life`](../runtime/life.js) | Living things in great numbers: shoals of fish, flocks of birds. They keep together, turn as one, and part when something comes. One draw call for all of them; bodies are bent on the graphics card. | `loft`, `createSwarm`, `kinds` |
 
 ## Physics and breaking
@@ -86,5 +88,5 @@ Made by `npm run docs`; do not edit by hand.
 | [`agent-3d/cloth`](../runtime/cloth.js) | Moves everything that hangs on a character of the pipeline: bones called spring_<name><strip>_<number>. | `createCloth` |
 | [`agent-3d/face`](../runtime/face.js) | An open anime face with eyes, brows, talking mouth and hair, for any character of the pipeline. | `createFace` |
 | [`agent-3d/anime`](../runtime/anime.js) | Draws a character of the pipeline the way anime is painted: two flat tones with a clean edge, a light rim, a dark line round everything. | `anime` |
-| [`agent-3d/slash`](../runtime/slash.js) | The light a fast blade leaves behind. slash.update(dt, guard, tip, cutting) each frame, in world space. | `createSlash` |
+| [`agent-3d/slash`](../runtime/slash.js) | The light a fast blade leaves behind. const slash = createSlash({ tint: 0xff6b1f }); scene.add(slash.mesh); each picture slash.update(dt, guard, tip, cutting), in world space. | `createSlash` |
 | [`agent-3d/swordplay`](../runtime/swordplay.js) | Forty-odd sword moves written by hand, and the state that plays them. | `SAYA`, `GUARD`, `MOVES`, `Sword` |

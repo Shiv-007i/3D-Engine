@@ -25,7 +25,7 @@ const stage = createStage({ canvas, update, shots: {
 } });
 ```
 
-[`stage.js`](../../runtime/stage.js) does the rest: blends camera and colours, stands still while people read, answers the pointer, makes room for the text on the `side` you name, moves the subject up on phones, jumps cleanly when a menu link is clicked, lowers the sharpness if the computer is slow, and stops all of it for people who asked for less motion.
+[`stage.js`](../../runtime/stage.js) does the rest: blends camera and colours, stands still while people read, answers the pointer, makes room for the text on the `side` you name, moves the subject up on phones, jumps cleanly when a menu link is clicked, lowers the sharpness if the computer is slow, and cuts instead of flying for people who asked for less motion. What you move in `update()` goes on: keep it small when `stage.calm` is true.
 
 **Order of work (ours).** 1. All text in HTML, readable without any 3D. 2. The shots as still pictures: `?still=cloth` shows one. Photograph them all, on laptop and phone, and only go on when each is good alone. 3. Then the movement between them. 4. Poster, speed, `visit`.
 

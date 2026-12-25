@@ -3,7 +3,7 @@
 //   bed.set('rose', 0, { at: [x, y, z], up: [0, 1, 0], turn: 0, size: 1, open: 0 to 1, fall: 0 to 1, colours: ['#base', '#tip'] })
 //       size 1: a head about 1 wide when open. open 0: a bud
 //   const b = createBouquet({ most: 15, paper: '#f4b6c2' });  b.fill(['rose', 'tulip', { kind: 'peony', colours: [...] }, 'eucalyptus',
-//       ...]);  b.update(seconds)
+//       ...]);  b.update(dt)
 //       heads on a dome, stems through one hand (at 0, 0, 0), paper round them; about 2.6 high
 //   createFlowers(..., { floor: 0, fine: 1 })      floor: where fallen petals lie; fine: 2 or 3 for one flower that fills the screen
 //   PALETTE   good pairs of colours for each kind. Petals let light through: put a light behind them (studio.rim), they glow

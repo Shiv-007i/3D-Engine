@@ -12,7 +12,7 @@ Three ways to a game that looks 2D. Choose by who has to draw.
 
 ```js
 const look = createLook(renderer, { style: 'pixel', high: 240, palette: 'dusk' });
-look.render(scene, camera, seconds);          // instead of renderer.render
+look.render(scene, camera, dt);               // instead of renderer.render
 ```
 
 ![The demo as pixel art](../images/pixel.webp)

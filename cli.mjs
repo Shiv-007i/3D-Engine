@@ -21,7 +21,7 @@ START
   new game <id>                a small whole game in its own folder
   new <kind> <id> [example]    a job file for a model; kinds: tree, building, grass, character, animation
   site [template]              look at a template before you copy it (also: game)
-  demo                         play the demo world
+  demo [sea|film|first-page]   play the demo world, or look at a smaller example
 
 MAKE
   tree | building | grass | character | animation <id>      make 3d/<kind>s/<id>.json
@@ -222,8 +222,11 @@ async function main() {
     return;
   }
   if (command === 'demo') {
-    const { serve } = await import('./shared/preview.mjs');
-    const server = await serve(path.join(ENGINE, 'examples/3d'), 5200, 'examples/demo');
+    const { serve } = await import('./shared/preview.mjs'),
+      id = rest[0] ?? 'demo',
+      all = ['demo', 'sea', 'film', 'first-page'];
+    if (!all.includes(id)) throw new Error(`no example ${id}; there are: ${all.join(', ')}`);
+    const server = await serve(path.join(ENGINE, 'examples/3d'), 5200, `examples/${id}`);
     return console.log(addressOf(server));
   }
   if (command === 'hair') return (await import('./pipelines/hair/run.mjs')).run(project, rest[0], rest[1]);

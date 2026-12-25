@@ -1,6 +1,6 @@
 // A car that is fun to drive, seen from above or behind: it grips, slides when asked to, bumps into things and leaves marks. Metres and seconds; no physics library.
 //   const car = createDrive({ x: 0, z: 0, turn: 0, solids: town.solids });
-//       each picture: car.update(seconds, { steer: -1 to 1, gas: -1 to 1, slide: true or false }, others)
+//       each picture: car.update(dt, { steer: -1 to 1, gas: -1 to 1, slide: true or false }, others)
 //   car.x, car.z, car.turn (0 looks to +z), car.speed (forward, m/s), car.slip (sideways, m/s), car.steer; car.hit   how hard it bumped in
 //       this picture, 0 if not
 //   steerTo(car, x, z)     { steer, gas } towards a place: for fingers on a screen, for other drivers, for tests

@@ -1,7 +1,7 @@
 // Smoke, steam, spray, dust, embers: torn clouds that open, stretch and fade. One draw call for all of them, no textures. Never round balls.
 //   const smoke = createDrift({ kind: 'smoke' });  scene.add(smoke.object);
 //   smoke.blow([x, y, z], [vx, vy, vz], 2);
-//       sets free two puffs here, with this speed;  smoke.update(seconds, { wind: [2, 0, 1], light: 0.6 })
+//       sets free two puffs here, with this speed;  smoke.update(dt, { wind: [2, 0, 1], light: 0.6 })
 // kind    smoke (from a funnel), steam (white, short), spray (water thrown up, falls back), dust (low, slow), embers (glowing dots that rise)
 // light   0 to 1 and more: how bright the air is now; colour: another colour
 import * as THREE from 'three';

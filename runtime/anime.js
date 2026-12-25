@@ -1,7 +1,8 @@
 // Draws a character of the pipeline the way anime is painted: two flat tones with a clean edge, a light rim, a dark line round everything.
 //   fabric: WARDROBE of fabric.js shows threads, patterns, seams and metal; detail: how strongly, 0 to 1. warm: a glowing edge where light
 //       turns to shadow
-// The vertex colour holds the soft shade between the layers (rgb) and how thick the line is (alpha).
+//   anime(gltf.scene, { sky, ground, line: 0.0032, ink, fabric, detail: 1, warm: 0.35 });      once, after loading
+// The vertex colour holds the soft shade between the layers (red) and how thick the line is (alpha).
 import * as THREE from 'three';
 import { createFabric, FABRIC_GLSL } from './fabric.js';
 

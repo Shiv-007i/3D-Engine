@@ -1,4 +1,4 @@
-// Parts that many games need and that take long to get right: hulls of boats and ships, rocks, islands, railings, ropes. Only numbers, no files; every call gives one geometry with colours in its points.
+// Parts that many games need and that take long to get right: hulls of boats and ships, rocks, islands, railings, ropes. Only numbers, no files; hulls, rocks and islands have their colours in their points.
 //   new THREE.Mesh(hull({ long: 24, wide: 7 }).geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }))
 // hull   { long, wide, deep, high, sheer, full, rake, wall, colours: { bottom, line, side, deck, inside, rim } }   the bow looks along +x,
 //     the waterline is y = 0
@@ -9,7 +9,7 @@
 // island  { radius, high, flat, seed, boulders }
 //     gives { geometry, top, shore }: a hill with a level place of radius flat at height top; shore is the radius ships must keep off
 //     (ocean.shore)
-// rail    (points, { high, every, bars, thick })      posts and bars along a line of points; rope(a, b, { sag, thick })      hangs a little
+// rail    (points: THREE.Vector3, { high, every, bars, thick })      posts and bars along a line of points; rope(a, b, { sag, thick })      hangs a little
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -223,7 +223,7 @@ export function hull({
   };
 }
 
-function stone(size, seed, cuts, detail, colours, wet, level = null) {
+function stone(size, seed, cuts, detail, colours, wet, level = null, flat = 0) {
   const next = dice(seed),
     planes = Array.from({ length: cuts }, () => {
       const a = next() * 2 * PI,
@@ -248,6 +248,9 @@ function stone(size, seed, cuts, detail, colours, wet, level = null) {
         (noise(d.x * 3 + o, d.y * 3, d.z * 3) - 0.5) * 0.09 + (noise(d.x * 7 + o, d.y * 15, d.z * 7) - 0.5) * 0.045;
     r *= 1 + rough;
     let y = d.y * r * size[1];
+    // the level place in the middle of an island, with a soft edge
+    if (flat && y > 0)
+      y = mix(y, level, smooth(1 - (hypot(d.x * r * size[0], d.z * r * size[2]) - flat) / (flat * 0.8)));
     if (level !== null) y = min(y, level + (noise(d.x * 5, 1, d.z * 5) - 0.5) * size[1] * 0.02);
     p.setXYZ(i, d.x * r * size[0], y, d.z * r * size[2]);
   }
@@ -276,10 +279,10 @@ const STONE = { low: '#4b4a48', high: '#8d877c', wet: '#1b1f20', moss: '#5d6238'
 export const rock = ({ size = [1, 0.7, 1], seed = 1, cuts = 16, detail = 9, colours = {}, wet = null } = {}) =>
   stone(size, seed, cuts, detail, { ...STONE, ...colours }, wet);
 
-export function island({ radius = 24, high = 8, flat = 9, seed = 1, boulders = 26, colours = {} } = {}) {
+export function island({ radius = 24, high = 8, flat = radius * 0.35, seed = 1, boulders = 26, colours = {} } = {}) {
   const next = dice(seed + 5),
     c = { ...STONE, ...colours },
-    list = [stone([radius, high * 1.5, radius * 0.86], seed, 26, 26, c, 0.6, high)];
+    list = [stone([radius, high * 1.5, radius * 0.86], seed, 26, 26, c, 0.6, high, flat)];
   let shore = radius;
   for (let i = 0; i < boulders; i++) {
     const a = (i / boulders) * 2 * PI + next() * 0.3,

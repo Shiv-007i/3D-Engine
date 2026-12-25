@@ -1,7 +1,7 @@
 // Drinks cans: printed aluminium, a lid that opens, cold drops that run down, and labels that change while one looks. For drinks, food, cosmetics: anything in a tin.
 //   const can = createCan({ form: 'slim', labels: [(c, w, h) => { ...draw on a 2D canvas, the whole way round... }, ...] });  scene.add(can.object);
 //   can.label(from, to, k)
-//       k 0 to 1: a wavy edge runs down and the next label is behind it;  can.wet(0 to 1);  can.open(0 to 1);  can.update(seconds)
+//       k 0 to 1: a wavy edge runs down and the next label is behind it;  can.wet(0 to 1);  can.open(0 to 1);  can.update(dt)
 // form   slim (0.25 l), classic (0.33 l), tall (0.5 l). Every can is 1 high and stands on 0; its radius is can.radius. The middle of a
 //     label (w / 2) looks towards +z
 // slice(kind)    a round cut of fruit, 1 wide: orange, lemon, lime, grapefruit, cucumber;  iceCube()    a clear lump of ice, 1 wide

@@ -1,7 +1,7 @@
 // 2.5D: flat painted pictures that stand one behind the other in real space. The camera travels between them, light changes over all of them at once. Lighter than any 3D scene, and it looks like a painting.
 //   const world = createLayers({ moods: { dawn: {...}, night: {...} }, layers: [{ z: -40, wide: 90, high: 22, y: 0, draw: (c, w, h, r) =>
 //       ridge(c, w, h, r, { peaks: 5 }) , haze: 0.8, mirror: true }, ...] });
-//   await world.paint((part) => ...);  scene.add(world.object);  world.mood('dawn', 'night', 0.4);  world.update(seconds, camera);
+//   await world.paint((part) => ...);  scene.add(world.object);  world.mood('dawn', 'night', 0.4);  world.update(dt, camera);
 // The pictures hold no colours but LIGHT: red = how light (0 shade, 255 lit), blue = how much it glows by itself (windows, lamps), green =
 //     its own hue, alpha = where it is. Use tone(light, glow, 1, warm); warm: 1 a red house, 0 no colour of its own, -1 moss and grass. The
 //     colours come from the mood, so one painting has every hour of the day

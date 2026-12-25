@@ -1,7 +1,7 @@
 // Dust that takes shapes: tens of thousands of glowing grains that are a star, then a galaxy, then a tree, then anything you have built. One draw call; everything moves on the graphics card, nothing is sent while the page runs.
 //   const cloud = createCloud({ count: 60000, shapes: [star(), galaxy(), fromObject(ship), tree()] });  scene.add(cloud.object);
 //   cloud.morph(1.4)
-//       between the second and the third shape;  cloud.update(seconds, { camera, pointer: { x, y } })
+//       between the second and the third shape;  cloud.update(dt, { camera, pointer: { x, y } })
 //       x, y -1 to 1: the grains make way
 // shape   (n, random) => ({ p: Float32Array(3n), c: Float32Array(3n), s: Float32Array(n) })
 //     places, colours (linear, above 1 glows), sizes; about 2 wide, 0, 0, 0 in the middle

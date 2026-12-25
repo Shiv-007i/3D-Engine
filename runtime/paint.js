@@ -3,7 +3,7 @@
 //   const { pieces, texture, material } = paint([[{ geometry, as: { kind: 'wood', colour: '#a8672f' } }], ...], { texel: 40 });
 //   scene.add(new THREE.Mesh(pieces[0], material));
 // The outer list: pieces that can later come apart. The inner list: the surfaces of one piece, each painted as something. All share one picture.
-// kind     wood, iron, clay, stone, cloth, straw, skin, rind, flesh. colour; second: the other colour of a pattern
+// kind     wood, iron, clay, stone, cloth, straw, skin, rind, flesh (needs size: [x, y, z]). colour; second: the other colour of a pattern
 // texel    pixels for one unit. Use the same number for everything in a scene: mixed sizes are the first thing people notice
 // stamp    { to: [0, 0, 1], rows: ['.##.', '#..#'], colours: { '#': '#201812' }, lift: 0 }: a small drawing on the side that looks that way
 // After painters' rules: light and dark first, from above; dark leans to blue, light to yellow; a sharp light line on worn edges, a dark

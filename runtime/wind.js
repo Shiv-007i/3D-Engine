@@ -1,5 +1,6 @@
 // One wind for everything: grass, leaves, cloth, petals and fog ask the same field, so they always agree.
-//   wind.update(seconds) once a frame. In a shader: ${WIND_GLSL}, float g = gustAt(worldPosition.xz); In JavaScript: wind.gust(x, z), 0 to 1.
+//   wind.update(time) once a frame, seconds since the start. In a shader: ${WIND_GLSL}, float g = gustAt(worldPosition.xz); In JavaScript:
+//       wind.gust(x, z), 0 to strength.
 import * as THREE from 'three';
 
 const hash = (x, y) => {

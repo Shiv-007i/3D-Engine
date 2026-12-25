@@ -1,4 +1,11 @@
 // Cuts gears, plates, bridges, rings, rods and springs out of numbers: closed parts with a small bright slope on every edge. Used by templates/machine.
+//   const gear = new THREE.Mesh(wheel(48, 0.1, 0, 0.2, { arms: 5 }), brass);
+//       48 teeth, their size, where it begins, how thick. Every part is a geometry that lies in x and y, z is its thickness
+// parts   slab(outline, holes, z0, z1), poured(shape, box, z0, z1) for soft forms, wheel, pinion, rod, lathe(profile), spiral (a spring;
+//     open below)
+// outlines  circle, teeth, windows (the holes between the arms of a wheel), at(degrees, r)
+// shapes    for poured: bar, disc, joined with soft, cut with minus
+// helpers   join(list), move(g, x, y, z), pitch and mesh: how far apart two wheels stand and how they must be turned to fit
 import * as THREE from 'three';
 
 const { PI, sin, cos, hypot, max, min, sqrt, floor, ceil, abs } = Math;

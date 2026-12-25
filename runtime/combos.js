@@ -76,7 +76,7 @@ export class Combos {
     this.#done = [];
   }
 
-  // bit: the button just pressed. held: everything held now. at: { air, roll, guard, busy }.
+  // bit: the button just pressed. held: everything held now. t: the time in seconds. at: { air, roll, guard, busy }.
   // Returns { move, urgent, combo } or null. combo is set when a named combo has just been completed.
   press(bit, held, t, at) {
     if (!at.busy) this.reset();

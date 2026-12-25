@@ -38,7 +38,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | **a 3D model written in code** | [Building 3D models from code](look/models.md) | `agent-3d model <file.js>` |
 | **a loading page, motion, a film or trailer** | [Motion graphics](look/motion.md) | `agent-3d film <address> out.mp4` |
 | **fish, birds, butterflies in great numbers** | the head of [`life.js`](../runtime/life.js) | `runtime/life.js` |
-| **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js) | `runtime/ocean.js` |
+| **sea, ships, a lighthouse** | the head of [`ocean.js`](../runtime/ocean.js), then [a ship built from parts](../examples/sea/main.js) | `agent-3d demo sea` |
 | **cups, bowls, glaze, gold in the cracks** | the head of [`cup.js`](../runtime/cup.js) | `runtime/cup.js` |
 | **a small game with everything round it** | the head of [`game.js`](../runtime/game.js) | `agent-3d new game my_game` |
 | to know if a game or page breaks when people play with it | - | `agent-3d monkey <address>` |

@@ -2,14 +2,15 @@
 //   const look = createLook(renderer, { style: 'film' });
 //       film: for websites and films. pixel: real pixel art from 3D. ink: a drawing, for games that look 2D. paint: brush strokes, as in
 //       painted backgrounds of anime films
-//   look.render(scene, camera, seconds);                     instead of renderer.render
+//   look.render(scene, camera, dt);                          instead of renderer.render
 //   look.set({ grain: 0 });  look.size(width, height, ratio);
 // film   shade, light: colours the darks and the lights lean to. contrast, colour (saturation), vignette, grain, glow round bright things
 // pixel  high: rows of pixels, 180 to 360. palette: list of colours, or a name of PALETTES. dither 0 to 1. line: dark outline; edge: light
 //     inner edge. focus: metres to what must not shimmer
 // paint  brush: half the width of a stroke far away, in pixels; detail: how much of it near the eye, 0 to 1; focus: metres that stay fine.
 //     colour, canvas (weave), edge (darker rims on the dark side)
-// ink    line: width in pixels. tones: steps of light. hatch: strokes in the dark. dots: printed dots instead. paper: colour and grain of the sheet
+// ink   line: width in pixels. tones: steps of light. hatch: strokes in the dark. dots: printed dots (with hatch: 0 instead of the
+//     strokes). paper: colour of the sheet
 import * as THREE from 'three';
 
 export const PALETTES = {

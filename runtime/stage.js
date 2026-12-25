@@ -3,7 +3,8 @@
 //   <section data-shot="hero"> ... </section>   one section for each picture
 //   const stage = createStage({ canvas, shots: { hero: { eye: [0, 1.4, 4], look: [0, 1, 0], lens: 30, side: 'left' } }, update(dt, now) {}
 //       , draw() {} });
-//   await stage.start(scene);
+//   await stage.start(scene);      makes the renderer itself; your own: stage.use(renderer) before. Later stage.renderer, stage.camera
+// calm   stage.calm is true for people who asked for less motion: the camera then cuts instead of flying. Keep your own movement small there
 // shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via:
 //     points the camera passes on its way here
 //        tall: { eye, look, lens, via } other values for phones and other tall screens. A wide thing needs them
@@ -273,6 +274,9 @@ export function createStage({
     use(r) {
       renderer = r;
       return stage;
+    },
+    get calm() {
+      return still.matches;
     },
     get at() {
       return at;

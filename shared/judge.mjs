@@ -35,7 +35,7 @@ export async function judge(
       if (then) await p.run(`(async()=>{${then}})()`);
       await new Promise((r) => setTimeout(r, 300));
       const { data } = await p.say('Page.captureScreenshot', { format: 'png' });
-      shots.push({ order, png: Buffer.from(data, 'base64'), tall: !!options.phone });
+      shots.push({ order, name, png: Buffer.from(data, 'base64'), tall: !!options.phone });
       for (const w of (await readable(p)).slice(0, 3)) words.push({ where: name, ...w });
       for (const e of p.errors) problems.add(e.slice(0, 400));
     } finally {
@@ -88,11 +88,12 @@ export async function judge(
         [0, 1].map(async (n) => {
           for (let i = n; i < 9; i += 2)
             await shot(eyes[n], i, address, { name: `scrolled ${Math.round((i / 8) * 100)} %`, then: GO(i / 8) });
-          await shot(eyes[n], 10 + n, address, {
-            ...phone,
-            name: `on a phone, scrolled ${n * 40} %`,
-            then: GO(n * 0.4),
-          });
+          for (let i = n; i < 4; i += 2)
+            await shot(eyes[n], 10 + i, address, {
+              ...phone,
+              name: `on a phone, scrolled ${Math.round((i / 3) * 100)} %`,
+              then: GO(i / 3),
+            });
         }),
       );
     for (const w of words
@@ -116,13 +117,16 @@ export async function judge(
       w = 720,
       h = 450,
       high = Math.ceil(wide.length / cols) * h,
-      th = Math.floor(high / tall.length),
+      rows = game ? 1 : 2,
+      th = Math.floor(high / rows),
       tw = Math.round((th * 390) / 844);
     const put = [
       ...wide.map((s, i) => [s.png, w, h, (i % cols) * w, Math.floor(i / cols) * h]),
-      ...tall.map((s, i) => [s.png, tw, th, cols * w, i * th]),
+      ...tall.map((s, i) => [s.png, tw, th, cols * w + Math.floor(i / rows) * tw, (i % rows) * th]),
     ];
-    await sharp({ create: { width: cols * w + tw, height: high, channels: 3, background: '#000' } })
+    await sharp({
+      create: { width: cols * w + Math.ceil(tall.length / rows) * tw, height: high, channels: 3, background: '#000' },
+    })
       .composite(
         await Promise.all(
           put.map(async ([png, a, b, left, top]) => ({ input: await sharp(png).resize(a, b).toBuffer(), left, top })),

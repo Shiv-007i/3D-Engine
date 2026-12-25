@@ -2,14 +2,14 @@
 //   const course = createCourse({ long: 2600, seed: 3 });
 //       course.y(x), course.lean(x) (angle of the ground), course.gap(x), course.things: [{ kind: 'stone' | 'gap' | 'light', x, y, ... }]
 //   const rider = createRider(course);
-//       each picture: rider.update(seconds, hold)
+//       each picture: rider.update(dt, hold)
 //       hold: is the one button down? On the ground it jumps, in the air it turns backwards
-//   rider.x, .y, .turn (its angle), .speed, .air (seconds in the air), .down (seconds until it stands again), .flips; rider.on(event)
+//   rider.x, .y, .turn (its angle), .speed, .air (seconds in the air), .down (seconds until it stands again), .flips; rider.on((event, data) => ...)
 //       'jump', 'land', 'flip', 'fall', 'light', 'end'
 //   robot(rider, course)   true if it would press the button now: for tests, trailers and the world behind the title
 //   const snow = createGround(course, world.uniforms);  scene.add(snow.object);  snow.update(cameraX, half of the width one sees)
 //       the moods of createLayers colour it
-//   const scarf = createScarf({ colour: '#ff5a3c' });  scarf.update(seconds, x, y, vx, vy)
+//   const scarf = createScarf({ colour: '#ff5a3c' });  scarf.update(dt, x, y, vx, vy)
 import * as THREE from 'three';
 
 const { sin, cos, PI, min, max, abs, exp, hypot, atan2, floor } = Math,

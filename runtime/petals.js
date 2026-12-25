@@ -1,4 +1,4 @@
-// Petals or leaves drifting round the camera on the wind of wind.js. All in the shader: petals.update(camera, seconds).
+// Petals or leaves drifting round the camera on the wind of wind.js. All in the shader: petals.update(camera, time).
 import * as THREE from 'three';
 import { WIND_GLSL, wind } from './wind.js';
 export function createPetals({

@@ -44,7 +44,7 @@ Before changing a pipeline read `{ENGINE}/docs/history.md`: what was tried and w
 
 **Making a website, a game or a film? Read `{ENGINE}/docs/hints.md` first:** two minutes on how to think with this engine, and what it can and cannot do. Then work in rounds, `{ENGINE}/docs/craft/rounds.md`: look, name the weakest thing, repair, again.
 
-Choose one guide and read only that one:
+Read only the guides your task needs:
 
 - **which building block for what:** `{ENGINE}/docs/runtime.md`, one line for each of fifty; then the first lines of that file
 - **not sure which page:** `{ENGINE}/docs/README.md`, one line for each question

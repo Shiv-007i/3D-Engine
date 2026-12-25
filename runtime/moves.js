@@ -1,4 +1,5 @@
 // Test movements for any character with Mixamo's bones: idle, run, a sudden stop, a full spin. No clips needed.
+//   const moves = createMoves(root);  each picture: moves.update(dt)
 // They exist to judge cloth, not to be used in a game.
 import * as THREE from 'three';
 

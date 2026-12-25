@@ -1,15 +1,16 @@
 // A living sea to the horizon, the sky over it, things that float on it, and the beam of a lighthouse. One draw for the water, no textures, no library.
 //   const ocean = createOcean({ mood: 'dusk', wind: 9, from: 0.6 });  scene.add(ocean.object);
 //       wind: m/s, 2 calm to 16 storm; from: its direction in radians
-//   ocean.update(camera, seconds);                                                                       every frame
-//   const boat = ocean.float(ship, { long: 24, wide: 7, deep: 1.2 });  boat.update(seconds, { gas: 1, helm: 0.2 });
+//   ocean.update(camera, dt);                                                                            every frame
+//   const boat = ocean.float(ship, { long: 24, wide: 7, deep: 1.2 });  boat.update(dt, { gas: 1, helm: 0.2 });
 //       it rides the waves, leaves foam behind, and can be steered
 //   const lamp = ocean.lighthouse({ at: [80, 32, -140], every: 9 });                                     its light sweeps over water and haze
 //   ocean.shore(x, z, radius)   rocks: a ship that touches them is pushed aside and slides along; boat.state.touch tells
 //   ocean.height(x, z)   where the surface is now, at that very place
 // Sun, moon and stars are in the sky already (at uniforms.uSunWay): do not add a second disc. Foam, bow wave and wake come from float(): do
 //     not add meshes for them.
-// Moods: noon, dusk, night, storm; ocean.mood('night', 0.5) walks there halfway. Add ocean.lights to the scene for everything else.
+// Moods: noon, dusk, night, storm; ocean.mood('night', 0.5) walks there halfway. Its light for everything else is in ocean.object already.
+// Shadows fall within 30 m of the last ship that floats; without one move ocean.sun.target. At dusk the sun stands low: what looks at us may need a small light of its own
 // Waves after Gerstner: every drop goes in a circle, so crests are sharp and troughs flat. After GPU Gems 1, ch. 1, and measured seas; code
 //     is our own.
 import * as THREE from 'three';

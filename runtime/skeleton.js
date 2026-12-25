@@ -1,4 +1,7 @@
 // Helpers for posing any skeleton with Mixamo's names: reach with two bones, hold a sword, close a fist. For Node and for the browser.
+//   const w = wearer(root);  learnFist(w);  fist(w, 'Right', 1);      learnFist comes once, before the first fist
+//   reach(upper, lower, end, goal, pole)      two bones bring the end to the goal; the elbow or knee points to pole
+//   hold(w), placeSword(w, guard, blade, edge), secondHand(w), clearArms(w, side)      the sword, the second hand on its handle, arms out of the body
 import * as THREE from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),

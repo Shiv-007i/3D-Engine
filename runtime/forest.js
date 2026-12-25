@@ -3,7 +3,7 @@
 //   middle  the same leaves, but only the first part of the list is sent, with the simple trunk
 //   far     one card with a picture of the tree from the two nearest of sixteen sides
 // Usage: const kind = await loadTree(loader, '/sakura_pink/sakura_pink');
-//        const forest = createForest(kind, places, { sky, ground }); scene.add(forest.group); each frame: forest.update(camera, seconds);
+//        const forest = createForest(kind, places, { sky, ground }); scene.add(forest.group); each frame: forest.update(camera, time);
 import * as THREE from 'three';
 import { WIND_GLSL, wind } from './wind.js';
 

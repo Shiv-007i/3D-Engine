@@ -9,7 +9,8 @@
 // input   x, y: -1 to 1 from WASD, arrows, stick or a finger that drags; to: { x, y } where mouse or finger points, -1 to 1; go: held
 //     (space, button, second finger); pressed('KeyE'): once
 // tap     true: one finger on the screen counts as `go` (games with one button)
-// game   state 'title' | 'play' | 'pause' | 'end', time (seconds played), say('text') a short line, hud(name, value) a number in the
+// game   state 'wait' (until open()) | 'title' | 'play' | 'pause' | 'end', time (seconds played), say('text') a short line, hud(name,
+//     value) a number in the
 //     corner, auto (true with ?auto=1: starts at once; steer it yourself in update)
 // Its looks are CSS variables of .game: --ink, --ground, --accent, --font, --font-text. Your own CSS may change everything; classes: game,
 //     game-screen, game-hud, game-line

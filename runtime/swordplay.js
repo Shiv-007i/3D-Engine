@@ -1,5 +1,6 @@
 // Forty-odd sword moves written by hand, and the state that plays them.
 // Nothing here knows about bones or meshes: motion.js puts them on a character.
+//   const sword = new Sword(scabbard, root);  sword.attack('slant');  each picture: sword.update(dt)      the names of all moves: Object.keys(MOVES)
 import * as THREE from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),

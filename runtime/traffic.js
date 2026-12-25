@@ -1,11 +1,11 @@
 // Life in the streets of a town (town.js): riders on bicycles who fetch and bring, cars that keep to their lane and wait for each other, people on the pavements, and the ways of the riders as coloured lines.
-//   const traffic = createTraffic(town, { riders: 8, cars: 10, walkers: 30 });  scene.add(traffic.object);  each picture: traffic.update(seconds)
+//   const traffic = createTraffic(town, { riders: 8, cars: 10, walkers: 30 });  scene.add(traffic.object);  each picture: traffic.update(dt)
 //   traffic.order(shop, home)
 //       the rider who is nearest takes it: { from, to, rider, state: 'waiting', 'fetching', 'bringing', 'done', left: metres }
 //   traffic.auto = 0.4   orders each second that come by themselves (traffic.spare riders stay free for other orders);  traffic.riders(12)
 //       how many are at work;  traffic.replan()  after town.close(): every way is planned anew
 //   traffic.done, traffic.metres, traffic.minutes   what has been brought, how far, how long the last ones took (one second is one minute
-//       in the town);  traffic.busiest(fits)  the street most ways use;  traffic.on(event, order)  'new', 'taken', 'fetched', 'done'
+//       in the town);  traffic.busiest(fits)  the street most ways use;  traffic.on((event, order) => ...)  'new', 'taken', 'fetched', 'done'
 //   traffic.guests.push(car)
 //       somebody else on the road, { x, z }: cars wait for them, people jump aside;  traffic.cars   where the cars are, { x, z, r }
 //   createWay({ colour })          one such line by itself: way.set(points), way.gone(metres), way.time(seconds), way.show(0 to 1)

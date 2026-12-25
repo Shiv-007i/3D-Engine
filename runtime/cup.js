@@ -1,14 +1,14 @@
 // Japanese cups made only of numbers: thrown, glazed, broken, and mended with gold (kintsugi) as the craft does it.
 //   const cup = await createCup({ form: 'chawan', glaze: 'tenmoku', pieces: 12 }); scene.add(cup.object); cup.set({ apart: 0.4, lacquer: 0,
-//       gold: 0 }, seconds);
+//       gold: 0 }, time);
 // form     chawan (wide tea bowl), yunomi (tall daily cup), guinomi (small, for sake), kutsu (low and pressed out of round)
 // glaze   tenmoku (black iron, brown streaks, blue spots inside), shino (thick milky white, fire red at the edges), oribe (copper green
 //     over bare clay), raku (soft black), celadon (pale sea green, fine crackle), kohiki (warm white with grey flecks)
 // apart   0 whole, 1 far from each other. crack: 0 whole and unhurt, 1 cracked (0 only makes sense while apart is 0). lacquer, gold: 0 to
 //     1, how far each has run along the cracks from the place of the blow. Lacquer comes first and is dark red
-// drop   cup.drop({ high: 1.2 }) lets it fall; then each picture: cup.fall(seconds) -> 'falling', 'hit' (once: now it breaks), 'flying',
+// drop   cup.drop({ high: 1.2 }) lets it fall; then each picture: cup.fall(dt) -> 'falling', 'hit' (once: now it breaks), 'flying',
 //     'still'. The pieces bounce, spin and come to rest on the floor at 0
-// mend   cup.mend(0 to 1, seconds)   from where they lie the pieces go home one after the other (0 to 0.55), lacquer runs (to 0.75), gold
+// mend   cup.mend(0 to 1, time)   from where they lie the pieces go home one after the other (0 to 0.55), lacquer runs (to 0.75), gold
 //     follows (to 1). cup.where() -> 'whole', 'falling', 'flying', 'still'
 // Every cup is 1 wide and stands on 0. seed: another seed breaks another way
 import * as THREE from 'three';

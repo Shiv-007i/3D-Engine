@@ -2,9 +2,10 @@
 // For a whole game with hundreds of things take physics.js (Rapier): about twice as quick, thirty times as heavy.
 //   const play = createPlay(scene, { onBreak(thing, where) {} });
 //   const thing = play.add(kind, { at: [0, 1, 0], turn: 0.3, asleep: true });
-//   play.shoot([0, 1, 5], [0, 0, -1], { speed: 18, kind: ball });   play.update(seconds);
+//   play.shoot([0, 1, 5], [0, 0, -1], { speed: 18, kind: ball });   play.update(dt);
 //   const hold = play.grab(raycaster);  hold.to(point);  hold.drop();            the mouse: pick up, drag, let go
-// kind     { whole: geometry, material, shape: 'box' | 'barrel' | 'ball' | 'hull', size: [x, y, z], weight, strength, parts, joints }
+// kind   { name (each kind its own), whole: geometry, material, shape: 'box' | 'barrel' | 'ball' | 'hull', size: [x, y, z], weight,
+//     strength, parts, joints }
 //          strength: the sudden change of speed in m/s that it survives. A fall of 1 m gives 4.4. parts: what it falls into, see shatter.js
 //          joints: [[a, b, [x, y, z], swing], ...] ties the parts together instead: a puppet, a chain, a lamp
 import {

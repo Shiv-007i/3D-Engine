@@ -1,4 +1,4 @@
-// The light a fast blade leaves behind. slash.update(dt, guard, tip, cutting) each frame, in world space.
+// The light a fast blade leaves behind. const slash = createSlash({ tint: 0xff6b1f }); scene.add(slash.mesh); each picture slash.update(dt, guard, tip, cutting), in world space.
 import * as THREE from 'three';
 const LIFE = 0.2,
   MOST = 160,

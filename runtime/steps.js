@@ -4,8 +4,8 @@
 // jumps there, and lets the difference die away on a spring. After "Learned Motion Matching" and orangeduck's example code (MIT License,
 //     Copyright (c) 2021 Daniel Holden).
 //   const steps = new Steps(await (await fetch('/steps/steps.steps.bin')).arrayBuffer(), places);      places: where the joints were built, by name
-//   steps.update(dt, { x, z, toX, toZ, turn, toTurn });
-//       speeds now and wanted in m/s, seen from him; turning now in rad/s and how far he still has to turn
+//   steps.update(dt, { x, z, toX, toZ, toTurn });
+//       speeds now and wanted in m/s, seen from him; toTurn: how far he still has to turn
 import * as THREE from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),

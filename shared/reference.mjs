@@ -66,7 +66,7 @@ export function reference() {
       names.split(' ').filter((n) => rest.has(n)),
     );
   if (rest.size) table('More', [...rest]);
-  return `# Runtime reference\n\nEvery building block, one line each. **The first lines of each file are its manual:** what to call, all settings, an example. Open the file before you use it; nothing else needs to be read.\n\n\`\`\`js\nimport { createStage, createStudio } from 'agent-3d'; // the common parts\nimport { createOcean } from 'agent-3d/ocean'; // any part by its name\n\`\`\`\n\nMade by \`npm run docs\`; do not edit by hand.\n${out.join('\n')}\n`;
+  return `# Runtime reference\n\nEvery building block, one line each. **The first lines of each file are its manual:** what to call, all settings, an example. Open the file before you use it; nothing else needs to be read.\n\n\`\`\`js\nimport { createStage, createStudio } from 'agent-3d'; // the common parts\nimport { createOcean } from 'agent-3d/ocean'; // any part by its name\n\`\`\`\n\nIn all of them \`dt\` is the time since the last picture and \`time\` the time since the start, both in seconds. Lengths are metres, y is up.\n\nMade by \`npm run docs\`; do not edit by hand.\n${out.join('\n')}\n`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)

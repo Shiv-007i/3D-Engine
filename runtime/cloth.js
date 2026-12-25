@@ -1,7 +1,7 @@
 // Moves everything that hangs on a character of the pipeline: bones called spring_<name><strip>_<number>.
 // Strips of one name are woven together into a sheet. The sheet has weight, keeps its size, catches the air and lies on the body.
 //   const cloth = createCloth(gltf.scene, { wind });  before any animation is played; wind: the one of wind.js, or none
-//   mixer.update(seconds); cloth.update(seconds);     every frame, in this order
+//   mixer.update(dt); cloth.update(dt);             every frame, in this order
 //   cloth.settle();                                   after the character was put somewhere else: hangs the cloth anew, 0.3 s in one piece
 //   await cloth.settleGently();                       the same in small slices, so that a page does not freeze; no update() until it is done
 //   cloth.carry();                                    turned or moved while nobody saw him: the cloth goes along as it hangs, at once

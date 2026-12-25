@@ -1,7 +1,7 @@
-// Life in the deep that glows by itself: jellyfish that pulse and drift, and a cliff full of coral. One draw call each, bent on the graphics card.
+// Life in the deep that glows by itself: jellyfish that pulse and drift, and a cliff full of coral. One draw call for all jellyfish, four for the cliff, bent on the graphics card.
 //   const jellies = createJellies({ places: [[x, y, z, size], ...], colours: ['#ff7ad9', '#7af0ff'] });  scene.add(jellies.object);
-//       jellies.update(seconds)
-//   const reef = createReef({ places: [[x, y, z, radius], ...] });  scene.add(reef.object);  reef.update(seconds)
+//       jellies.update(dt)
+//   const reef = createReef({ places: [[x, y, z, radius], ...] });  scene.add(reef.object);  reef.update(dt)
 //       rocks with tubes, fans and buds that light up in slow waves
 // glow   0 to 3: jellies.glow(1.4), reef.glow(0.8). Dark water only: light adds up
 import * as THREE from 'three';

@@ -1,6 +1,6 @@
 // Living things in great numbers: shoals of fish, flocks of birds. They keep together, turn as one, and part when something comes. One draw call for all of them; bodies are bent on the graphics card.
 //   const shoal = createSwarm({ kind: 'fish', count: 600, around: [0, 0, 0], room: [14, 5, 14] });  scene.add(shoal.object);
-//   shoal.update(seconds, { fear: [[x, y, z, radius], ...] });      fear: places they swim round: the diver, the mouse, the ship
+//   shoal.update(dt, { fear: [[x, y, z, radius], ...] });      fear: places they swim round: the diver, the mouse, the ship
 // kind   fish (spindle, forked tail, dark back, bright belly), bird (white, long wings that beat), butterfly. size: length of the body in
 //     metres; colours: { back, side, belly }
 // loft(rings, parts)      a body from rings { x, y, high, wide }: ships, fish, bottles, whales: everything whose section changes on the way

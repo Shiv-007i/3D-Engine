@@ -15,7 +15,7 @@ export async function loadGrass(loader, base) {
 }
 
 // grows: how thick the grass stands at a place, asked once for every spot of a square `area` metres to each side of the middle
-// rings: [distance, share of the blades]; tint: multiplies the grass colour; sky: soft light from above
+// rings: [distance, share of the blades]; sky: soft light from above
 export function createGrass(
   kind,
   {

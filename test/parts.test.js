@@ -62,6 +62,19 @@ test('rocks and islands: finite, wet at the foot, level on top, ships are kept o
   let far = 0;
   for (let k = 0; k < p.count; k++) if (p.getY(k) > -0.5) far = Math.max(far, Math.hypot(p.getX(k), p.getZ(k)));
   assert.ok(far <= i.shore * 1.03, `${far} ${i.shore}`);
+  for (const [radius, high, flat] of [
+    [24, 8, 9],
+    [12, 4, 4],
+    [40, 14, 12],
+  ]) {
+    const q = island({ radius, high, flat, boulders: 0 }).geometry.attributes.position;
+    for (let k = 0; k < q.count; k++)
+      if (q.getY(k) > 0 && Math.hypot(q.getX(k), q.getZ(k)) < flat * 0.95)
+        assert.ok(
+          Math.abs(q.getY(k) - high) < high * 0.06,
+          `not level: ${q.getY(k)} at ${Math.hypot(q.getX(k), q.getZ(k))}`,
+        );
+  }
   assert.ok(
     good(
       rail([

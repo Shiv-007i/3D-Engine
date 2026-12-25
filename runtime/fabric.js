@@ -1,5 +1,5 @@
 // What cloth is made of, seen close: threads, woven patterns, seams with stitches, laced armour, lacquer, metal, straw.
-// Drawn by the shader in true centimetres, so it stays sharp at any distance and costs no texture. Too fine for the screen, it fades out
+// Drawn by the shader in true centimetres, so it stays sharp at any distance and needs no picture. Too fine for the screen, it fades out
 //     and never flickers.
 //   anime(gltf.scene, { fabric: WARDROBE });
 //       WARDROBE: the fields of our characters' picture (pipelines/characters/regions.json) and what each is made of

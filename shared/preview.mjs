@@ -33,7 +33,13 @@ export async function serve(root, port, page = 'viewer') {
     publicDir: path.join(root, 'out'),
     cacheDir: path.join(CACHE, page.replace(/\W+/g, '_')),
     logLevel: 'silent',
-    resolve: { alias: { '@tools': slashes(path.join(STORE, 'tools')) }, dedupe: ['three'] },
+    resolve: {
+      alias: [
+        { find: '@tools', replacement: slashes(path.join(STORE, 'tools')) },
+        { find: /^agent-3d\/([\w-]+)$/, replacement: `${slashes(ENGINE)}/runtime/$1.js` },
+      ],
+      dedupe: ['three'],
+    },
     server: { port, fs: { allow: [...MAY_READ, root] } },
   });
   await server.listen();

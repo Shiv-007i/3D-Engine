@@ -11,7 +11,7 @@
 | `cli.mjs` | the one way in; it only passes on | GPL |
 | `pipelines/<kind>/` | from a short text file to a model, `run.mjs` with a `GUIDE.md` beside it | GPL |
 | `shared/` | what pipelines and commands have in common | GPL |
-| `examples/` | example jobs and finished models in `3d/`, the demo world, a film, a model in code | GPL |
+| `examples/` | example jobs and finished models in `3d/`, the demo world, the page of the guide, a film, a model in code | GPL |
 | `viewer/` | the pages that show and photograph models | GPL |
 | `docs/` | guides; [docs/README.md](docs/README.md) is the index | GPL |
 

@@ -33,7 +33,7 @@ It runs on your own computer. No account, no key, no cloud.
 npm install --allow-git=root github:Shiv-007i/3D-Engine
 ```
 
-That puts it into your project under the name `agent-3d`. (npm 12 wants the flag for anything that comes from GitHub; older versions ignore it.)
+That puts it into your project under the name `agent-3d`. (npm 12 wants the flag for anything that comes from GitHub; older versions ignore it.) With all tools it takes about 140 MB on the disk. What you make does not carry that weight: a website made with it needs three.js and nothing else.
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and, for the pictures, Chrome or Edge.
 
@@ -48,6 +48,8 @@ Then just ask: *"Make me a 3D website for my coffee shop."*
 **Any other agent** that can write files and run commands: tell it to read [`SKILL.md`](SKILL.md).
 
 ## Start in one minute
+
+In the folder where you installed it:
 
 ```bash
 npx agent-3d new site my_shop       # a finished 3D website to change
@@ -67,15 +69,26 @@ Pick one with `new site my_shop machine`. The new folder stands on its own and y
 
 ## Use the parts in your own code
 
-```js
-import * as THREE from 'three';
-import { createOcean } from 'agent-3d/ocean';
+<img src="docs/images/first-page.webp" alt="A tea bowl mended with gold, steam rising from it" width="380" align="right">
 
-const ocean = createOcean({ mood: 'dusk' });
-scene.add(ocean.object);
-// in each picture:
-ocean.update(camera, seconds);
+```js
+import { createCup } from 'agent-3d/cup';
+import { createDrift } from 'agent-3d/drift';
+import { createStudio } from 'agent-3d/studio';
+
+createStudio(renderer, scene, { mood: 'soft', size: 1 });
+
+const cup = await createCup({ glaze: 'tenmoku' });
+cup.set({ apart: 0, crack: 1, lacquer: 1, gold: 1 }, 0);
+scene.add(cup.object);
+
+const steam = createDrift({ kind: 'steam', most: 40 });
+scene.add(steam.object);
 ```
+
+The whole page, about 60 lines, is in [Getting started](docs/getting-started.md#or-your-own-page-from-single-parts).
+
+<br clear="right">
 
 | For | Parts |
 |---|---|

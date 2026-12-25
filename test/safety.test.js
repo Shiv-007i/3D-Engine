@@ -7,6 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
 import { faults } from '../shared/job.mjs';
+import { BROWSER } from '../shared/preview.mjs';
 import { header } from '../shared/skill.mjs';
 import { ENGINE, nodeFits } from '../shared/steps.mjs';
 import { Steps } from '../runtime/steps.js';
@@ -154,4 +155,23 @@ test('a browser that does not start is told, and nothing hangs', (t) => {
   });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /Chrome did not start|no Chrome/);
+});
+
+test('an address where nothing answers is a failure, not a picture; help is there for every command', (t) => {
+  const dir = temp(t);
+  for (const [a, says] of [
+    [['new', 'site'], /a name is missing/],
+    [['new', 'site', 'My Shop'], /only a-z/],
+    [['new'], /needs a kind: site, game/],
+  ]) {
+    const r = cli(dir, ...a);
+    assert.equal(r.status, 1, a.join(' '));
+    assert.match(r.stderr, says);
+  }
+  assert.match(cli(dir, 'tree', '--help').stdout, /make 3d/);
+  if (!BROWSER) return;
+  const r = cli(dir, 'photo', 'http://localhost:9/');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /nothing answers at/);
+  assert.equal(fs.existsSync(path.join(dir, 'photo.png')), false);
 });

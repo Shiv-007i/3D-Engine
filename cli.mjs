@@ -49,7 +49,8 @@ SET UP
 const [command, ...rest] = process.argv.slice(2),
   project = process.cwd();
 const named = (id) => {
-  if (!/^[a-z0-9_]+$/.test(id ?? '')) throw new Error('an id has only a-z, 0-9 and _');
+  if (!id) throw new Error(`a name is missing. Like this:\n${helpFor(command)}`);
+  if (!/^[a-z0-9_]+$/.test(id)) throw new Error(`${id}: a name has only a-z, 0-9 and _`);
   return id;
 };
 const examples = (kind) =>
@@ -58,7 +59,22 @@ const examples = (kind) =>
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.slice(0, -5));
 
+// the lines of the help that speak of this command
+const helpFor = (word) =>
+  HELP.split('\n')
+    .filter(
+      (l) =>
+        l.startsWith('  ') &&
+        l
+          .trim()
+          .split(/ {2,}/)[0]
+          .split(/[^a-z]+/)
+          .includes(word),
+    )
+    .join('\n');
+
 async function main() {
+  if (command && rest.some((a) => a === '--help' || a === '-h')) return console.log(helpFor(command) || HELP);
   if (KINDS[command]) return (await import(`./pipelines/${KINDS[command]}/run.mjs`)).run(project, named(rest[0]));
   if (command === 'list')
     return [
@@ -80,7 +96,8 @@ async function main() {
   }
   if (command === 'new') {
     const dir = KINDS[rest[0]];
-    if (!dir) throw new Error(`new needs a kind: ${Object.keys(KINDS).join(', ')}. For example: new tree my_tree`);
+    if (!dir)
+      throw new Error(`new needs a kind: site, game, ${Object.keys(KINDS).join(', ')}. For example: new site my_shop`);
     const id = named(rest[1]);
     const from = named(rest[2] ?? examples(dir)[0]),
       to = path.join(project, '3d', dir);

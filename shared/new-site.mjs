@@ -17,7 +17,9 @@ export function newSite(project, id, from = 'product') {
   const { assets, packages = [] } = JSON.parse(fs.readFileSync(path.join(source, 'site.json'), 'utf8'));
   fs.cpSync(source, to, { recursive: true });
   fs.rmSync(path.join(to, 'site.json'));
-  fs.copyFileSync(path.join(ENGINE, 'templates/HOW.md'), path.join(to, 'README.md'));
+  const how = path.join(to, 'HOW.md'); // a template may explain itself; the others share one page
+  if (!fs.existsSync(how)) fs.copyFileSync(path.join(ENGINE, 'templates/HOW.md'), how);
+  fs.renameSync(how, path.join(to, 'README.md'));
   const wanted = [],
     taken = new Set();
   for (const f of fs.readdirSync(to).filter((n) => n.endsWith('.js'))) {

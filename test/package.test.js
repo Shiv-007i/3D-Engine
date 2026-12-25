@@ -53,12 +53,18 @@ test('the reference in docs/runtime.md is as new as the code', () => {
   );
 });
 
+test('the page in docs/getting-started.md is the one in examples/first-page', () => {
+  const read = (f) => fs.readFileSync(path.join(ENGINE, f), 'utf8').replaceAll('\r\n', '\n').trim(),
+    guide = read('docs/getting-started.md');
+  for (const f of ['index.html', 'main.js']) assert.ok(guide.includes(read(`examples/first-page/${f}`)), f);
+});
+
 test('no page links to a file that is not there', () => {
   const pages = execFileSync('git', ['ls-files', '*.md', 'llms.txt'], { cwd: ENGINE, encoding: 'utf8' })
     .trim()
     .split('\n');
   for (const page of pages.filter((p) => fs.existsSync(path.join(ENGINE, p)))) {
-    const text = fs.readFileSync(path.join(ENGINE, page), 'utf8');
+    const text = fs.readFileSync(path.join(ENGINE, page), 'utf8').replace(/^```[^]*?^```/gm, ''); // code is no link
     const links = [
       ...text.matchAll(/\]\((?!https?:|#|mailto:)([^)\s#]+)/g),
       ...text.matchAll(/(?:src|href)="(?!https?:|#)([^"#]+)"/g),

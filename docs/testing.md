@@ -34,7 +34,7 @@ Speed on 25 December 2026, `node examples/demo/speed.mjs`, RTX 4050 laptop, 1902
 
 ## What was not checked, and known faults
 
-- One machine only, Windows and Chrome. No weak laptop, phone, Firefox or Safari. Below 45 pictures a second the demo lowers its resolution by itself.
+- Pictures and speed were judged on one laptop only, Windows with Chrome; GitHub's Linux computer runs the tests, without a graphics card. No weak laptop, no real phone, no Mac, no Firefox, no Safari. Below 45 pictures a second the demo lowers its resolution by itself.
 - The sheath and the drawn blade pass through walls, trunks and bushes; only his body is solid. Camellias are not solid.
 - The demo has no sound, no water and no enemies.
 - The open face is not in this film: he wears hat and mask. It is heavy, 120,000 triangles with hair.

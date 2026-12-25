@@ -132,7 +132,8 @@ export async function openEye() {
         await say('Emulation.setCPUThrottlingRate', { rate: slow.cpu });
       }
       const begin = Date.now();
-      await say('Page.navigate', { url });
+      const { errorText } = await say('Page.navigate', { url });
+      if (errorText) throw new Error(`nothing answers at ${url} (${errorText}). Is the server running?`);
       let ok = false;
       let broken = 0;
       while (

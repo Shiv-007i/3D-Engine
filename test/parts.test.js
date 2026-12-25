@@ -42,3 +42,9 @@ test('rooms: a wall keeps its openings free, every piece of furniture stands on 
   for (const k of ['bed', 'sofa', 'armchair', 'table', 'kitchen', 'island', 'bath', 'basin', 'toilet', 'shower', 'desk', 'shelf', 'wardrobe', 'rug', 'lamp', 'plant', 'tv', 'bike', 'bench', 'car']) { const b = new THREE.Box3().setFromObject(furniture(k), true); assert.ok(b.min.y > -0.03 && b.min.y < 0.45 && b.max.y < 2.4, `${k} ${b.min.y} ${b.max.y}`); } assert.throws(() => furniture('throne'), /no furniture/);
   assert.ok(Math.abs(sunAt(52.5, 172, 12).up - 60.9) < 0.3); assert.ok(sunAt(52.5, 355, 8).up < 1); assert.ok(sunAt(52.5, 80, 7).way[0] > 0.8, 'it rises in the east'); assert.ok(sunAt(-33, 355, 12).way[2] < 0, 'in Sydney it stands in the north');
 });
+
+test('can: every form is one high, stands on the ground and opens; a wrong name is told', async () => {
+  const doc = globalThis.document; globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) }) }) }; try { const { createCan, forms, slice, fruits, iceCube } = await import('../runtime/can.js');
+    for (const form of forms) { const c = createCan({ form, labels: [() => {}, () => {}] }); c.object.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(c.object, true); assert.ok(Math.abs(b.min.y) < 0.01 && Math.abs(b.max.y - 1) < 0.02 && Math.abs(b.max.x - c.radius) < 0.01, `${form} ${b.min.y} ${b.max.y}`); c.label(0, 1, 0.5); c.open(1); c.update(1); assert.throws(() => c.label(0, 5), /2 labels/); } for (const k of fruits) slice(k); iceCube(3); assert.throws(() => createCan({ form: 'barrel' }), /form is slim/); assert.throws(() => slice('banana'), /fruit is/);
+  } finally { globalThis.document = doc; }
+});

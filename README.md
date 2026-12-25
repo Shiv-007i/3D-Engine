@@ -36,6 +36,10 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
 
+**Drinks, food, cosmetics:** `node cli.mjs site soda`. A cold can whose flavour changes while you scroll: label and page along one and the same wavy edge. Printed aluminium, drops of dew that hang and run, slices of fruit, ice, a six-pack to fill: [`can.js`](runtime/can.js). You draw the label on an ordinary 2D canvas.
+
+![Pomp: three flavours, the opening, a six-pack](docs/proof/soda.webp)
+
 **Real estate:** `node cli.mjs site house`. A house with three furnished flats, built from [three floor plans](sites/house/plan.js). Lift the floors off, look into every room, move the hour and see where the true sun falls, in June or in December; at night the lamps go on. The sizes in the table are counted from the plan. Walls, windows, twenty kinds of furniture and the sun: [`rooms.js`](runtime/rooms.js).
 
 ![Hill Street 9: roof flat, middle flat by day and by night, December, phone](docs/proof/house.webp)
@@ -267,7 +271,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

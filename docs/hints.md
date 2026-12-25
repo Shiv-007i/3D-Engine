@@ -19,7 +19,7 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | It has it, use it | You put it together from its parts | It cannot; do not promise it |
 |---|---|---|
 | sea, sky, floating ships, lighthouse beam (`ocean.js`) | a whole ship: `hull` + boxes + `rail` + `rope` + `still` | a model from a photo or a sentence |
-| Japanese cups that break and are mended (`cup.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
+| Japanese cups that break and are mended (`cup.js`); cold cans, fruit, ice (`can.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
 | breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, flats and furniture from a floor plan: `rooms.js`; shops, streets from recipes: `building` | clothes that fit every body: only near the example |
 | studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js`; painted landscapes in 2.5D: `layers.js` | walking and running as good as a big game |
@@ -37,6 +37,13 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - On phones the words need plain ground: leave the lower 45 percent of the shot empty. A wide thing needs its own phone camera: `tall: { eye, look, lens }` in the shot.
 - Metal shows what stands round it. A side that is black mirrors nothing: give the studio a glowing wall there, `more: [[[0, 1, 7], 9, 3, 2.5, 0xffffff]]`.
 - A thing to choose and put together: `createChoices` (`configure.js`) gives real radio buttons, one state, the price, a link that carries the choice and a large picture to save. Let everything answer a choice at once: the thing, the colour of the page, a small movement.
+
+## Things in cans
+
+- `createCan` (`can.js`): draw the label on a 2D canvas, all the way round, the name twice. Three to five strong flat colours and one large word; the same colours on the page.
+- Cold sells: `can.wet(1)`. Turn the can slowly, or drops and metal look painted.
+- One change moves everything: `can.label(a, b, k)` and the paper of the page follow the same wavy edge.
+- What flies round (slices, ice, berries) stays on the side of the can, never before the words; let it leave when something louder happens.
 
 ## Rooms, flats, houses
 

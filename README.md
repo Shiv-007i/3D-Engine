@@ -36,6 +36,10 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
 
+**2.5D, for places, hotels, travel, books:** `node cli.mjs site cabin`. Fourteen flat paintings stand in real space, the camera walks between them, and scrolling moves the sun from the morning mist to the northern lights. The paintings hold light instead of colours, so one painting has every hour of the day. 19 draw calls, 6,000 triangles, no picture file: [`layers.js`](runtime/layers.js).
+
+![Tarn: one day at a cabin, painted by code](docs/proof/cabin.webp)
+
 **A whole small game:** `node cli.mjs site shoal`. Five hundred fish follow your hand out of the deep, up to the moon. Loading page, title, pause, end, keys, mouse, touch and gamepad come from the engine; the game itself is [a hundred lines](sites/shoal/main.js). `node cli.mjs new game my_game` copies it for you.
 
 ![Shoal: out of the dark, past the hunter, into the moonlight](docs/proof/shoal.webp)
@@ -259,7 +263,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

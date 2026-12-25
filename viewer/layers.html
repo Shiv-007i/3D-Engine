@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Layers</title><style>body{margin:0;overflow:hidden}</style><script type="module">
+// Looks at runtime/layers.js: ?mood=dawn|noon|evening|night&eye=x,y,z
+import * as THREE from 'three'; import { MOODS, LAYERS } from '../sites/cabin/world.js'; import { createLayers } from '../runtime/layers.js';
+const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); const scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 900), e = (q.get('eye') ?? '0,2.4,16').split(',').map(Number), l = (q.get('look') ?? '0,3.4,-20').split(',').map(Number); eye.position.set(...e); eye.lookAt(...l);
+const t0 = performance.now(), w = await createLayers({ layers: LAYERS, moods: MOODS }).paint(); scene.add(w.object); w.mood(q.get('mood') ?? 'dawn'); scene.updateMatrixWorld(); w.update(12, eye); const t1 = performance.now(); r.render(scene, eye); window.done = { painted_ms: Math.round(t1 - t0), calls: r.info.render.calls };
+</script>

@@ -1,6 +1,6 @@
 # Licences
 
-The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and the example sites `bowl`, `watch`, `keys`, `play`, `shoal` and `wanderer`, is under the MIT licence since 25 December 2026: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. Below is what comes from others, or is only used as a tool.
+The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). What goes into games and websites, `runtime/` and the example sites `bowl`, `watch`, `keys`, `cabin`, `play`, `shoal` and `wanderer`, is under the MIT licence since 25 December 2026: see [its text](../runtime/LICENSE). `runtime/vendor/` keeps its own notice. Below is what comes from others, or is only used as a tool.
 
 | What | Used for | Licence |
 |---|---|---|
@@ -23,6 +23,7 @@ The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). 
 | Zen Antique and Zen Kaku Gothic New, Latin letters only, from [Fontsource](https://fontsource.org) | the example website `wanderer` | SIL OFL 1.1 |
 | Dela Gothic One and Murecho, Latin letters only, from Fontsource | the example website `bowl` | SIL OFL 1.1 |
 | Big Shoulders Display and Barlow, Latin letters only, from Fontsource | the example website `watch` | SIL OFL 1.1 |
+| Caprasimo and Figtree, Latin letters only, from Fontsource | the example website `cabin` | SIL OFL 1.1 |
 | Pixelify Sans and Atkinson Hyperlegible, Latin letters only, from Fontsource | the example website `play` | SIL OFL 1.1 |
 | [Box3D](https://github.com/erincatto/box3d) at 804557e | `runtime/vendor/box3d/box3d.wasm`, compiled by us, its licence beside it | MIT |
 | [crashcat](https://github.com/isaac-mason/crashcat) 0.0.6 and its `mathcat` | `runtime/play.js` loads it; not copied into the repo | MIT |

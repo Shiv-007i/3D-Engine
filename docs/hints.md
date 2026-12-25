@@ -22,7 +22,7 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | Japanese cups that break and are mended (`cup.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
 | breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, shops, streets from recipes: `building` | clothes that fit every body: only near the example |
-| studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js` | walking and running as good as a big game |
+| studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js`; painted landscapes in 2.5D: `layers.js` | walking and running as good as a big game |
 | shoals of fish, flocks of birds, butterflies (`life.js`); smoke, spray, steam, dust, embers (`drift.js`) | trees, meadows, sword fighters from job files | sound |
 
 What is missing you build yourself with plain three.js. That is fine: the engine never stands in the way.
@@ -37,6 +37,14 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - On phones the words need plain ground: leave the lower 45 percent of the shot empty. A wide thing needs its own phone camera: `tall: { eye, look, lens }` in the shot.
 - Metal shows what stands round it. A side that is black mirrors nothing: give the studio a glowing wall there, `more: [[[0, 1, 7], 9, 3, 2.5, 0xffffff]]`.
 - A thing to choose and put together: `createChoices` (`configure.js`) gives real radio buttons, one state, the price, a link that carries the choice and a large picture to save. Let everything answer a choice at once: the thing, the colour of the page, a small movement.
+
+## A painted place in 2.5D
+
+- `createLayers` (`layers.js`): flat pictures, one behind the other, in metres. Take it for landscapes, places, stories, books, and when a page must be light as a feather. For things one turns in the hand take 3D.
+- Paint light, not colour: `tone(0.9)` is lit, `tone(0.1)` is shade, `tone(0.1, 1)` is a lit window. The mood gives the colours, so the same painting has morning and night.
+- Eight to fourteen layers: sky, two ridges (`haze` 0.7 and 0.6), far wood, near wood, **the thing** (`haze` under 0.2), reeds, bank, and near trees left and right as a frame. Hide every lower edge behind a `bank` that reaches far below the picture.
+- Walk: give each shot another place between the layers (`eye`), do not only slide them.
+- Words: dark on day skies, light at night, and at night a soft dark veil behind the menu.
 
 ## A cup that breaks and is mended
 

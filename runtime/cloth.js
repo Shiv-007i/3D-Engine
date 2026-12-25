@@ -2,7 +2,9 @@
 // Strips of one name are woven together into a sheet. The sheet has weight, keeps its size, catches the air and lies on the body.
 //   const cloth = createCloth(gltf.scene, { wind });  before any animation is played; wind: the one of wind.js, or none
 //   mixer.update(seconds); cloth.update(seconds);     every frame, in this order
-//   cloth.settle();                                   after the character was put somewhere else
+//   cloth.settle();                                   after the character was put somewhere else: hangs the cloth anew, 0.3 s in one piece
+//   await cloth.settleGently();                       the same in small slices, so that a page does not freeze; no update() until it is done
+//   cloth.carry();                                    turned or moved while nobody saw him: the cloth goes along as it hangs, at once
 import * as THREE from 'three';
 
 const PART = 1 / 240, ROUNDS = 5, FRAME = 1 / 60;
@@ -306,18 +308,28 @@ export function createCloth(root, { gravity = 7.5, breeze = 1.15, follow = 0.45,
     if (limbs.length) { stayBehind(); layer(); keepOut(); keepOut(); }      // whatever the threads pulled back in at the very end
   }
 
-  function settle() {
+  function hangNew() {
     root.updateWorldMatrix(true, true);
     readWalls(); readWalls(); readLimbs(); readLimbs();
     for (const a of anchors) { a.now.copy(a.bone.matrixWorld); a.was.copy(a.now); }
     for (const p of points) p.old.copy(p.x.copy(p.local).applyMatrix4(p.anchor.now));
-    for (let i = 0; i < 150; i++) frame(FRAME);
-    hangPlates(); show(0);
-    dress();
+  }
+  const hung = () => { hangPlates(); show(0); dress(); }, HANG = 150;
+  function settle() { hangNew(); for (let i = 0; i < HANG; i++) frame(FRAME); hung(); }
+  async function settleGently(slice = 8) {
+    hangNew(); let begin = performance.now();
+    for (let i = 0; i < HANG; i++) { frame(FRAME); if (performance.now() - begin > slice) { await new Promise((go) => setTimeout(go)); begin = performance.now(); } }
+    hung();
+  }
+  function carry() {
+    root.updateWorldMatrix(true, true); readWalls(); readWalls(); readLimbs(); readLimbs();
+    for (const a of anchors) { a.was.copy(a.now); a.now.copy(a.bone.matrixWorld); a.step.copy(a.was).invert().premultiply(a.now); a.was.copy(a.now); }
+    for (const p of points) { p.x.applyMatrix4(p.anchor.step); p.old.copy(p.x); }
+    hung();
   }
 
   return {
-    points, strips, settle,
+    points, strips, settle, settleGently, carry,
     update(seconds) {
       root.updateWorldMatrix(true, true);
       // put somewhere else, not walked there

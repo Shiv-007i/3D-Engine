@@ -3,7 +3,7 @@ name: 3d-engine
 description: >-
   Make 3D websites, browser games and game-ready 3D assets from short text files with one command, in any project folder.
   Websites whose 3D picture moves with scrolling; buildings, trees, forests, grass, anime characters with moving cloth, sword fighting, animation, wind;
-  the same 3D as pixel art, as an ink drawing, or as sprite sheets for 2D games.
+  the same 3D as pixel art, as a painting, as an ink drawing, or as sprite sheets for 2D games.
   Has a handbook on taste, light, shadow, colour, UV, cloth, pixel art, speed, prices, sword fights, bosses and movement of anything, and one list of outside repos: what to install, what not, how heavy.
   Use when a project needs a 3D or premium scroll website, a 3D or 2D-looking browser game, sprites, or a 3D building, prop, tree, character, animation, fight or boss, or when 3D looks flat, cheap or slow.
 ---
@@ -38,7 +38,7 @@ Choose one guide and read only that one:
 
 - **not sure which page:** `{ENGINE}/docs/handbook.md`, one line for each question
 - **a website with 3D:** `{ENGINE}/docs/web/idea.md`, then `{ENGINE}/docs/web/page.md`; before handing over `{ENGINE}/docs/web/numbers.md`; prices and contracts `{ENGINE}/docs/web/selling.md`
-- **pixel art, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`
+- **pixel art, brush strokes, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`
 - **flat, washed out, plastic, flickering; light, shadow, colour:** `{ENGINE}/docs/look/light.md`
 - **cloth, armour, materials, UV:** `{ENGINE}/docs/look/surfaces.md`
 - **a whole game, enemies that find their way, things that fall, or "why does it look cheap":** `{ENGINE}/docs/making-games.md`

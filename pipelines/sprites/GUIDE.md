@@ -11,4 +11,4 @@ Takes a finished character (yours, or an example of the engine) and draws it as 
 - **How:** `viewer/sprites.html` plays the movement with moving cloth, draws it at four times the size, takes the middle colour of each 4 x 4 points (not their mix, so edges stay hard), then palette, then a dark line outside. Light always comes from the upper left.
 - `foot` in the JSON is where he stands in the cell, from 0 to 1: put it on the ground of your game.
 - Row 0 looks at the camera; each next row the camera goes one step round him. With `ways=1` he is seen from the side and faces right; mirror the picture for left.
-- **Limits:** characters only. Needs Chrome or Edge. The JSON was checked for its shape, not yet loaded in Phaser. Look at a walk loop by eye: the cloak swings freely, so its last picture may not meet the first exactly.
+- **Limits:** characters only. Needs Chrome or Edge. Tried in Phaser 4.3, with light; not in Godot or PixiJS. Look at a walk loop by eye: the cloak swings freely, so its last picture may not meet the first exactly.

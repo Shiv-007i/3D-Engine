@@ -56,6 +56,6 @@ Never a shadow from a point light on a phone: it draws the scene six times.
 
 ## The last step of the picture
 
-`createLook(renderer, { style: 'film' })` does contrast, colour, tint, vignette, glow and grain in **one** pass: 0.6 ms at 1920 x 1080 on an RTX 4050 (ours, measured before the glow was added). Every separate pass costs again. Glow only on what really shines.
+`createLook(renderer, { style: 'film' })` does contrast, colour, tint, vignette, glow and grain in **one** pass: 0.7 ms at 1920 x 1080 on an RTX 4050 (ours). Every separate pass costs again. Glow only on what really shines.
 
 Sources: [Blender against Three.js, measured](https://paprika3d.com/docs/guides/threejs-looks-different-from-blender), [washed-out colours](https://www.akshaypachouri.com/blog/fix-threejs-washed-out-colors/), [shadows on phones](https://threejsresources.com/blog/three-js-shadows-mobile), [tone mapping compared](https://discourse.threejs.org/t/75204), [thin joints and baked corners](https://discourse.threejs.org/t/97444), [light settings](https://docs.mint.gg/guides/threejs-lighting-shadows-pbr-environment-maps-and-postprocessing-guide) (a seller's guide), [lightness bands](https://blog.makko.ai/value-structure-in-game-art/) (one studio's rule).

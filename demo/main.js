@@ -136,7 +136,7 @@ async function start() {
 
   // ---------- picture
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }), composer = new EffectComposer(renderer, target); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.6, 0.9)); composer.addPass(new OutputPass());
-  // ?look=pixel, ?look=ink or ?look=film: another style for the same world
+  // ?look=pixel, ?look=paint, ?look=ink or ?look=film: another style for the same world
   const styled = params.has('look') ? createLook(renderer, { style: params.get('look') }) : null, picture = (dt = 0) => (styled ? styled.render(scene, camera, dt) : composer.render());
   let ratio = Math.min(devicePixelRatio, 1.5);
   const size = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); styled?.size(innerWidth, innerHeight, ratio); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };

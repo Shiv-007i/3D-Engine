@@ -61,7 +61,7 @@ const stage = createStage({ canvas, update, shots: {
 | from page to page | the browser's own [View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) | |
 | a film that runs with scrolling | 100 to 200 WebP pictures on a canvas; draw only when the number changes | live 3D weighs less: it usually does |
 | a real place, scanned | [Spark](https://github.com/sparkjsdev/spark) and a splat file (Oryzo's: 3.1 MB) | you need to change its light |
-| film grain, vignette, soft glow | `createLook(renderer, { style: 'film' })`, one pass, 0.6 ms (ours) | it is visible as an effect |
+| film grain, vignette, soft glow | `createLook(renderer, { style: 'film' })`, one pass, 0.7 ms (ours) | it is visible as an effect |
 
 **Libraries:** none are needed for this. Lenis (smooth wheel) and GSAP (timelines) are good and well known; take them if a client's site has them already. For GSAP read the licence note in [all repos](../repos.md).
 

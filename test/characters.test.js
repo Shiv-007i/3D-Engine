@@ -39,6 +39,13 @@ for (const rate of [24, 60, 144]) test(`cloth lags behind, comes to rest and sta
   for (const s of cloth.strips.values()) s.points.slice(1).forEach((p, i) => assert.ok(Math.abs(p.x.distanceTo(s.points[i].x) - 0.2) < 0.01, 'it keeps its length'));
 });
 
+test('the cloth can be hung in slices, and carried along when nobody looks', async () => {
+  const a = cape(), b = cape(); a.cloth.settle(); let pauses = 0; const timer = setInterval(() => pauses++, 1); await b.cloth.settleGently(0); clearInterval(timer);
+  assert.ok(pauses > 5, 'others got their turn'); ends(a.cloth).forEach((p, i) => assert.ok(p.distanceTo(ends(b.cloth)[i]) < 1e-9, 'the same result'));
+  const before = ends(a.cloth).map((p) => a.root.worldToLocal(p.clone())); a.root.rotation.y = 2.5; a.root.position.x = 7; a.cloth.carry();
+  ends(a.cloth).forEach((p, i) => assert.ok(a.root.worldToLocal(p.clone()).distanceTo(before[i]) < 1e-6, 'it hangs as before'));
+});
+
 test('a long pause or a jump does not tear the cloth', () => {
   const { root, cloth } = cape();
   cloth.settle();

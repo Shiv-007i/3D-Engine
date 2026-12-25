@@ -36,6 +36,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | timelines for text and pages | [GSAP](https://github.com/greensock/GSAP) | `npm i gsap` | 6 | its own, free also for paid work. **Not for tools that let people build animations by clicking**; Webflow may end or change it | read |
 | sharp text inside the 3D scene | [troika-three-text](https://github.com/protectwise/troika) | `npm i troika-three-text` | 0.9 | MIT | read; much used |
 | a real place, scanned as a splat | [Spark](https://github.com/sparkjsdev/spark) | `npm i @sparkjsdev/spark` | 17 | MIT | read |
+| **a real 2D game** | [Phaser](https://github.com/phaserjs/phaser) 4 | `npm i phaser` | 122 (the game gets 0.4) | MIT | tried with our sprites and light |
 | 3D inside a React project | [React Three Fiber](https://github.com/pmndrs/react-three-fiber), [drei](https://github.com/pmndrs/drei) | `npm i @react-three/fiber @react-three/drei` | 2.4 and 1.8 | MIT | read; much used. Not needed without React |
 | 303 game sounds | [plinkfx](https://github.com/maximilianfeix/plinkfx) | `npm i plinkfx` | 0.5 | MIT, sounds CC0 | read |
 
@@ -48,6 +49,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [folio-2025](https://github.com/brunosimon/folio-2025) | a prize-winning site as a game: order of the game loop, packing | 289 | MIT |
 | [3d-world-building](https://github.com/haseeb090/3d-world-building) | **the best small find:** 6 stars, whole scroll sites made in code, 37 examples | 44 | MIT |
 | [threejs-hero-starter](https://github.com/vladosskins178/threejs-hero-starter) | poster first, less for phones, no build step | 0.7 | MIT |
+| [codrops-cinematic-scroll-animations](https://github.com/JosephASG/codrops-cinematic-scroll-animations) | camera and big letters by scrolling | 2.6 | MIT in its text |
 | [codrops-depth-gallery](https://github.com/houmahani/codrops-depth-gallery) | a gallery in depth whose background follows the mood | 29 | MIT |
 | [diorama](https://github.com/MasterKurosava/diorama) | 100 small effects in plain HTML | 10 | MIT |
 | [scroll-3d-cinematic-stack](https://github.com/omarkhandji-commits/scroll-3d-cinematic-stack), [brief2motion](https://github.com/qualixar/brief2motion) | a brief turned into scenes | 0.1 and 15 | MIT |
@@ -68,6 +70,8 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [three-realtime-rt](https://github.com/GoldwinXS/three-realtime-rt) | real reflected light in the browser | 8 | MIT |
 | [cortao.js](https://github.com/nilo-technologies/cortao.js), [gtao-kit](https://github.com/vibegameengine/gtao-kit) | new ways to darken corners | 0.7 and 0 | MIT |
 | [noctil](https://github.com/lupodevelop/noctil) | thousands of lamps | 2.4 | Apache-2.0 |
+| [three-lightmap-baker](https://github.com/Ibrahim-3d/three-lightmap-baker) | baked, bounced light worked out in the browser. Wants Three.js 0.185 | 40 | MIT |
+| [fabric-shading](https://github.com/elx3020/fabric-shading) | woven and knitted cloth in WebGPU, the finest we saw; early work | 0.9 | MIT |
 | [mesh](https://github.com/drawcall-ai/mesh) | joining a still scene and baking its light | 30 | MIT |
 | [tsl-hex-tiling](https://github.com/crapthings/tsl-hex-tiling) | ground that does not repeat | 14 | MIT |
 | [threejs-water-free](https://github.com/baditaflorin/threejs-water-free) | an ocean, and things that float | 0.1 | MIT |
@@ -80,6 +84,9 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 |---|---|---|---|
 | [SpriteKiln](https://github.com/LucasJRamos/spritekiln) | sprites from a text file, no 3D model needed; checks its own result. Needs Python 3.10 | 18 | code MIT, its show pictures all rights reserved |
 | [pixel-pipeline](https://github.com/sparkskevin96-cell/pixel-pipeline) | a model turned into sprites, gives itself bones | 1.6 | **none named: look only** |
+| [hd2d-world-builder](https://github.com/Return7-T/hd2d-world-builder) | **flat figures in a 3D world,** as an agent's skill: plan, walkable grey model, checks of the camera, Godot project. In Chinese | 3 | MIT |
+| [xprite-lighter](https://github.com/rhinoc/xprite-lighter) | light for sprites that somebody drew: `npm i @xprite/lighter` | npm 0.1 | MIT |
+| [RPGAtlas](https://github.com/DriftwoodGaming/RPGAtlas) | a maker for role-playing games | 38 | GPL-3.0 |
 | [aseprite-colorcard](https://github.com/zalix816/aseprite-colorcard) | colour ramps for pixel art | 0.1 | MIT |
 
 `node cli.mjs sprites` makes sheets from our own characters.
@@ -91,6 +98,8 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [juice](https://github.com/ch3aly-jpg/juice) | game feel in 400 lines | 6 | MIT |
 | [playable-game-skills](https://github.com/22nsuk/playable-game-skills), [gltf-gamedev-kit](https://github.com/pierrejochem/gltf-gamedev-kit) | how an agent tests its own game | 0.6 and 1.7 | MIT |
 | [zero-asset-3d-game](https://github.com/qianyiai/zero-asset-3d-game), [ashmaw-realm](https://github.com/shxwat/ashmaw-realm) | games under 1 MB with nothing loaded | 0 and 0.7 | MIT |
+| [net-forge](https://github.com/netnetdev/net-forge) | games for several players, made to be used by agents; bots test them | 20 | MIT |
+| [spider-simulator](https://github.com/marginsystems/spider-simulator) | a whole good-looking browser game made with agents, less for phones | 63 | MIT |
 | [godogen](https://github.com/htdt/godogen) | give an agent tools and traps, not orders | 0.1 | MIT |
 | [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | one page of plan; far too large for a small game | 2.3 | MIT |
 | [threejs-skills](https://github.com/CloudAI-X/threejs-skills) by CloudAI-X | **the one to trust for new Three.js names:** checked against 0.188 | 0.1 | MIT |

@@ -16,7 +16,7 @@
 | sharpness | at most 2 device pixels per pixel | above it nobody sees a difference, but the card does four times the work |
 | shadow picture | 1024, 2048 at most; drawn once if nothing moves | |
 
-Our example, finished build, on 25 December 2026: 1.9 MB after scrolling to the end, largest thing after 0.5 s on a slowed phone, nothing jumps, 6.9 ms a picture on a gaming laptop. **Its weak point:** starting the 3D blocks a slowed phone for 1.3 s in one piece. Not yet tried on a real phone.
+Our example, finished build, on 25 December 2026: 1.9 MB after scrolling to the end, largest thing after 0.5 s on a slowed phone, nothing jumps, 6.9 ms a picture on a gaming laptop. Starting the 3D blocks a slowed phone for 0.3 s at the longest. It was 1.3 s until we looked: not the graphics card but the cloth, worked out in one piece before the first picture. **Cut long work into slices of 8 ms and give the browser a turn between them.** Not yet tried on a real phone.
 
 ## What award sites really weigh
 

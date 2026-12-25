@@ -26,9 +26,10 @@ Speed on 25 December 2026, `node demo/speed.mjs`, RTX 4050 laptop, 1902 x 984: 4
 
 | Claim | How | Result |
 |---|---|---|
-| The site is quick | `node cli.mjs visit` on the finished build: laptop, slowed phone, no motion, no 3D | no problem named; 1.9 MB, 6.9 ms a picture on this laptop. Starting blocks the slowed phone for 1.3 s |
+| The site is quick | `node cli.mjs visit` on the finished build: laptop, slowed phone, no motion, no 3D | no problem named; 1.9 MB, 6.9 ms a picture on this laptop. Starting blocks the slowed phone for 0.3 s |
 | Pixel art does not crawl | the camera moves by quarters of a pixel, `viewer/looks.html?test=crawl` | 0 % of the pixels, 3.1 % without the method |
-| Styles are cheap | 1920 x 1080, `?test=cost` | film 0.6 ms, pixel 0.4, ink 0.9 |
+| Styles are cheap | 1920 x 1080, `?test=cost` | film 0.7 ms, pixel 0.4, ink 0.8, paint 2.6 |
+| Sprite sheets work in a real 2D engine | loaded in Phaser 4.3 with movement and light | no error |
 | Cloth detail is free enough | the demo with and without it | both reach the screen's 144 pictures a second |
 
 ## What was not checked, and known faults

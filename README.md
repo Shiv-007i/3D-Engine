@@ -94,9 +94,11 @@ Clothes fit bodies close to the example; other builds are not solved. Needs Blen
 
 ### The same world in another style
 
-One line changes the whole picture: film, pixel art, or ink on paper. Try `?look=pixel` or `?look=ink` behind the demo's address. [Code](runtime/look.js), [how it is done](docs/look/pixel-and-2d.md)
+One line changes the whole picture: film, pixel art, brush strokes, or ink on paper. Try `?look=pixel`, `?look=paint` or `?look=ink` behind the demo's address. [Code](runtime/look.js), [how it is done](docs/look/pixel-and-2d.md)
 
 ![The shrine as pixel art](docs/proof/pixel.webp)
+
+![The shrine as a painting](docs/proof/paint.webp)
 
 ### Sprite sheets for 2D games
 

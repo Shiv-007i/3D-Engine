@@ -1,9 +1,10 @@
 // The last step of every picture: how the whole thing looks. One pass, no library.
-//   const look = createLook(renderer, { style: 'film' });    film: for websites and films. pixel: real pixel art from 3D. ink: a drawing, for games that look 2D
+//   const look = createLook(renderer, { style: 'film' });    film: for websites and films. pixel: real pixel art from 3D. ink: a drawing, for games that look 2D. paint: brush strokes, as in painted backgrounds of anime films
 //   look.render(scene, camera, seconds);                     instead of renderer.render
 //   look.set({ grain: 0 });  look.size(width, height, ratio);
 // film   shade, light: colours the darks and the lights lean to. contrast, colour (saturation), vignette, grain, glow round bright things
 // pixel  high: rows of pixels, 180 to 360. palette: list of colours, or a name of PALETTES. dither 0 to 1. line: dark outline; edge: light inner edge. focus: metres to what must not shimmer
+// paint  brush: half the width of a stroke far away, in pixels; detail: how much of it near the eye, 0 to 1; focus: metres that stay fine. colour, canvas (weave), edge (darker rims on the dark side)
 // ink    line: width in pixels. tones: steps of light. hatch: strokes in the dark. dots: printed dots instead. paper: colour and grain of the sheet
 import * as THREE from 'three';
 
@@ -15,6 +16,7 @@ export const PALETTES = {
 const DEFAULTS = {
   film: { shade: '#1a2340', light: '#ffe2bd', tint: 0.25, contrast: 1.04, colour: 1.05, vignette: 0.24, grain: 0.03, glow: 0.35 },
   pixel: { high: 240, palette: 'dusk', dither: 0.5, line: 0.75, edge: 0.35, focus: 8 },
+  paint: { brush: 6, detail: 0.35, focus: 7, colour: 1.12, canvas: 0.05, edge: 0.5 },
   ink: { line: 1.6, tones: 4, hatch: 0.5, dots: 0, paper: '#f3e9d6', ink: '#17121c', wash: 0.85 },
 };
 const COMMON = `
@@ -49,6 +51,26 @@ const FINAL = {
       c+=bayer(cell+uWalk)*uDither*.13;
       vec3 best=c;float near=1e9;for(int i=0;i<32;i++){if(float(i)>=uColours)break;vec3 d=(uPalette[i]-c);d*=vec3(.55,.77,.4);float l=dot(d,d)+.35*pow(grey(uPalette[i])-grey(c),2.);if(l<near){near=l;best=uPalette[i];}}
       gl_FragColor=vec4(best,1.);}`,
+  // the picture is smoothed along its own lines, never across them (anisotropic Kuwahara filter, after Kyprianidis and others, 2009 to 2010)
+  paint: `uniform float uBrush,uDetail,uFocus,uColour,uCanvas,uEdge,uRatio;
+    vec3 low(vec3 c){return c/(1.+c);}
+    vec3 lean(vec2 uv,vec2 s){vec3 x=low(textureLod(tPicture,uv+vec2(s.x,0.),1.5).rgb)-low(textureLod(tPicture,uv-vec2(s.x,0.),1.5).rgb),y=low(textureLod(tPicture,uv+vec2(0.,s.y),1.5).rgb)-low(textureLod(tPicture,uv-vec2(0.,s.y),1.5).rgb);return vec3(dot(x,x),dot(y,y),dot(x,y));}
+    void main(){float d=deep(vUv),r=uBrush*uRatio*mix(uDetail,1.,smoothstep(uFocus*.7,uFocus*3.,d));vec2 px=1./uSize,s=px*(1.5+r*.35);
+      // which way do the lines run here, and how clearly
+      vec3 t=lean(vUv,s)*2.+lean(vUv+s*2.,s)+lean(vUv-s*2.,s)+lean(vUv+vec2(s.x,-s.y)*2.,s)+lean(vUv+vec2(-s.x,s.y)*2.,s);
+      float q=sqrt(max(0.,(t.x-t.y)*(t.x-t.y)+4.*t.z*t.z)),big=.5*(t.x+t.y+q),clear=q/(t.x+t.y+1e-5);vec2 along=vec2(-t.z,big-t.x);along=dot(along,along)>1e-9?normalize(along):vec2(0.,1.);
+      float longer=1.+clear;mat2 brush=mat2(along.x,along.y,-along.y,along.x);
+      vec3 m[8];vec3 v[8];float w[8];for(int k=0;k<8;k++){m[k]=vec3(0.);v[k]=vec3(0.);w[k]=0.;}
+      // eight slices of the stroke; the calmest one gives the colour
+      for(int j=-3;j<=3;j++)for(int i=-3;i<=3;i++){vec2 p=vec2(float(i),float(j))/3.;float l=dot(p,p);if(l>1.12)continue;vec2 o=brush*vec2(p.x*r*longer,p.y*r/longer);vec3 c=low(textureLod(tPicture,vUv+o*px,0.).rgb);float g=exp(-2.*l);
+        for(int k=0;k<8;k++){float a=float(k)*.785398,e=l<.001?.125:max(0.,dot(p/sqrt(l),vec2(cos(a),sin(a)))-.55)*g;m[k]+=c*e;v[k]+=c*c*e;w[k]+=e;}}
+      vec3 sum=vec3(0.);float all=0.;for(int k=0;k<8;k++){vec3 c=m[k]/w[k],u=abs(v[k]/w[k]-c*c);float a=1./(1.+pow(900.*(u.r+u.g+u.b),2.));sum+=c*a;all+=a;}
+      vec3 c=sum/all;gl_FragColor=vec4(c/max(vec3(.004),1.-c),1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      c=gl_FragColor.rgb;c=mix(vec3(grey(c)),c,uColour);
+      // colour gathers where a stroke ends, and the weave of the canvas shows through
+      float rim=smoothstep(.0,.12,grey(low(textureLod(tPicture,vUv,3.).rgb))-grey(sum/all));c*=1.-uEdge*.45*rim*smoothstep(.02,.2,sqrt(big));vec2 at=gl_FragCoord.xy/uRatio;c+=(sin(at.x*1.9)*sin(at.y*1.9)*.5+hash(floor(at))-.5)*uCanvas*.5;gl_FragColor=vec4(c,1.);}`,
   ink: `uniform vec3 uPaper,uInk;uniform float uLine,uTones,uHatch,uDots,uWash,uRatio;
     float blot(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
     void main(){vec2 at=gl_FragCoord.xy/uRatio;
@@ -74,7 +96,7 @@ export function createLook(renderer, { style = 'film', ...given } = {}) {
   const o = { ...DEFAULTS[style] }, u = { tPicture: { value: null }, tDepth: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uNearFar: { value: new THREE.Vector2(0.1, 100) }, uTime: { value: 0 }, uOrtho: { value: 0 }, uLow: { value: new THREE.Vector2(1, 1) }, uShift: { value: new THREE.Vector2() }, uWalk: { value: new THREE.Vector2() }, uRatio: { value: 1 } };
   const material = new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: COMMON + FINAL[style] });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material), flat = new THREE.Scene().add(quad), one = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
-  const picture = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: style === 'pixel' ? 0 : 4, minFilter: style === 'pixel' ? THREE.NearestFilter : style === 'film' ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: style === 'film', magFilter: style === 'pixel' ? THREE.NearestFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(1, 1) });
+  const small = style === 'film' || style === 'paint', picture = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: style === 'pixel' ? 0 : 4, minFilter: style === 'pixel' ? THREE.NearestFilter : small ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, generateMipmaps: small, magFilter: style === 'pixel' ? THREE.NearestFilter : THREE.LinearFilter, depthTexture: new THREE.DepthTexture(1, 1) });
   u.tPicture.value = picture.texture; u.tDepth.value = picture.depthTexture;
   let seconds = 0; const home = new THREE.Vector3(), step = new THREE.Vector3(), turn = new THREE.Quaternion();
 

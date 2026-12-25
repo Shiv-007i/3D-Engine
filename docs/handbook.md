@@ -10,8 +10,8 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | to know if a website is good enough to hand over | [Numbers and checklist](web/numbers.md) | `node cli.mjs visit <address>` |
 | prices, what juries count, what to hand over | [Selling](web/selling.md) | |
 | **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |
-| **a game or film in pixel art, or one that looks drawn** | [Pixel art, ink and 2D](look/pixel-and-2d.md) | `demo`, then `?look=pixel` or `?look=ink` |
-| **sprite sheets for a 2D game** | [Pixel art, ink and 2D](look/pixel-and-2d.md#sprite-sheets) | `node cli.mjs sprites crimson_ronin walk,slant` |
+| **a game or film in pixel art, painted, or drawn with ink** | [Pixel art, ink, paint and 2D](look/pixel-and-2d.md) | `demo`, then `?look=pixel`, `paint` or `ink` |
+| **sprite sheets for a 2D game** | [the same page](look/pixel-and-2d.md#sprite-sheets) | `node cli.mjs sprites crimson_ronin walk,slant` |
 | it looks flat, washed out, plastic, or it flickers | [Light, shadow and colour](look/light.md) | the table at its top |
 | cloth, armour, metal, skin, UV pictures | [Surfaces and UV](look/surfaces.md) | `runtime/fabric.js` |
 | hits, jumps and buttons that feel good | [Game feel](craft/game-feel.md) | |
@@ -27,5 +27,5 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 
 ## How far to trust it
 
-Written on 25 December 2026 from about 160 saved pages: measured award sites, makers' reports, forum threads, papers and repositories. Gemini workers read and summed them up; Claude wrote these pages, checked the claims that surprised it at the source, and tried what is marked **(ours)** in this engine.
+Written on 25 December 2026 from about 180 saved pages: measured award sites, makers' reports, forum threads, papers and repositories. Gemini workers read and summed them up; Claude wrote these pages, checked the claims that surprised it at the source, and tried what is marked **(ours)** in this engine.
 Many pages on this subject are advertisements. A number from a seller is marked as such. Reddit, Codrops and Medium refused automatic visits and X was seen only through search, so what is said there is missing here.

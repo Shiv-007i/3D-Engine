@@ -69,7 +69,7 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         white=clamp(white,0.,1.);vec3 foam=mix(uLow,uTop,.4)*.72+uSunColour*uPower*.17*(.55+.45*max(dot(n,uSunWay),0.));foam=mix(foam,vec3(dot(foam,vec3(.3,.5,.2))),.55)*1.45;      // paler and brighter than the sky, or it vanishes in the mirror at dusk
 
         // the lamp: a cone that lies on the water and glitters towards the eye
-        vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(min(lg*1.1,.5)+.03);foam+=lamp*.22;
+        vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(min(lg*1.3,.6)+.05*pow(max(dot(n,-l),0.),2.)*(.25+crest)+.003);foam+=lamp*.2;
         c=mix(c,foam,white*.9);float hz=1.-exp(-pow(vFar*uHaze,1.35));vec3 away=normalize(vec3(-v.x,.012,-v.z));c=mix(c,sky(away,0.),hz);if(!(c.r+c.g+c.b<1e4))c=uLow;gl_FragColor=vec4(clamp(c,0.,40.),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

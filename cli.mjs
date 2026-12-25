@@ -18,6 +18,7 @@ const HELP = `3d engine. Run from the project's folder:
   new site <id> [from]                       a whole 3D website in its own folder: npm install, npm run dev
   site [id]                  look at an example site of the engine
   poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
+  film <address> <out.mp4> [seconds=15] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1]   a real video of a page, a game or a film scene, picture by picture
   judge <address> [sheet]   all moments of a website or a game on one sheet, laptop and phone, with errors, the true cost of a picture, and freezes. A game plays itself with ?auto=1
   visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
   photo <address> [phone]    a picture of any web page, HTML and 3D, and the errors in it
@@ -77,6 +78,12 @@ async function main() {
     if (!rest[0]) throw new Error('poster needs the folder of a site. For example: poster my_shop');
     const made = await (await import('./sites/poster.mjs')).poster(path.resolve(project, rest[0])); process.exitCode = made.problems.length ? 1 : 0;
     return console.log(JSON.stringify(made));
+  }
+  if (command === 'film') {
+    if (!/^https?:/.test(rest[0] ?? '') || !/\.mp4$/.test(rest[1] ?? '')) throw new Error('film needs an address and a file. For example: film http://localhost:5173/ trailer.mp4 seconds=20 fps=60 size=1920x1080 scroll=0:0,3:0,18:1');
+    const settings = Object.fromEntries(rest.slice(2).map((r) => { const [k, ...v] = r.split('='); return [k, /^\d+(\.\d+)?$/.test(v.join('=')) ? +v.join('=') : v.join('=')]; }));
+    const made = await (await import('./shared/film.mjs')).film(rest[0], path.resolve(project, rest[1]), settings); process.exitCode = made.problems.length ? 1 : 0;
+    return console.log(JSON.stringify(made, null, 1));
   }
   if (command === 'judge') {
     if (!/^https?:/.test(rest[0] ?? '')) throw new Error('judge needs an address. For example: judge http://localhost:5173/ sheet.webp');

@@ -17,7 +17,7 @@ export async function openEye() {
   if (!fs.existsSync(file)) { chrome.kill(); throw new Error('Chrome did not start'); }
   await wait(50); const [port] = fs.readFileSync(file, 'utf8').split('\n');
 
-  async function photo(url, { width = 1440, height = 900, ratio = 1, phone = false, calm = false, ready = 'document.readyState==="complete"', then = '', ask = '', settle = 400, patience = 45, before = '', slow = null } = {}) {
+  async function open(url, { width = 1440, height = 900, ratio = 1, phone = false, calm = false, ready = 'document.readyState==="complete"', patience = 45, before = '', slow = null } = {}) {
     const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json(), ws = new WebSocket(tab.webSocketDebuggerUrl), waiting = new Map(), errors = []; let n = 0, bytes = 0;
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('no connection to Chrome')); });
     ws.onmessage = ({ data }) => {
@@ -28,6 +28,7 @@ export async function openEye() {
       if (m.method === 'Network.loadingFinished') bytes += m.params.encodedDataLength;
     };
     const say = (method, params = {}) => new Promise((r, j) => { waiting.set(++n, [r, j]); ws.send(JSON.stringify({ id: n, method, params })); }), run = async (expression) => { const r = await say('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+    const close = async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`).catch(() => {}); };
     try {
       await Promise.all(['Page', 'Runtime', 'Log', 'Network'].map((d) => say(`${d}.enable`)));
       await say('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: ratio, mobile: phone }); if (phone) await say('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -38,10 +39,16 @@ export async function openEye() {
       const begin = Date.now(); await say('Page.navigate', { url }); let ok = false;
       while (!ok && Date.now() - begin < patience * 1000) { await wait(120); ok = await run(`!!(${ready})`).catch(() => false); }
       const seconds = (Date.now() - begin) / 1000; if (!ok) errors.unshift(`not ready after ${patience} s`);
+      return { say, run, errors, close, seconds, size: () => +(bytes / 1e6).toFixed(2) };
+    } catch (e) { await close(); throw e; }
+  }
+  async function photo(url, { then = '', ask = '', settle = 400, ...options } = {}) {
+    const { say, run, errors, close, seconds, size } = await open(url, options);
+    try {
       if (then) await run(`(async()=>{${then}})()`); await wait(settle);
       const value = ask ? await run(ask) : undefined, { data } = await say('Page.captureScreenshot', { format: 'png' });
-      return { png: Buffer.from(data, 'base64'), errors: [...new Set(errors)], value, seconds: +seconds.toFixed(1), megabytes: +(bytes / 1e6).toFixed(2) };
-    } finally { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`).catch(() => {}); }
+      return { png: Buffer.from(data, 'base64'), errors: [...new Set(errors)], value, seconds: +seconds.toFixed(1), megabytes: size() };
+    } finally { await close(); }
   }
-  return { photo, async close() { const gone = new Promise((r) => chrome.once('exit', r)); chrome.kill(); await Promise.race([gone, wait(3000)]); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }); } catch { /* Windows lets go of it later */ } } };
+  return { photo, open, async close() { const gone = new Promise((r) => chrome.once('exit', r)); chrome.kill(); await Promise.race([gone, wait(3000)]); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }); } catch { /* Windows lets go of it later */ } } };
 }

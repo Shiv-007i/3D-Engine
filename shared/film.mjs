@@ -1,0 +1,35 @@
+// node cli.mjs film <address> <out.mp4> [seconds=15] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [music=file]      a real film of any website, game or scene, picture by picture
+// The page gets a clock of its own: it only goes on when a picture has been taken. So every picture is right and evenly spaced, however slow this computer is.
+// A page that has window.film = { length, seek(t) } (see runtime/timeline.js) is asked for each moment; any other page simply lives on by itself. scroll: second:part of the way down, joined smoothly.
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import sharp from 'sharp';
+import { openEye } from './photo.mjs';
+
+const CLOCK = `(()=>{let now=0,id=0;const start=Date.now(),frames=new Map(),timers=new Map(),RealDate=Date,later=window.setTimeout.bind(window);window.__real={later,raf:window.requestAnimationFrame.bind(window)};let held=false;
+  const pn=performance.now.bind(performance);performance.now=()=>held?now:pn();Date.now=()=>held?start+now:RealDate.prototype.getTime.call(new RealDate());
+  const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window),st=window.setTimeout.bind(window),ct=window.clearTimeout.bind(window),si=window.setInterval.bind(window),ci=window.clearInterval.bind(window);
+  window.requestAnimationFrame=f=>{const i=++id+1e6;frames.set(i,f);if(!held)raf(t=>{if(!held&&frames.delete(i))f(performance.now())});return i};window.cancelAnimationFrame=i=>{frames.delete(i);caf(i)};
+  window.setTimeout=(f,ms=0,...a)=>{if(typeof f!=='function')return st(f,ms);const i=++id+2e6;timers.set(i,{f:()=>f(...a),at:(held?now:pn())+ms});st(()=>{if(!held&&timers.has(i)){timers.delete(i);f(...a)}},ms);return i};window.clearTimeout=i=>{timers.delete(i);ct(i)};
+  window.setInterval=(f,ms=0,...a)=>{const i=++id+3e6,again=()=>{timers.set(i,{f:()=>{f(...a);again()},at:performance.now()+Math.max(4,ms)})};again();const r=si(()=>{if(!held&&timers.has(i))f(...a)},ms);timers.get(i).r=r;return i};window.clearInterval=i=>{timers.delete(i)};
+  window.__hold=()=>{now=pn();held=true};
+  window.__step=ms=>{const goal=now+ms;for(let n=0;n<500;n++){let first=null;for(const[i,t]of timers)if(t.at<=goal&&(!first||t.at<first[1].at))first=[i,t];if(!first)break;timers.delete(first[0]);now=Math.max(now,first[1].at);first[1].f()}now=goal;const list=[...frames.values()];frames.clear();for(const f of list)f(now);for(const a of document.getAnimations()){if(a.__at===undefined){a.__at=(a.currentTime??0);a.pause()}a.__at+=ms*(a.playbackRate||1);const end=a.effect?.getComputedTiming().endTime??Infinity;if(a.__at>=end)a.finish();else a.currentTime=a.__at}}})()`;
+
+export async function film(address, out, { seconds = 15, fps = 60, size = '1920x1080', scroll = '', music = '', quality = 16, from = 0 } = {}) {
+  const [width, height] = size.split('x').map(Number), eye = await openEye(), begin = Date.now(), keys = scroll ? String(scroll).split(',').map((k) => k.split(':').map(Number)) : null;
+  if (!(width > 0 && height > 0 && width % 2 === 0 && height % 2 === 0)) throw new Error(`film: size is width x height in even numbers, for example 1920x1080, not ${size}`);
+  try {
+    const page = await eye.open(address, { width, height, before: CLOCK, ready: 'window.ready||(document.readyState==="complete"&&performance.now()>7000)', patience: 40 }), own = await page.run('window.film?window.film.length:0');
+    const length = own ? Math.min(+seconds || own, own - from) : +seconds, count = Math.round(length * fps), sound = music ? ['-i', music, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : [];
+    const maker = spawn(process.env.FFMPEG ?? 'ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', ...sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(quality), '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out], { stdio: ['pipe', 'ignore', 'pipe'] });
+    let trouble = ''; maker.stderr.on('data', (d) => (trouble += d)); const done = new Promise((r, j) => { maker.on('error', () => j(new Error('film needs ffmpeg: https://ffmpeg.org (or set FFMPEG to its path)'))); maker.on('close', (code) => (code ? j(new Error(`ffmpeg: ${trouble.slice(-400)}`)) : r())); }); done.catch(() => {});
+    await page.run('window.__hold();1'); const looks = [], every = Math.max(1, Math.floor(count / 12)), ease = (k) => k * k * k * (k * (k * 6 - 15) + 10), at = (t) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const [a, b] = [keys[i], keys[i + 1] ?? keys[i]]; return a[1] + (b[1] - a[1]) * ease(Math.min(1, Math.max(0, (t - a[0]) / Math.max(0.001, b[0] - a[0])))); };
+    for (let i = 0; i < count; i++) {
+      const t = from + i / fps; if (keys) await page.run(`scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*${at(i / fps)},behavior:'instant'});1`); await page.run(own ? `Promise.resolve(window.film.seek(${t})).then(()=>1)` : `window.__step(${1000 / fps});1`);
+      const { data } = await page.say('Page.captureScreenshot', { format: 'jpeg', quality: 96, optimizeForSpeed: true }), jpg = Buffer.from(data, 'base64'); if (!maker.stdin.write(jpg)) await Promise.race([new Promise((r) => maker.stdin.once('drain', r)), done]); if (i % every === 0 && looks.length < 12) looks.push(jpg);
+    }
+    maker.stdin.end(); await done; const w = 480, h = Math.round(w * height / width), sheet = out.replace(/\.\w+$/, '') + '_sheet.webp';      // twelve moments, to be looked at: a film nobody looked at is not finished
+    await sharp({ create: { width: w * 4, height: h * 3, channels: 3, background: '#000' } }).composite(await Promise.all(looks.map(async (b, i) => ({ input: await sharp(b).resize(w, h).toBuffer(), left: i % 4 * w, top: Math.floor(i / 4) * h })))).webp({ quality: 84 }).toFile(sheet); await page.close();
+    return { film: path.resolve(out), sheet: path.resolve(sheet), seconds: +length.toFixed(2), fps, size, made_in_s: Math.round((Date.now() - begin) / 1000), status: page.errors.length ? 'needs_work' : 'ok', problems: page.errors };
+  } finally { await eye.close(); }
+}

@@ -41,6 +41,13 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - Gold needs movement to be gold: turn the cup slowly, or let a light pass by, while gold goes from 0 to 1. Come nearer in that moment.
 - Another `seed` breaks another way. Try three and take the most beautiful break.
 
+## A loading page and motion
+
+- `createCurtain` (`curtain.js`) at once, before anything heavy: `scene: 'horizon' | 'crack' | 'iris' | 'sheet'` or your own small drawing. Build everything inside `await curtain.step(weight, () => ...)`; the progress is then true. `await curtain.open({ during(k) { camera moves in } })` leads into the first picture and sets `window.ready`.
+- `createTimeline` for things that follow each other, `track` for one value along keys, `cue(i, n, k)` for groups that arrive one after the other, `EASE` for the right curves (`timeline.js`).
+- `createFilm({ camera, shots })` for opening shots and trailers: every shot has seconds, eye, look, lens. `node cli.mjs film <address> out.mp4` makes a real video of it, picture by picture, and a sheet of twelve moments. It films any other page too, with `scroll=0:0,3:0,12:1`.
+- Numbers for motion, loading pages, films: [motion.md](look/motion.md).
+
 ## A sea with ships
 
 - `ocean.float(ship, { long, wide, deep })` gives heave, roll, lean in turns, bow wave and wake. The bow looks along +x. Do not move the ship yourself: give `gas` and `helm`.

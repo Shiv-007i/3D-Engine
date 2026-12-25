@@ -46,29 +46,7 @@ Do not fetch these by hand; the pipelines do it once and keep them.
 
 Copy the files you need from `runtime/`. A game that is given to others with them must share its own source under the GPL.
 
-## 5. Ready-made things worth knowing
+## 5. Everything else
 
-Found by searching on 25 December 2026. **Only their pages and source were read, except where it says "run once".** Most are weeks old with few users. Read a tool before you start it, and ask the owner first.
-
-| Need | Project | Licence | What it offers | Mind |
-|---|---|---|---|---|
-| sounds | [plinkfx](https://github.com/maximilianfeix/plinkfx) | MIT, sounds CC0 | 303 game sounds as code for the browser: sword clash, draw and hit, steps on ten grounds, wind, fire, doors | `npm i plinkfx` |
-| sounds with settings | [foleykit](https://github.com/creatorops-studio/foleykit), [sfxwright](https://github.com/m4bwav/sfxwright) | MIT | steps, doors, swings from a line of settings | foleykit needs Rust on Windows, sfxwright Python |
-| ageing | [WeatherKit](https://github.com/LucasQ520/WeatherKit) | GPL-3.0 | worn edges, cracks, algae, lost plaster on wood, stone and plaster, in Blender 4.5 or later | its guide says that export to a game is not included: the result must be baked |
-| faults in a model | [agent-mesh-preflight](https://github.com/calverk/agent-mesh-preflight) | MIT | small gaps, open edges, surfaces that flicker; names the part; needs only Python. **Tried: not needed for buildings**, `cli.mjs faults` does it | on ten broken houses it found 3, ours 10; on the good one it made 88 remarks, 326,000 letters. It is made for gaps of a few millimetres and is good at those |
-| faults, with pictures | [glb-qa-studio](https://github.com/Pedro-Benitah/glb-qa-studio), [agent-threejs-turntable](https://github.com/gitRasheed/agent-threejs-turntable) | MIT | floating parts, broken pictures, a sheet from all sides | |
-| any model made fit for a game | [GLBForge](https://github.com/glbforge/glbforge) | MIT | far versions, small textures, a budget, a check of what changed | |
-| buildings from a short text | [glb-buildings-skill](https://github.com/hec-ovi/glb-buildings-skill) | MIT | floors as JSON, for agents | modern houses and towers |
-| old buildings, water, terrain | [blender-export-three.js skill](https://github.com/RNT56/agent-skill-blender-export-three.js) | MIT | farmhouse, teahouse, castle, textures, water, 40 traps | made for Blender 5.3 on a Mac |
-| building parts | [Quaternius Medieval Village](https://quaternius.com/packs/medievalvillagemegakit.html) | CC0 | over 300 walls, roofs, doors, stairs as glTF | European; 153 MB for the free set |
-
-## 6. Not without the owner's clear yes
-
-| What | Why |
-|---|---|
-| [RGBMocap](https://github.com/toyxyz/toyxyz_RGBMocap), [Kimodo](https://github.com/nv-tlabs/kimodo) | about 20 GB each; some models not for sale |
-| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) with models, [TRELLIS](https://github.com/microsoft/TRELLIS), [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | 3 GB and far more; TRELLIS wants 16 GB of graphics memory |
-| [ml-Inbetweener](https://github.com/lopezmauro/ml-Inbetweener) | not for projects that earn money |
-| [NeXus](https://insydium.ltd/products/nexus/) | paid |
-
-`node cli.mjs tools` prints the warnings in full. Why each was taken or left: [outside tools](outside-tools.md).
+**[All repos in one place](repos.md):** more than 90 projects, which to install, which only to read, which to leave alone, and how heavy each is.
+Never fetch anything over 1 GB, anything paid, or anything with a contract without the owner's clear yes.

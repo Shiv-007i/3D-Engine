@@ -16,9 +16,20 @@ The pictures come from `node demo/pictures.mjs`; `node demo/pictures.mjs 3 6 9` 
 | The film | played to its end in a test: every act, every shot | he ends on his knees before the hall |
 | Grass, wind, tools, clips, cloth, trees, buildings | their own tests | pass |
 
-Run them: `npm test`, 30 tests, some seconds. The robots found two faults while this was built: paper strips that blocked the steps, and a roll that ended inside a beam.
+Run them: `npm test`, about a minute. The robots found two faults while this was built: paper strips that blocked the steps, and a roll that ended inside a beam.
 
 Speed on 25 December 2026, `node demo/speed.mjs`, RTX 4050 laptop, 1902 x 984: 4.2 to 5.8 ms for a picture, about 1.8 ms for movement and cloth (more when the computer is busy): 130 to 165 pictures a second. The meadow costs about 1.2 ms of it, the trees 2 ms. 980,000 triangles, 158 draw calls.
+
+## Website, styles and sprites
+
+![The example site](site.webp)
+
+| Claim | How | Result |
+|---|---|---|
+| The site is quick | `node cli.mjs visit` on the finished build: laptop, slowed phone, no motion, no 3D | no problem named; 1.9 MB, 6.9 ms a picture on this laptop. Starting blocks the slowed phone for 1.3 s |
+| Pixel art does not crawl | the camera moves by quarters of a pixel, `viewer/looks.html?test=crawl` | 0 % of the pixels, 3.1 % without the method |
+| Styles are cheap | 1920 x 1080, `?test=cost` | film 0.6 ms, pixel 0.4, ink 0.9 |
+| Cloth detail is free enough | the demo with and without it | both reach the screen's 144 pictures a second |
 
 ## What was not checked, and known faults
 

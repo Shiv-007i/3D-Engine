@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { run as sprites } from '../pipelines/sprites/run.mjs';
+import { WARDROBE } from '../runtime/fabric.js';
+import { place } from '../runtime/stage.js';
+import { openEye } from '../shared/photo.mjs';
+import { BROWSER, serve } from '../shared/preview.mjs';
+import { newSite } from '../sites/new.mjs';
+
+test('the wardrobe names the same fields as the picture of the characters', () => {
+  const regions = JSON.parse(fs.readFileSync('pipelines/characters/regions.json', 'utf8'));
+  for (const [k, f] of Object.entries(WARDROBE)) assert.deepEqual(f.at, regions[k], k);
+});
+
+test('scrolling: the camera rests at every picture, never goes back, and reaches the end', () => {
+  const at = [400, 1400, 2400]; let last = -1;
+  for (let y = 0; y <= 3000; y += 5) { const p = place(at, y, 0.24); assert.ok(p >= last, `back at ${y}`); last = p; }
+  assert.equal(place(at, 0), 0); assert.equal(place(at, 9999), 2); assert.equal(place(at, 1400 + 230), 1); assert.equal(place(at, 1400 - 230), 1); assert.equal(place(at, 900), 0.5);
+});
+
+test('new site: a folder that stands on its own and never overwrites', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
+  try {
+    const made = newSite(dir, 'my_shop'), to = path.join(dir, 'my_shop');
+    for (const f of ['index.html', 'main.js', 'style.css', 'package.json', 'poster.webp', ...made.assets.map((a) => `public/${a}/${a}.glb`)]) assert.ok(fs.existsSync(path.join(to, f)), f);
+    for (const f of ['main.js', ...made.engine.map((e) => `engine/${e}`)]) for (const [, link] of fs.readFileSync(path.join(to, f), 'utf8').matchAll(/from '(\.[^']+)'/g)) assert.ok(fs.existsSync(path.resolve(to, path.dirname(f), link)), `${f} wants ${link}`);
+    assert.throws(() => newSite(dir, 'my_shop'), /exists already/); assert.throws(() => newSite(dir, 'other', 'nothing'), /no example site/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('sprites: wrong wishes are named before anything starts', async () => {
+  await assert.rejects(sprites('.', 'crimson_ronin', ['walk'], { hight: 64 }), /hight is not known/);
+  await assert.rejects(sprites('.', 'crimson_ronin', ['dance']), /no move dance/);
+  await assert.rejects(sprites('.', 'crimson_ronin', ['walk'], { palette: 'red' }), /palette is/);
+  await assert.rejects(sprites('.', 'nobody', ['walk']), /not made yet/);
+});
+
+// needs a browser that can draw; the machines of GitHub have none that is quick enough
+test('in a real browser: the example site on laptop and phone without an error, and pixel art that does not crawl', { skip: !BROWSER || !!process.env.CI }, async () => {
+  const [site, looks] = await Promise.all([serve('3d', 5251, 'sites/wanderer'), serve('3d', 5252)]), eye = await openEye();
+  try {
+    const live = 'document.documentElement.classList.contains("live")', at = `http://localhost:${site.config.server.port}/`;
+    const [laptop, phone, crawl] = await Promise.all([eye.photo(at, { ready: live }), eye.photo(at, { ready: live, width: 390, height: 844, phone: true, ask: 'document.documentElement.scrollWidth-innerWidth' }), eye.photo(`http://localhost:${looks.config.server.port}/looks.html?test=crawl`, { ready: 'document.title[0]==="{"', ask: 'JSON.parse(document.title)' })]);
+    assert.deepEqual([laptop.errors, phone.errors, crawl.errors], [[], [], []]); assert.ok(phone.value <= 1, `phone: ${phone.value} px too wide`);
+    assert.ok(crawl.value.crawl_snapped_percent < 0.3 && crawl.value.crawl_free_percent > 1, JSON.stringify(crawl.value));
+  } finally { await eye.close(); await Promise.all([site.close(), looks.close()]); }
+});

@@ -72,6 +72,8 @@ Half of these come from [godogen](https://github.com/htdt/godogen) (MIT), whose 
 
 ## What makes it look good (ours)
 
+More on each: [light](look/light.md), [surfaces](look/surfaces.md), [pixel art and ink](look/pixel-and-2d.md), [game feel](craft/game-feel.md).
+
 1. **Light before detail.** One low sun, soft baked light, coloured shadow. A plain house in good light beats a rich one in flat light.
 2. **Outline before texture.** Look at it small and black. If one cannot tell what it is, no texture helps.
 3. **Few materials, few colours, one accent.** Red only where the eye should go.

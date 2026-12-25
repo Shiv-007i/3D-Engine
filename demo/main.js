@@ -9,8 +9,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { anime } from '../runtime/anime.js';
 import { createCloth } from '../runtime/cloth.js';
 import { B } from '../runtime/combos.js';
+import { WARDROBE } from '../runtime/fabric.js';
 import { createForest, loadTree } from '../runtime/forest.js';
 import { createGrass, loadGrass } from '../runtime/grass.js';
+import { createLook } from '../runtime/look.js';
 import { createMotion } from '../runtime/motion.js';
 import { createPetals } from '../runtime/petals.js';
 import { createSlash } from '../runtime/slash.js';
@@ -28,7 +30,7 @@ async function start() {
   const [shrine, gate, lantern, body, meadow, ...trees] = await Promise.all([count(get('shrine_01')), count(get('torii_01')), count(get('lantern_01')), count(get('crimson_ronin')), count(loadGrass(loader, '/meadow/meadow')), ...KINDS.map((k) => count(loadTree(loader, `/${k}/${k}`)))]), steps = params.has('recorded') ? await (await fetch('/steps/steps.steps.bin')).arrayBuffer() : null;      // ?recorded: walks and runs as recorded people do, to compare
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NeutralToneMapping;
   document.body.prepend(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, 0.1, 500); scene.fog = new THREE.FogExp2(0xffb98c, 0.0105);
 
@@ -108,7 +110,7 @@ async function start() {
 
   // ---------- the samurai
   const model = body.scene, cloth = createCloth(model, { wind }), motion = createMotion(model, steps), hero = new Hero(solids, motion, START), show = new Show(hero), slash = createSlash();
-  anime(model, { sky: 0xd2cee4, ground: 0xb8987a }); scene.add(model, slash.mesh);
+  anime(model, { sky: 0xd2cee4, ground: 0xb8987a, fabric: params.has('plain') ? null : WARDROBE }); scene.add(model, slash.mesh);
 
   // ---------- keys
   const held = new Set(), pressed = new Set(), view = { yaw: 0, pitch: 0.16, back: 4.8, idle: 0 }; let playing = !params.has('play') && !params.has('free'), shown = null;
@@ -134,8 +136,10 @@ async function start() {
 
   // ---------- picture
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }), composer = new EffectComposer(renderer, target); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.6, 0.9)); composer.addPass(new OutputPass());
+  // ?look=pixel, ?look=ink or ?look=film: another style for the same world
+  const styled = params.has('look') ? createLook(renderer, { style: params.get('look') }) : null, picture = (dt = 0) => (styled ? styled.render(scene, camera, dt) : composer.render());
   let ratio = Math.min(devicePixelRatio, 1.5);
-  const size = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+  const size = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); styled?.size(innerWidth, innerHeight, ratio); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', size); size();
 
   const eye = new THREE.Vector3(), look = new THREE.Vector3(), aim = new THREE.Vector3(), spot = new THREE.Vector3(); let near = 1, clock = 0, hold = 0, shake = 0, knock = 1, punch = 0, wide = 0, duel = 0, turned = 0; const pivot = new THREE.Vector3(START.x, 1.4, START.z), ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -184,7 +188,7 @@ async function start() {
       for (const part of params.get('play').split(',')) { const [names, seconds] = part.split(':'); for (const k of names.split(/[+ ]/)) if (k !== '-') { held.add(k); pressed.add(k); if (k === 'KeyC') shown = showSolids(scene, solids, shown); } for (let t = 0; t < seconds; t += 1 / 60) step(1 / 60); held.clear(); }
       for (const k of ['yaw', 'pitch', 'back']) if (params.has(k)) view[k] = +params.get(k); view.idle = -1e9; for (let i = 0; i < 60; i++) film(1 / 60);
     }
-    $('keys').hidden = $('hint').hidden = true; around(); composer.render(); around(); composer.render();
+    $('keys').hidden = $('hint').hidden = true; around(); picture(); around(); picture();
     if (params.has('shot')) renderer.domElement.toBlob(async (picture) => { const next = await (await fetch('/__shot', { method: 'POST', headers: { 'content-type': 'image/png' }, body: picture })).text(); if (next) location.href = next; });
     return void (window.demo = { hero, view, camera });
   }
@@ -192,8 +196,8 @@ async function start() {
   // ?speed measures one picture after another, as fast as they come: node demo/speed.mjs
   if (params.has('speed')) {
     const gl = renderer.getContext(), wait = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, run = (f, n) => { f(); wait(); const t = performance.now(); for (let i = 0; i < n; i++) f(); wait(); return +((performance.now() - t) / n).toFixed(2); };
-    ratio = 1; size(); for (let t = 0; t < 14; t += 1 / 60) step(1 / 60); for (let i = 0; i < 30; i++) { around(); composer.render(); }
-    const all = () => { around(); composer.render(); }, out = { size: [innerWidth, innerHeight], picture_ms: run(all, 90), thinking_ms: run(() => step(1 / 60), 120) };
+    ratio = 1; size(); for (let t = 0; t < 14; t += 1 / 60) step(1 / 60); for (let i = 0; i < 30; i++) { around(); picture(); }
+    const all = () => { around(); picture(); }, out = { size: [innerWidth, innerHeight], picture_ms: run(all, 90), thinking_ms: run(() => step(1 / 60), 120) };
     for (const [name, list] of [['grass', [grass.group]], ['trees', forests.map((f) => f.group)], ['lamps', glow], ['shadows', [sun]]]) { const cast = name === 'shadows'; list.forEach((o) => { if (cast) o.castShadow = false; else o.visible = false; }); out[`without_${name}_ms`] = run(all, 60); list.forEach((o) => { if (cast) o.castShadow = true; else o.visible = true; }); all(); }
     renderer.info.autoReset = false; renderer.info.reset(); all(); Object.assign(out, { triangles: renderer.info.render.triangles, draw_calls: renderer.info.render.calls });
     await fetch('/__file', { method: 'POST', body: JSON.stringify(out) }); renderer.domElement.toBlob((b) => fetch('/__shot', { method: 'POST', headers: { 'content-type': 'image/png' }, body: b })); return;
@@ -201,7 +205,7 @@ async function start() {
   let last = performance.now(), slow = 0, frames = 0, since = last, fps = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
-    step(dt); around(); composer.render(); frames++;
+    step(dt); around(); picture(dt); frames++;
     if (now - since > 500) {
       fps = Math.round((frames * 1000) / (now - since)); since = now; frames = 0; $('info').textContent = playing ? '' : `${fps} pictures a second${shown ? `\nx ${hero.p.x.toFixed(1)}  y ${hero.p.y.toFixed(2)}  z ${hero.p.z.toFixed(1)}` : ''}`;
       // a weak machine gets a coarser picture instead of a slow one
@@ -209,7 +213,7 @@ async function start() {
     }
   }
   requestAnimationFrame(frame);
-  if (import.meta.env.DEV) window.demo = { hero, show, motion, view, camera, renderer, scene, grass, forests, step, draw() { around(); composer.render(); }, get fps() { return fps; } };
+  if (import.meta.env.DEV) window.demo = { hero, show, motion, view, camera, renderer, scene, grass, forests, step, draw() { around(); picture(); }, get fps() { return fps; } };
 }
 
 function showSolids(scene, solids, shown) {

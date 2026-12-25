@@ -1,6 +1,6 @@
 # 3D engine
 
-**Free, open tools that let an AI agent make 3D things for games: you say what you want, the agent writes a short text file, one command makes the model.**
+**Free, open tools that let an AI agent make 3D websites, games and films: you say what you want, the agent writes a short text file, one command makes it.**
 
 ![The playable proof](docs/proof/demo.webp)
 
@@ -81,6 +81,35 @@ Clothes fit bodies close to the example; other builds are not solved. Needs Blen
 
 ![Open faces](docs/proof/faces.webp)
 
+### Websites with 3D
+
+1. **An ordinary page** with real text, which people can read, search and use without any 3D.
+2. **A fixed 3D picture behind it.** Scrolling moves the camera from one resting place to the next; colours and light change with it. [Code](runtime/stage.js)
+3. **A photo studio** of soft lights that needs no download. [Code](runtime/studio.js)
+4. **Test:** `visit` scrolls through the page like a strict visitor, on a laptop, on a slow phone, without motion and without 3D, and names what is wrong.
+
+`node cli.mjs new site my_shop` copies the example into a folder that stands on its own: 1.9 MB with two figures. [How a page is built](docs/web/page.md)
+
+![The example site: six pictures, one figure, laptop and phone](docs/proof/site.webp)
+
+### The same world in another style
+
+One line changes the whole picture: film, pixel art, or ink on paper. Try `?look=pixel` or `?look=ink` behind the demo's address. [Code](runtime/look.js), [how it is done](docs/look/pixel-and-2d.md)
+
+![The shrine as pixel art](docs/proof/pixel.webp)
+
+### Sprite sheets for 2D games
+
+The 3D character walks, runs or strikes, and is drawn as small pictures from eight sides, with a second sheet for light: `node cli.mjs sprites crimson_ronin walk,slant palette=dusk`. [Guide](pipelines/sprites/GUIDE.md)
+
+![Above: a run from the side. Below: a walk from five of eight sides, a cut, a run, and the sheet for light](docs/proof/sprites.webp)
+
+### Cloth seen from near
+
+Threads, woven patterns, stitched seams, laced armour and lacquer are drawn by the shader in true centimetres. No picture is loaded, and it stays sharp at ten centimetres. [Code](runtime/fabric.js), [surfaces and UV](docs/look/surfaces.md)
+
+![Scarf, robe, laced shoulder plates, belt and cloak](docs/proof/cloth.webp)
+
 ### In the game
 
 [`runtime/`](runtime) holds what a Three.js game loads: moving cloth, one wind for everything, forests, grass, anime shading, sword light and petals.
@@ -99,6 +128,7 @@ git clone https://github.com/Shiv-007i/3D-Engine.git
 cd 3D-Engine
 npm ci --ignore-scripts
 node cli.mjs demo      # http://localhost:5200: a short film at a shrine; press any key and play yourself
+node cli.mjs site      # http://localhost:5201: the example website
 ```
 
 This needs only [Node.js](https://nodejs.org/) 22.12 or newer and a browser. Everything in the demo was made by the pipelines here.
@@ -127,13 +157,14 @@ node cli.mjs install    # lets Claude Code use the engine in every project
 | characters | Blender and its free MPFB add-on |
 | grass, outside plants | `node cli.mjs tools add procthreetree` (6 MB) |
 
-**Links, commands and sizes for everything, and what to leave alone: [What to download](docs/downloads.md).**
+**Every outside repo in one place, which to install, which not, and how heavy: [All repos](docs/repos.md).** Programs: [what to download](docs/downloads.md).
 
 `node cli.mjs tools` lists every outside tool we looked at, with size, licence and warnings. Nothing is fetched by itself.
 **Take one only if your project needs it.** RGBMocap (about 20 GB), ml-Inbetweener (not for projects that earn money) and NeXus (paid) are links only: ask the owner of the project first.
 
 ## Read more
 
+- **[Handbook](docs/handbook.md): what are you making? One line, one page.** Websites, light, colour, UV, cloth, pixel art, game feel, prices.
 - **Want to help or change something?** [The story so far](docs/story.md) first: what went wrong and what was already tried. AI agents: [AGENTS.md](AGENTS.md).
 - [How to make things move](docs/animation.md): a person, a car or a jet.
 - [The craft book](docs/craft/README.md): how the best games build sword fights, bosses, anime movement, effects, worlds and sound.

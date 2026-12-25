@@ -1,6 +1,7 @@
 // Shows a character: anime shading, moving cloth, and test poses that bend every joint the clothes must follow.
 import * as THREE from 'three';
 import { anime } from '../runtime/anime.js';
+import { WARDROBE } from '../runtime/fabric.js';
 import { createCloth } from '../runtime/cloth.js';
 import { createMoves } from '../runtime/moves.js';
 
@@ -39,7 +40,7 @@ export function showCharacter({ gltf, moves: clips, scene, sun, camera, controls
   const root = gltf.scene, turntable = new THREE.Group(), bones = {};
   turntable.add(root);
   scene.add(turntable);
-  anime(root, { sky: 0x9294b4, ground: 0x6f5340 });
+  anime(root, { sky: 0x9294b4, ground: 0x6f5340, fabric: params.has('plain') ? null : WARDROBE });
   root.traverse((o) => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
   root.updateWorldMatrix(true, true);
   const cloth = createCloth(root), moves = clips ? play(clips, root, params) : params.has('move') ? createMoves(root) : null, turn = new THREE.Quaternion(), old = new THREE.Quaternion(), above = new THREE.Quaternion();
@@ -63,6 +64,7 @@ export function showCharacter({ gltf, moves: clips, scene, sun, camera, controls
   camera.updateProjectionMatrix();
   controls.target.set(0, portrait ? 1.42 : 0.95, 0);
   controls.minDistance = 0.8;
+  if (params.get('view') === 'close') { const [y, z, t] = (params.get('eye') ?? '1.35,1,1.3').split(',').map(Number); camera.position.set(0, y, z); controls.target.y = t; }
   if (params.get('view') === 'near') { camera.position.set(0, 1.2, 2.9); controls.target.y = 1.05; }
   sun.color.set(0xffe2bd);
   sun.intensity = 3;

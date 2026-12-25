@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Sprites</title><style>body{margin:0;background:#334}canvas{image-rendering:pixelated}</style><script type="module">
+// Draws a character as a sheet of small pictures for 2D games: every row one direction, every column one moment. Used by: node cli.mjs sprites <character>
+// Drawn at four times the size and made small here, so that thin things do not break; hard edges, few colours, a dark outline, and a second sheet with the direction of every surface for light in 2D.
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { anime } from '../runtime/anime.js'; import { createCloth } from '../runtime/cloth.js'; import { PALETTES } from '../runtime/look.js'; import { createMotion } from '../runtime/motion.js';
+const q = new URLSearchParams(location.search), high = +q.get('high'), wide = +q.get('wide'), ways = +q.get('ways'), frames = +q.get('frames'), tilt = +q.get('tilt'), act = q.get('act'), K = 4;
+try {
+  const r = new THREE.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(wide * K, high * K); r.setClearColor(0, 0);
+  const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/${q.get('asset')}/${q.get('asset')}.glb`), scene = new THREE.Scene(), cloth = createCloth(model), motion = createMotion(model), sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
+  anime(model, { sky: 0x9aa3cf, ground: 0x6d5560, line: 0.004, warm: 0.2 }); scene.add(model, sun, sun.target);
+  const metres = +q.get('metres'), eye = new THREE.OrthographicCamera(-metres * wide / high / 2, metres * wide / high / 2, metres / 2, -metres / 2, 0.1, 40), a = THREE.MathUtils.degToRad(tilt), hub = new THREE.Vector3(), bearing = new THREE.MeshNormalMaterial(), kept = new Map();
+  const grid = [frames, ways], sheet = grid.map((n, i) => n * [wide, high][i]), make = () => { const c = document.createElement('canvas'); [c.width, c.height] = sheet; return c.getContext('2d', { willReadFrequently: true }); }, colour = make(), normal = make(), small = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); small.canvas.width = wide * K; small.canvas.height = high * K;
+  const list = !q.get('palette') ? null : (PALETTES[q.get('palette')] ?? q.get('palette').split(',')), pal = list?.map((h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; });
+  const speed = { stand: 0, walk: 1.5, run: 5.6 }[act], stride = { stand: 2.4, walk: 1.02, run: 0.62 }[act], cycle = speed !== undefined ? stride : 0.72, dt = 1 / 120;
+  const shrink = (data, flat) => { // the middle colour of the 16 fine points, not their mix: edges stay hard
+    const out = new Uint8ClampedArray(wide * high * 4);
+    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const p = []; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = ((y * K + j) * wide * K + x * K + i) * 4; if (data[o + 3] > 127) p.push(o); } const t = (y * wide + x) * 4; if (p.length < 7) continue; p.sort((m, n) => (data[m] * 2 + data[m + 1] * 3 + data[m + 2]) - (data[n] * 2 + data[n + 1] * 3 + data[n + 2])); const o = p[p.length >> 1]; let c = [data[o], data[o + 1], data[o + 2]]; if (pal && !flat) c = pal.reduce((b, v) => { const d = (v[0] - c[0]) ** 2 * 0.3 + (v[1] - c[1]) ** 2 * 0.59 + (v[2] - c[2]) ** 2 * 0.25; return d < b[0] ? [d, v] : b; }, [1e9, c])[1]; out.set([...c, 255], t); }
+    return out; };
+  const outline = (d) => { const o = new Uint8ClampedArray(d), dark = [18, 13, 24, 255]; for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const t = (y * wide + x) * 4; if (d[t + 3]) continue; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < wide && Y < high && d[(Y * wide + X) * 4 + 3]) { o.set(dark, t); break; } } } return o; };
+  const grab = () => { small.clearRect(0, 0, wide * K, high * K); small.drawImage(r.domElement, 0, 0); return small.getImageData(0, 0, wide * K, high * K).data; };
+  for (let w = 0; w < ways; w++) {
+    const turn = ways === 1 ? -Math.PI / 2 : w / ways * Math.PI * 2; let time = 0, z = 0; motion.sword.move = null; motion.phase = 0; motion.yaw = 0; motion.speed = speed ?? 0; motion.position.set(0, 0, 0); const step = () => { z += (speed ?? 0) * dt; time += dt; motion.position.z = z; motion.update(dt, time, () => 0); cloth.update(dt); };
+    step(); cloth.settle(); for (let i = 0; i < (speed ? 3 * Math.round(cycle / dt) : 120); i++) step(); if (speed === undefined) motion.attack(act);
+    for (let f = 0; f < frames; f++) {
+      hub.set(model.position.x, 0, speed === undefined ? 0 : z); if (speed === undefined) hub.set(0, 0, 0);
+      eye.position.set(hub.x + Math.sin(turn) * Math.cos(a) * 12, metres * 0.5 - 0.06 + Math.sin(a) * 12, hub.z + Math.cos(turn) * Math.cos(a) * 12); eye.lookAt(hub.x, metres * 0.5 - 0.06, hub.z); eye.updateMatrixWorld();
+      sun.position.copy(eye.position).add(new THREE.Vector3(-7, 9, 0).applyQuaternion(eye.quaternion)); sun.target.position.copy(hub);      // the light always comes from the upper left of the picture
+      r.render(scene, eye); colour.putImageData(new ImageData(outline(shrink(grab())), wide, high), f * wide, w * high);
+      model.traverse((m) => { if (m.isMesh) { kept.set(m, [m.material, m.visible]); m.material = bearing; if (m.name === 'line') m.visible = false; } }); r.render(scene, eye); normal.putImageData(new ImageData(shrink(grab(), true), wide, high), f * wide, w * high); for (const [m, [mat, v]] of kept) { m.material = mat; m.visible = v; }
+      for (let i = 0; i < Math.round(cycle / frames / dt); i++) step();
+    }
+  }
+  document.body.append(colour.canvas, normal.canvas); window.sheets = [colour, normal].map((c) => c.canvas.toDataURL('image/png')); window.seconds = cycle;
+} catch (e) { window.failed = e.stack ?? String(e); }
+</script>

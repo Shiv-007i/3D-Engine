@@ -1,5 +1,7 @@
 # Outside tools: what to use, what to skip, and why
 
+Only want to know whether to install something? [All repos in one place](repos.md). This page tells what happened when we tried them.
+
 Each tool was looked at on 25 December 2026. "Tried" means it was run on an RTX 4050 laptop; "read" means only its code, documents and licence were read. Sizes, versions and warnings are in `tools.json`; `node cli.mjs tools` prints them. **Take a tool only if your project needs it.**
 
 | Tool | Verdict | Licence | How far it was tested |

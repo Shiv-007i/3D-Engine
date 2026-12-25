@@ -1,10 +1,11 @@
 ---
 name: 3d-engine
 description: >-
-  Make game-ready 3D assets from short text files with one command, in any project folder, and build browser games with them.
-  Buildings, trees and forests, grass, anime-shaded characters with moving cloth, sword-fighter movement, animation clips, wind.
-  Also explains how the best sword fights, bosses, effects and movement of any kind (people, cars, jets, animals) are made.
-  Use when a project needs a 3D building, prop, tree, forest, character, animation, fight or boss made, or a 3D browser game with physics and enemies that find their way.
+  Make 3D websites, browser games and game-ready 3D assets from short text files with one command, in any project folder.
+  Websites whose 3D picture moves with scrolling; buildings, trees, forests, grass, anime characters with moving cloth, sword fighting, animation, wind;
+  the same 3D as pixel art, as an ink drawing, or as sprite sheets for 2D games.
+  Has a handbook on taste, light, shadow, colour, UV, cloth, pixel art, speed, prices, sword fights, bosses and movement of anything, and one list of outside repos: what to install, what not, how heavy.
+  Use when a project needs a 3D or premium scroll website, a 3D or 2D-looking browser game, sprites, or a 3D building, prop, tree, character, animation, fight or boss, or when 3D looks flat, cheap or slow.
 ---
 
 # 3D engine
@@ -22,6 +23,10 @@ node "{ENGINE}/cli.mjs" animation my_moves            make it
 node "{ENGINE}/cli.mjs" faults my_model.glb           what floats, stops short, flickers or has holes, in a few words
 node "{ENGINE}/cli.mjs" check                         what works on this computer
 node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes and warnings
+node "{ENGINE}/cli.mjs" new site my_shop              a whole 3D website in its own folder
+node "{ENGINE}/cli.mjs" visit <address>               tests a website: weight, speed, phone, no motion, no 3D
+node "{ENGINE}/cli.mjs" photo <address> [phone]       a picture of any page, and its errors
+node "{ENGINE}/cli.mjs" sprites my_hero walk,run      sheets of small pictures for a 2D game
 node "{ENGINE}/cli.mjs" view my_tree                  walk round it in the browser
 ```
 
@@ -31,6 +36,11 @@ Before changing a pipeline read `{ENGINE}/docs/story.md`: what was tried and why
 
 Choose one guide and read only that one:
 
+- **not sure which page:** `{ENGINE}/docs/handbook.md`, one line for each question
+- **a website with 3D:** `{ENGINE}/docs/web/idea.md`, then `{ENGINE}/docs/web/page.md`; before handing over `{ENGINE}/docs/web/numbers.md`; prices and contracts `{ENGINE}/docs/web/selling.md`
+- **pixel art, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`
+- **flat, washed out, plastic, flickering; light, shadow, colour:** `{ENGINE}/docs/look/light.md`
+- **cloth, armour, materials, UV:** `{ENGINE}/docs/look/surfaces.md`
 - **a whole game, enemies that find their way, things that fall, or "why does it look cheap":** `{ENGINE}/docs/making-games.md`
 - building, wall, gate, bridge, prop: `{ENGINE}/pipelines/buildings/GUIDE.md`
 - tree, forest: `{ENGINE}/pipelines/trees/GUIDE.md`
@@ -40,7 +50,7 @@ Choose one guide and read only that one:
 - movement of a person who does not fight: `{ENGINE}/docs/animation.md`, then `{ENGINE}/pipelines/animations/GUIDE.md`
 - movement of anything else (car, jet, animal, door, camera): `{ENGINE}/docs/animation.md`. There is no pipeline for these; it says which way to make them
 - designing a fight, a boss, an effect, a world or the sound of a hit: `{ENGINE}/docs/craft/README.md` first, then only the one page it names. Open `docs/craft/notes/` only for a detail
-- **what must be downloaded, from where, and what must not:** `{ENGINE}/docs/downloads.md`
+- **any repo from outside, install or not, how heavy:** `{ENGINE}/docs/repos.md`. Programs such as Blender: `{ENGINE}/docs/downloads.md`
 - simulated garments, realistic hair, or any outside tool, and lessons for big worlds: `{ENGINE}/docs/outside-tools.md` (what was tried, what to skip, licence traps)
 
 ## Rules that keep it cheap
@@ -51,4 +61,4 @@ Choose one guide and read only that one:
 4. Never print mesh data. Start from the nearest example, not from nothing.
 5. **Outside tools only if this project needs them.** Read the tool's warning in `cli.mjs tools` first. Never fetch RGBMocap (about 20 GB) or use ml-Inbetweener (not for projects that earn money) without a clear yes from the owner.
 6. Record every outside texture or model with its licence.
-7. The engine is GPL-3.0-or-later. Models made with it belong to the user. Before you put files from `runtime/` into a game, tell the user that a game given to others must then share its source under the GPL too.
+7. The engine is GPL-3.0-or-later. Models made with it belong to the user. Before you put files from `runtime/` into a game or website, tell the user that what is given to others, or sent to visitors, must then share its source under the GPL too.

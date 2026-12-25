@@ -89,10 +89,19 @@ The finder for faults was meant to be tested on houses broken on purpose. Before
 
 Five tools were written up as missing after one quick search. The owner asked: are you sure? A proper search found something for every one of them, and one was here all along: the engine had not "seven textures", it can use all 878 of Poly Haven by name. **Before you call something missing, search in the words of the people who would have built it, and read your own code.**
 
+## Websites, pixels and cloth
+
+- **Still pictures first, movement second.** All six scenes of the example site were photographed on laptop and phone before the scrolling was judged. That showed what no test had: a giant name behind the headline, text over a figure, a hat under the menu.
+- **The photographer can be wrong too.** Headlines once lay under the menu, but only in the picture: the page keeps a distance for menu links, and the script had scrolled as if by a link. Check how a fault was seen before repairing it.
+- **Dither must stick to the world.** Stuck to the glass, the dots swim over everything as soon as the camera moves. Camera in whole pixels: 3.1 % of the pixels crawled without, none with.
+- **Strong bumps glitter.** The laced armour looked best with half the bump and half the shine that seemed right close up.
+- **A sprite is not a small picture of a large one.** Mixing 16 points into one gives mud. Taking their middle colour keeps hard edges.
+- **The best finds had six stars.** Popular collections often lead to a paid service; a small repo by one person showed whole sites. But read the licence first: some of the finest have none.
+
 ## Still open
 
 - Villagers: the open face is too heavy for a crowd, and there is one face shape.
 - One set of textures for a whole village instead of one for each house.
-- Water, height fog, sound. Music might come from ACE-Step, sounds from [plinkfx](downloads.md).
+- Water, height fog, sound. Music might come from ACE-Step, sounds from [plinkfx](repos.md).
 
 - A weak laptop and a phone were never tried.

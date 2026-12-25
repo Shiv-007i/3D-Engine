@@ -1,0 +1,31 @@
+# Handbook: look it up here first
+
+For AI agents and people. **Find your line, open that one page, close it again.** No page is longer than a few minutes; none needs another one first.
+
+## What are you making?
+
+| You want | Read | Start with |
+|---|---|---|
+| **a website with 3D** that a client pays for | [The idea and the taste](web/idea.md), then [the page](web/page.md) | `node cli.mjs new site my_shop` |
+| to know if a website is good enough to hand over | [Numbers and checklist](web/numbers.md) | `node cli.mjs visit <address>` |
+| prices, what juries count, what to hand over | [Selling](web/selling.md) | |
+| **a 3D game** | [Making games](making-games.md) | `node cli.mjs demo` |
+| **a game or film in pixel art, or one that looks drawn** | [Pixel art, ink and 2D](look/pixel-and-2d.md) | `demo`, then `?look=pixel` or `?look=ink` |
+| **sprite sheets for a 2D game** | [Pixel art, ink and 2D](look/pixel-and-2d.md#sprite-sheets) | `node cli.mjs sprites crimson_ronin walk,slant` |
+| it looks flat, washed out, plastic, or it flickers | [Light, shadow and colour](look/light.md) | the table at its top |
+| cloth, armour, metal, skin, UV pictures | [Surfaces and UV](look/surfaces.md) | `runtime/fabric.js` |
+| hits, jumps and buttons that feel good | [Game feel](craft/game-feel.md) | |
+| a sword fight, a boss, an effect, a big world, sound | [The craft book](craft/README.md) | |
+| a building, tree, person, meadow, movement | the guide of that pipeline, see [SKILL.md](../SKILL.md) | |
+| **a tool or repo from outside: install it or not, how heavy** | [All repos in one place](repos.md) | |
+
+## Three rules for everything
+
+1. **Look at pictures, not at code.** `node cli.mjs photo <address>` shows a page as a visitor sees it, laptop or `phone`. List all faults, repair them together, look again.
+2. **One idea, few colours, few things, each done to the end.** Every weak result we made had too much in it, not too little.
+3. **Measure before you repair speed.** Guess and you will repair the wrong thing.
+
+## How far to trust it
+
+Written on 25 December 2026 from about 160 saved pages: measured award sites, makers' reports, forum threads, papers and repositories. Gemini workers read and summed them up; Claude wrote these pages, checked the claims that surprised it at the source, and tried what is marked **(ours)** in this engine.
+Many pages on this subject are advertisements. A number from a seller is marked as such. Reddit, Codrops and Medium refused automatic visits and X was seen only through search, so what is said there is missing here.

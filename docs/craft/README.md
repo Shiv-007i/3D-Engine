@@ -11,6 +11,7 @@ How the best sword games are made, for people and AI agents who build one in a b
 | anything, and you want to see one that works | [Browser games to study](games-to-study.md): play Shinobi Duel first |
 | movement that looks hand-drawn | [Anime movement](anime-motion.md) |
 | cuts, sparks, trails, elements | [Effects](effects.md) |
+| a jump, a button, a hit that feels good | [Game feel](game-feel.md) |
 | a landscape, or a game that is too slow | [Worlds and speed](worlds-and-speed.md) |
 | sounds and boss music | [Sound](sound.md) |
 

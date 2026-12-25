@@ -14,6 +14,11 @@ const HELP = `3d engine. Run from the project's folder:
   character <id>             make 3d/characters/<id>.json
   animation <id>             make 3d/animations/<id>.json (needs its character)
   new building|tree|grass|character|animation <id> [from]   start a new one from an example
+  sprites <character> [moves] [setting=value ...]   sheets of small pictures for 2D games: walk,run,stand or a sword move; high=64 ways=8 frames=8 palette=dusk
+  new site <id> [from]                       a whole 3D website in its own folder: npm install, npm run dev
+  site [id]                  look at an example site of the engine
+  visit <address>            tests a website like a strict visitor: weight, speed, scrolling, phone, no motion, no 3D
+  photo <address> [phone]    a picture of any web page, HTML and 3D, and the errors in it
   list                       examples to start from
   view [id]                  walk round the finished assets in the browser
   demo                       play the proof: house, trees and ronin together
@@ -29,7 +34,11 @@ const examples = (kind) => fs.readdirSync(path.join(ENGINE, '3d', kind)).filter(
 
 async function main() {
   if (KINDS[command]) return (await import(`./pipelines/${KINDS[command]}/run.mjs`)).run(project, named(rest[0]));
-  if (command === 'list') return Object.entries(KINDS).forEach(([k, dir]) => console.log(`${k}: ${examples(dir).join(', ')}`));
+  if (command === 'list') return [...Object.entries(KINDS).map(([k, dir]) => `${k}: ${examples(dir).join(', ')}`), `site: ${(await import('./sites/new.mjs')).sites().join(', ')}`].forEach((l) => console.log(l));
+  if (command === 'new' && rest[0] === 'site') {
+    const { newSite } = await import('./sites/new.mjs');
+    return console.log(JSON.stringify({ ...newSite(project, named(rest[1]), rest[2]), next: `cd ${rest[1]}, npm install --ignore-scripts, npm run dev` }));
+  }
   if (command === 'new') {
     const dir = KINDS[rest[0]];
     if (!dir) throw new Error(`new needs a kind: ${Object.keys(KINDS).join(', ')}. For example: new tree my_tree`);
@@ -51,6 +60,30 @@ async function main() {
     const { serve } = await import('./shared/preview.mjs');
     const server = await serve(path.join(project, '3d'), 5190);
     return console.log(`http://localhost:${server.config.server.port}/?asset=${named(rest[0] ?? fs.readdirSync(path.join(project, '3d/out'))[0])}`);
+  }
+  if (command === 'site') {
+    const { serve } = await import('./shared/preview.mjs'), { sites } = await import('./sites/new.mjs'), id = rest[0] ?? sites()[0];
+    if (!sites().includes(id)) throw new Error(`no example site ${id}; there are: ${sites().join(', ')}`);
+    const server = await serve(path.join(ENGINE, '3d'), 5201, `sites/${id}`);
+    return console.log(`http://localhost:${server.config.server.port}/`);
+  }
+  if (command === 'sprites') {
+    const moves = rest.slice(1).filter((a) => !a.includes('=')).join(',') || 'stand,walk,run', settings = Object.fromEntries(rest.filter((a) => a.includes('=')).map((a) => a.split('=')));
+    return (await import('./pipelines/sprites/run.mjs')).run(project, named(rest[0]), moves.split(','), settings);
+  }
+  if (command === 'visit') {
+    if (!/^https?:/.test(rest[0] ?? '')) throw new Error('visit needs an address. For example: visit http://localhost:4173/');
+    const seen = await (await import('./shared/visit.mjs')).visit(rest[0]); process.exitCode = seen.problems.length ? 1 : 0;
+    return console.log(JSON.stringify(seen, null, 1));
+  }
+  if (command === 'photo') {
+    if (!/^https?:/.test(rest[0] ?? '')) throw new Error('photo needs an address. For example: photo http://localhost:5173/ phone');
+    const { openEye } = await import('./shared/photo.mjs'), eye = await openEye(), phone = rest[1] === 'phone';
+    try {
+      const { png, ...more } = await eye.photo(rest[0], phone ? { width: 390, height: 844, ratio: 2, phone, settle: 2500 } : { settle: 2500 }), file = path.join(project, `photo${phone ? '-phone' : ''}.png`);
+      fs.writeFileSync(file, png); console.log(JSON.stringify({ picture: slashes(file), ...more })); process.exitCode = more.errors.length ? 1 : 0;
+    } finally { await eye.close(); }
+    return;
   }
   if (command === 'demo') {
     const { serve } = await import('./shared/preview.mjs');

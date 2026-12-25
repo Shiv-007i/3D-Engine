@@ -9,7 +9,7 @@ const SPY = `(()=>{const S=window.__cost={ms:[],calls:[],tris:[],gl:[]};let c=0,
 const WAIT = 'const W=ms=>new Promise(r=>setTimeout(r,ms)),far=document.documentElement.scrollHeight-innerHeight;', GO = (part) => `${WAIT}for(let k=1;k<=30;k++){scrollTo({top:far*${part}*k/30,behavior:'instant'});await W(16)}await W(1600);`;
 const at = (list, part) => [...list].sort((a, b) => a - b)[Math.floor(list.length * part)] ?? 0;
 
-export async function judge(address, sheet = 'judge.webp', { ready = 'window.ready||window.__ready||document.readyState==="complete"', times = [6, 20, 45] } = {}) {
+export async function judge(address, sheet = 'judge.webp', { ready = 'window.ready||(document.readyState==="complete"&&performance.now()>9000)', times = [6, 20, 45] } = {}) {
   const url = new URL(address), eyes = await Promise.all([openEye(), openEye()]), shots = [], problems = new Set(), phone = { width: 390, height: 844, ratio: 2, phone: true };
   const shot = async (eye, order, link, options) => { const r = await eye.photo(link, { width: 1440, height: 900, ready, patience: 25, settle: 300, ...options }); for (const e of r.errors) problems.add(e.slice(0, 400)); shots.push({ order, png: r.png, tall: !!options.phone }); return r; };
   try {

@@ -4,7 +4,7 @@
 //   const stage = createStage({ canvas, shots: { hero: { eye: [0, 1.4, 4], look: [0, 1, 0], lens: 30, side: 'left' } }, update(dt, now) {} , draw() {} });
 //   await stage.start(scene);
 // shot   eye, look: metres. lens: angle of view, 20 long to 60 wide. side: where the text stands; the subject moves to the other side. via: points the camera passes on its way here
-//        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ...
+//        anything else that is a number, a list of numbers or a '#colour' is blended too and handed to update(): now.turn, now.back ... Missing in a shot: it keeps the value of the shot before
 // only   stage.only(object, 'gallery', 'contact'): the object is drawn only near these pictures, so it never stands in the background of another one
 // rest   0 to 0.45: the part of the way at each end where the camera stands still, so that people can read
 import * as THREE from 'three';
@@ -25,7 +25,8 @@ export function createStage({ canvas, shots, update = () => {}, draw = null, ren
   if (!parts.length) throw new Error('stage: the page has no section with data-shot');
   for (const n of names) if (!shots[n]) throw new Error(`stage: data-shot="${n}" has no shot; there are ${Object.keys(shots).join(', ')}`);
   const list = names.map((n) => ({ lens: 32, side: 'middle', ...shots[n] })), extra = [...new Set(list.flatMap(Object.keys))].filter((k) => !own.has(k));
-  for (const k of extra) if (list.some((s) => !(k in s))) throw new Error(`stage: ${k} must stand in every shot, or in none`);
+  // a number that is missing in a shot stays as it was in the one before; before its first shot it already has the first value
+  for (const k of extra) { let last = list.find((s) => k in s)[k]; for (const s of list) { if (k in s) last = s[k]; else s[k] = last; } }
   const V = (a) => new THREE.Vector3(...a), ways = list.slice(1).map((s, i) => { const p = [V(list[i].eye), ...(s.via ?? []).map(V), V(s.eye)]; return p.length > 2 ? new THREE.CatmullRomCurve3(p, false, 'centripetal') : new THREE.LineCurve3(...p); });
   const values = list.map((s) => Object.fromEntries(extra.map((k) => [k, read(s[k])])));
 

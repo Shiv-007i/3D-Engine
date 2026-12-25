@@ -50,11 +50,11 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         n=normalize(n);float J=jx*jz-jm*jm,near=exp(-vFar*.012),mid=exp(-vFar*.0035);
         vec2 w=uDrift*uTime,r=ripple(vFlat-w*.9,.55,0.)*.055*mid+ripple(vFlat*mat2(.8,.6,-.6,.8)-w*1.5,1.7,3.)*.05*mid+ripple(vFlat*mat2(.6,-.8,.8,.6)-w*2.1,5.1,7.)*.05*near;n=normalize(n+vec3(r.x,0.,r.y)*(.55+uWind*.055));
         vec3 v=normalize(cameraPosition-vAt);float face=max(dot(n,v),0.);if(dot(n,v)<.04){n=normalize(n+v*(.04-dot(n,v)));face=.04;}
-        float rough=mix(.03,.32,1.-exp(-vFar*.004)),fresnel=.02+.98*pow(1.-face,5.)*(1.-rough*.75);
+        float rough=mix(.03,.32,1.-exp(-vFar*.004)),fresnel=.02+.98*pow(max(1.-face,0.),5.)*(1.-rough*.75);
         vec3 m=reflect(-v,n);m.y=abs(m.y);vec3 mirror=sky(normalize(m+vec3(0.,rough*.35,0.)),.55);
         // light that comes through the thin top of a wave, seen against the sun
         float crest=clamp(vAt.y*.32/(uWind*.11)+.32,0.,1.5),through=pow(max(dot(v,-uSunWay)*.5+.5,0.),3.)*crest*crest;
-        vec3 body=uDeep+uShine*(through*.85*min(1.3,uPower*.6)+.075*crest*min(1.,uPower)+pow(1.-face,2.)*.05*min(1.,uPower));vec3 c=mix(body,mirror,fresnel);
+        vec3 body=uDeep+uShine*(through*.85*min(1.3,uPower*.6)+.075*crest*min(1.,uPower)+pow(max(1.-face,0.),2.)*.05*min(1.,uPower));vec3 c=mix(body,mirror,fresnel);
         // the path of sun or moon: many small mirrors, wider far away
         vec3 h=normalize(uSunWay+v);float nh=max(dot(n,h),0.),a2=pow(.045+rough*.5,2.),gl=a2/(3.14159*pow(nh*nh*(a2-1.)+1.,2.));c+=uSunColour*uPower*min(gl*.055,7.)*smoothstep(-.05,.12,uSunWay.y);
         // foam: on crests that break, in streaks along the wind, round the hull and in the trail
@@ -63,11 +63,13 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
         if(uHullOn>.5){vec2 d=vFlat-uHull.xy,q=vec2(dot(d,uHullWay),dot(d,vec2(-uHullWay.y,uHullWay.x)));float e=length(q/vec2(uHull.z*.56,uHull.w*.62));white+=(1.-smoothstep(.86,1.34,e+fine*.24-.12))*.9*lace*min(1.,.35+uHullOn-1.);
           // the bow wave: two arms that open behind the bow, thick at the hull, torn and thin further out
           float back=uHull.z*.5-q.x;if(back>0.){float go=uHullOn-1.,arm=uHull.w*.5*smoothstep(0.,uHull.z*.3,back)+back*.17,thick=.35+back*.045,off=(abs(q.y)-arm)/thick;white+=exp(-off*off)*exp(-back/(uHull.z*1.1))*go*(.3+1.1*lace)*smoothstep(0.,1.5,back);}
-          for(int i=0;i<${TRAIL}-1;i++){vec4 a=uTrail[i],b=uTrail[i+1];if(a.w<=0.||b.w<=0.)continue;vec2 k=b.xy-a.xy,o=vFlat-a.xy;float t=clamp(dot(o,k)/max(dot(k,k),1e-4),0.,1.),dd=length(o-k*t),wd=mix(a.z,b.z,t),st=mix(a.w,b.w,t);float edge=exp(-pow((dd-wd)/(wd*.2+.35),2.))*.95,core=(1.-smoothstep(wd*.2,wd*.95,dd))*.42;white=max(white,(edge+core)*st*(.25+lace));}}
+          // the foam of the trail is a fine net: closed and white behind the stern, then holes grow in it until only threads are left
+          float tn=n2(vFlat*1.3-w*.1)*.5+n2(vFlat*3.7+7.)*.3+n2(vFlat*8.3)*.2,tw=1.-abs(n2(vFlat*2.1+3.)*2.-1.);float web=tn*.62+tw*.42;
+          for(int i=0;i<${TRAIL}-1;i++){vec4 a=uTrail[i],b=uTrail[i+1];if(a.w<=0.||b.w<=0.)continue;vec2 k=b.xy-a.xy,o=vFlat-a.xy;float t=clamp(dot(o,k)/max(dot(k,k),1e-4),0.,1.),dd=length(o-k*t),wd=mix(a.z,b.z,t),st=mix(a.w,b.w,t);float edge=exp(-pow((dd-wd)/(wd*.2+.35),2.))*.95,core=(1.-smoothstep(wd*.45,wd*1.05,dd))*.72;float hole=mix(.8,.36,st*st);white=max(white,min(1.,edge+core)*(.3+.55*st)*smoothstep(hole-.08,hole+.3,web)*smoothstep(0.,.12,st));}}
         white=clamp(white,0.,1.);vec3 foam=mix(uLow,uTop,.4)*.72+uSunColour*uPower*.17*(.55+.45*max(dot(n,uSunWay),0.));foam=mix(foam,vec3(dot(foam,vec3(.3,.5,.2))),.55)*1.45;      // paler and brighter than the sky, or it vanishes in the mirror at dusk
 
         // the lamp: a cone that lies on the water and glitters towards the eye
-        vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(lg*1.6+.035);foam+=lamp*.4;
+        vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(min(lg*1.1,.5)+.03);foam+=lamp*.22;
         c=mix(c,foam,white*.9);float hz=1.-exp(-pow(vFar*uHaze,1.35));vec3 away=normalize(vec3(-v.x,.012,-v.z));c=mix(c,sky(away,0.),hz);gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

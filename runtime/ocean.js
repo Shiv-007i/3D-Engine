@@ -37,7 +37,7 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
   const RINGS = Math.round(210 * detail), PARTS = Math.round(300 * detail), p = [], index = []; for (let r = 0; r <= RINGS; r++) { const d = r === 0 ? 0 : 9 * (exp(r / RINGS * 6.4) - 1) + r * 0.12; for (let a = 0; a < PARTS; a++) p.push(cos(a / PARTS * 2 * PI) * d, 0, sin(a / PARTS * 2 * PI) * d); }
   for (let r = 0; r < RINGS; r++) for (let a = 0; a < PARTS; a++) { const b = (a + 1) % PARTS, i = r * PARTS; index.push(i + a, i + b, i + PARTS + a, i + b, i + PARTS + b, i + PARTS + a); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(index);
-  const sea = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, vertexShader: `
+  const sea = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, vertexShader: `
       uniform float uTime,uCalm;uniform vec4 uWaveA[${WAVES}];uniform vec3 uWaveB[${WAVES}];varying vec3 vAt;varying vec2 vFlat;varying float vFar;
       void main(){vec2 f=(modelMatrix*vec4(position,1.)).xz;vec3 o=vec3(f.x,0.,f.y);float far=distance(f,cameraPosition.xz);
         for(int i=0;i<${WAVES};i++){vec4 a=uWaveA[i];vec3 b=uWaveB[i];float keep=uCalm*(1.-smoothstep(9.,26.,far*a.z*.035));float t=a.z*dot(a.xy,f)-a.w*uTime+b.z,h=b.x*keep;o.y+=h*sin(t);o.xz+=a.xy*(b.y*h*cos(t));}
@@ -70,11 +70,11 @@ export function createOcean({ mood = 'dusk', wind = 9, from = 0.6, seed = 4, det
 
         // the lamp: a cone that lies on the water and glitters towards the eye
         vec3 l=vAt-uLampAt;float ld=length(l);l/=ld;float cone=smoothstep(.9925,.9992,dot(normalize(l.xz),normalize(uLampWay.xz)))*exp(-ld*.0032);vec3 lh=normalize(v-l);float lg=pow(max(dot(n,lh),0.),90.);vec3 lamp=uLampColour*cone;c+=lamp*(min(lg*1.1,.5)+.03);foam+=lamp*.22;
-        c=mix(c,foam,white*.9);float hz=1.-exp(-pow(vFar*uHaze,1.35));vec3 away=normalize(vec3(-v.x,.012,-v.z));c=mix(c,sky(away,0.),hz);gl_FragColor=vec4(c,1.);
+        c=mix(c,foam,white*.9);float hz=1.-exp(-pow(vFar*uHaze,1.35));vec3 away=normalize(vec3(-v.x,.012,-v.z));c=mix(c,sky(away,0.),hz);if(!(c.r+c.g+c.b<1e4))c=uLow;gl_FragColor=vec4(clamp(c,0.,40.),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` })); sea.frustumCulled = false; sea.name = 'sea';
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vWay;void main(){vWay=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}', fragmentShader: `${SKY} varying vec3 vWay;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vWay;void main(){vWay=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}', fragmentShader: `${SKY} varying vec3 vWay;
       void main(){vec3 d=normalize(vWay);vec3 c=sky(vec3(d.x,max(d.y,.004),d.z),1.);float s=dot(d,uSunWay);c+=uSunColour*uPower*(smoothstep(.99955,.99975,s)*2.2+pow(max(s,0.),900.)*.5);
         float dark=1.-smoothstep(.005,.018,dot(uTop,vec3(.33)));if(dark>0.&&d.y>.02){vec2 p=vec2(atan(d.z,d.x)*90.,d.y*150.);float k=h2(floor(p));vec2 f=fract(p)-.5;c+=vec3(.8,.88,1.)*step(.985,k)*smoothstep(.22,.0,length(f))*dark*smoothstep(.02,.3,d.y)*(.6+.4*sin(uTime*2.+k*400.));}
         gl_FragColor=vec4(c,1.);

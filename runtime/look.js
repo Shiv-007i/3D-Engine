@@ -29,9 +29,11 @@ const COMMON = `
 const FINAL = {
   film: `uniform vec3 uShade,uLight;uniform float uTint,uContrast,uColour,uVignette,uGrain,uGlow;
     // light that spills: the picture's own small copies, softened by four samples each
-    vec3 over(vec2 uv,float l){return max(textureLod(tPicture,uv,l).rgb-.9,0.);}
+    // one point without a number, or an endless one, would become a black hole and spoil the glow round it: it takes the colour of its neighbour
+    bool sound(vec3 c){float s=c.r+c.g+c.b;return s>=0.&&s<3e4;}
+    vec3 over(vec2 uv,float l){vec3 c=textureLod(tPicture,uv,l).rgb;return sound(c)?min(max(c-.9,0.),24.):vec3(0.);}
     vec3 soft(float l){vec2 s=exp2(l)*.6/uSize;return (over(vUv+s,l)+over(vUv-s,l)+over(vUv+vec2(s.x,-s.y),l)+over(vUv+vec2(-s.x,s.y),l))*.25;}
-    void main(){gl_FragColor=texture2D(tPicture,vUv);gl_FragColor.rgb+=(soft(2.)*.4+soft(4.)*.5+soft(5.5)*.6)*uGlow;
+    void main(){gl_FragColor=textureLod(tPicture,vUv,0.);for(int i=1;i<5;i++)if(!sound(gl_FragColor.rgb))gl_FragColor=textureLod(tPicture,vUv+vec2(i%2==0?-1.:1.,i>2?1.:-1.)*float(i)*1.5/uSize,0.);if(!sound(gl_FragColor.rgb))gl_FragColor.rgb=vec3(0.);gl_FragColor.rgb+=(soft(2.)*.4+soft(4.)*.5+soft(5.5)*.6)*uGlow;
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       vec3 c=gl_FragColor.rgb;c=(c-.5)*uContrast+.5;float g=grey(c);c=mix(vec3(g),c,uColour);

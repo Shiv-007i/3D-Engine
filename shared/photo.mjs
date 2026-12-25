@@ -1,7 +1,7 @@
 // Looks at a web page the way a visitor does: whole page, HTML and 3D together, laptop or phone, and says what went wrong in it.
 //   const eye = await openEye(); const shot = await eye.photo('http://localhost:5173/', { width: 1440, height: 900, ready: 'document.documentElement.classList.contains("live")' });
 //   shot.png, shot.errors, shot.value (of `ask`, any expression), shot.megabytes; await eye.close()
-// Speaks with Chrome directly; needs no other package.
+// Speaks with Chrome directly; needs no other package. Works without a graphics card too (cloud computers): Chrome then draws with the processor, slowly.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,7 +12,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function openEye() {
   if (!BROWSER) throw new Error('no Chrome or Edge found; set CHROME to its path');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eye-')), chrome = spawn(BROWSER, ['--headless=new', '--hide-scrollbars', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' }), file = path.join(dir, 'DevToolsActivePort');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eye-')), chrome = spawn(BROWSER, ['--headless=new', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' }), file = path.join(dir, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !fs.existsSync(file); i++) await wait(100);
   if (!fs.existsSync(file)) { chrome.kill(); throw new Error('Chrome did not start'); }
   await wait(50); const [port] = fs.readFileSync(file, 'utf8').split('\n');

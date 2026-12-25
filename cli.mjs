@@ -19,7 +19,7 @@ const HELP = `3d engine. Run from the project's folder:
   new game <id>                              a whole small game in its own folder: loading page, title, pause, end, keys, mouse, touch
   site [id]                  look at an example site of the engine
   poster <folder>            the still picture a site shows before its 3D is there; make it again after every change of the first scene
-  film <address> <out.mp4> [seconds=15] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]   a real video of a page, a game or a film scene, picture by picture
+  film <address> <out.mp4> [seconds=15] [from=0] [fps=60] [size=1920x1080] [scroll=0:0,3:0,12:1] [blur=8]   a real video of a page, a game or a film scene, picture by picture
   model <file.js> [export] [sheet.webp]   a model written in code from every side: size, triangles, open edges, faces turned the wrong way
   monkey <address>           plays or uses it like an impatient child, laptop and phone: buttons, all keys, pause, window sizes, swipes; says what broke
   judge <address> [sheet]   all moments of a website or a game on one sheet, laptop and phone, with errors, the true cost of a picture, and freezes. A game plays itself with ?auto=1

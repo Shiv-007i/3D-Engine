@@ -36,6 +36,10 @@ Only [Node.js](https://nodejs.org/) 22.12 or newer and a browser are needed.
 
 ![Tact 68: typed on, taken apart, in walnut and at night, on the phone](docs/proof/keys.webp)
 
+**A ski game in painted 2.5D:** `node cli.mjs site lift`. "Last Lift": one button, one mountain, from sunset to the northern lights; every lantern you bring lights a window in the village. Paintings that never end ([`layers.js`](runtime/layers.js), `endless`), a course, a rider and a scarf ([`slope.js`](runtime/slope.js)).
+
+![Last Lift: title, four hours of one run, on a phone](docs/proof/lift.webp)
+
 **Dust that takes shapes:** `node cli.mjs site dust`. 72,000 grains are a star, a supernova, a galaxy, a planet, a tree and two people looking up, while people scroll; one draw call, about 1 ms a picture. [`cloud.js`](runtime/cloud.js) also turns any model you have built into dust (`fromObject`).
 
 ![Dust: star, supernova, galaxy, planet, tree, two people, seats under a dome](docs/proof/dust.webp)
@@ -291,7 +295,7 @@ Free for everyone, also for work that earns money.
 
 | What | Licence | In plain words |
 |---|---|---|
-| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/balloon/`](sites/balloon/LICENSE), [`sites/warm/`](sites/warm/LICENSE), [`sites/flowers/`](sites/flowers/LICENSE), [`sites/dust/`](sites/dust/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
+| **what goes into your game or website:** [`runtime/`](runtime/LICENSE) and the example sites [`sites/bowl/`](sites/bowl/LICENSE), [`sites/watch/`](sites/watch/LICENSE), [`sites/keys/`](sites/keys/LICENSE), [`sites/cabin/`](sites/cabin/LICENSE), [`sites/house/`](sites/house/LICENSE), [`sites/soda/`](sites/soda/LICENSE), [`sites/courier/`](sites/courier/LICENSE), [`sites/balloon/`](sites/balloon/LICENSE), [`sites/warm/`](sites/warm/LICENSE), [`sites/flowers/`](sites/flowers/LICENSE), [`sites/dust/`](sites/dust/LICENSE), [`sites/lift/`](sites/lift/LICENSE), [`sites/play/`](sites/play/LICENSE), [`sites/shoal/`](sites/shoal/LICENSE), [`sites/wanderer/`](sites/wanderer/LICENSE) | MIT | sell it, keep your code closed; only leave the licence text with the files |
 | **the tools that make things:** everything else | [GNU GPL, version 3 or later](LICENSE) | use it freely; if you give a changed version to others, give them its source too |
 | **models you make** with the pipelines | yours | |
 

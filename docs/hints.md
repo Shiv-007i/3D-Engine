@@ -19,7 +19,7 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | It has it, use it | You put it together from its parts | It cannot; do not promise it |
 |---|---|---|
 | sea, sky, floating ships, lighthouse beam (`ocean.js`) | a whole ship: `hull` + boxes + `rail` + `rope` + `still` | a model from a photo or a sentence |
-| Japanese cups that break and are mended (`cup.js`); cold cans, fruit, ice (`can.js`); words as balloons and blocks (`letters.js`); an isometric town with riders, cars, people (`town.js`, `traffic.js`); a car with drift, bumps, tyre marks (`drive.js`); flowers that open, age and fall, bouquets (`flowers.js`); 70,000 grains that take any shape (`cloud.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
+| Japanese cups that break and are mended (`cup.js`); cold cans, fruit, ice (`can.js`); words as balloons and blocks (`letters.js`); an isometric town with riders, cars, people (`town.js`, `traffic.js`); a car with drift, bumps, tyre marks (`drive.js`); flowers that open, age and fall, bouquets (`flowers.js`); 70,000 grains that take any shape (`cloud.js`); endless painted mountains, a course, a rider (`layers.js`, `slope.js`) | an island with a lighthouse: `island` + a tower turned with `cut.lathe` | realistic people and faces; single animals near the eye |
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
 | breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, flats and furniture from a floor plan: `rooms.js`; shops, streets from recipes: `building` | clothes that fit every body: only near the example |
 | studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js`; painted landscapes in 2.5D: `layers.js` | walking and running as good as a big game |
@@ -37,6 +37,14 @@ What is missing you build yourself with plain three.js. That is fine: the engine
 - On phones the words need plain ground: leave the lower 45 percent of the shot empty. A wide thing needs its own phone camera: `tall: { eye, look, lens }` in the shot.
 - Metal shows what stands round it. A side that is black mirrors nothing: give the studio a glowing wall there, `more: [[[0, 1, 7], 9, 3, 2.5, 0xffffff]]`.
 - A thing to choose and put together: `createChoices` (`configure.js`) gives real radio buttons, one state, the price, a link that carries the choice and a large picture to save. Let everything answer a choice at once: the thing, the colour of the page, a small movement.
+
+## Games in painted 2.5D
+
+- Play it with numbers before you paint: `robot` rides twelve courses in half a second and tells falls, turns, time. Then paint.
+- One button is enough: press, hold, let go. On a phone `tap: true` in `createGame`.
+- The hour of the day follows the way (`world.mood`): sunset at the start, night at the end. Nobody notices that it is always the same four paintings.
+- Something must fly behind the hero (`createScarf`): it shows speed, direction and joy.
+- What was collected must change the last picture: here every lantern lights a window.
 
 ## Dust, particles
 

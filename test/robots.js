@@ -14,7 +14,7 @@ const file = fs.readFileSync('3d/out/steps/steps.steps.bin'), steps = file.buffe
 const io = await gltf(), solid = async (id) => (await io.read(`3d/out/${id}/${id}.glb`)).getRoot().getAsset().extras.solid, trees = {};
 for (const k of KINDS) trees[k] = await solid(k);
 const solids = new Solids({ edge: EDGE }); fill(solids, { shrine: await solid('shrine_01'), gate: await solid('torii_01'), lantern: await solid('lantern_01'), trees });
-const STAND = { radius: 0.32, height: 1.84, step: 0.46 }, dt = 1 / 60, still = { x: 0, z: 0 }, model = async () => createMotion(await skeleton('3d/out/crimson_ronin/crimson_ronin.glb'), steps);
+const STAND = { radius: 0.32, height: 1.84, step: 0.46 }, dt = 1 / 60, still = { x: 0, z: 0 }, model = async () => createMotion(await skeleton('3d/out/crimson_ronin/crimson_ronin.glb'), process.env.RECORDED ? steps : undefined);
 
 
 export const robots = (seed) => test(`robots press keys at random (${seed}) and never get into anything, under the ground or stuck`, async () => {

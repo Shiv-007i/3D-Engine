@@ -5,6 +5,7 @@ import { drawCalls, gltf, standardErrors, triangles } from '../../shared/gltf.mj
 import { preview } from '../../shared/preview.mjs';
 import { BLENDER, ENGINE, open } from '../../shared/steps.mjs';
 import { createCloth } from '../../runtime/cloth.js';
+import { clipping } from './clipping.mjs';
 import { movement } from './movement.mjs';
 import { pack } from './pack.mjs';
 import { paint } from './paint.mjs';
@@ -35,6 +36,9 @@ export async function check(job, file) {
     if (cloth.inLegsCm > 4.5) problems.push(`cloth: ${cloth.inLegsCm} cm inside the legs at ${rate} pictures a second`);
     if (cloth.shakeMm > 2.5) problems.push(`cloth: trembles ${cloth.shakeMm} mm at rest at ${rate} pictures a second`);
   }
+  // the real skin while he runs, rolls and fights
+  const skinned = await clipping(file, { every: 11 }); metrics.inBodyPercent = Object.fromEntries(Object.entries(skinned).map(([k, v]) => [k, v.percent]));
+  if (skinned.cape?.percent > 1.3) problems.push(`cloth: ${skinned.cape.percent} % of the cloak goes through the body`);
   return { metrics, problems };
 }
 

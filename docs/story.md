@@ -46,6 +46,14 @@ So the old system was put on the new skeleton. What makes it feel good, in order
 
 Today a fighter gets both: recorded steps under hand-set cuts (`motion.js` with `steps.js`).
 
+## Third try: the owner preferred the old movement, and the cloak went through him
+
+- **The old poses had been copied, but not the old speeds.** At 4 m/s he hung between walking and running and looked like neither. With KAGE's own numbers (walk 2.2, run 5.6, a jump that falls faster than it rises, turning along an arc, a camera that trails, opens up and is knocked by every cut) the same poses came alive. The demo uses these again; recorded steps are still there with `?recorded`. **Copy how fast things happen together with how they look.**
+- **The body was a few tubes, thinner than the clothes on it.** Of all corners of the cloak 3.2 % were inside him. `cloth.js` now reads the true shape from the model, limb by limb and all the way round, so it fits any body: 0.7 %. Measure with `node pipelines/characters/clipping.mjs <character>`; it tests the real skin, not the bones.
+- **Clothes also go through clothes.** Coat, cloak and scarf now have an order, and each keeps outside the one before.
+- **Rules that push against each other make cloth tremble** (40 mm!), which no still picture shows. Arms and sheath now nudge the cloak backwards instead of into the chest, neighbours share a push, and quivers of a few millimetres are smoothed away. The test measures it.
+- **Part of the fault was paint.** Black brush strokes on the cloak had exactly the colour of the coat and looked like the coat coming through. Look at the plain texture before mending the physics.
+
 ## Mistakes in the way of working
 
 - **Numbers instead of eyes.** A green check says that nothing is broken. It never says that something is good. Make a film strip (`viewer/strip.html?do=slant`) or a contact sheet (`node demo/pictures.mjs 3 6 9`) and look.

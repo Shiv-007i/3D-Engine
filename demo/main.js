@@ -25,7 +25,7 @@ const $ = (id) => document.getElementById(id), SUN = new THREE.Vector3(-9, 6.5, 
 async function start() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), get = (id) => loader.loadAsync(`/${id}/${id}.glb`); let ready = 0;
   const count = (p) => p.then((v) => { $('load').textContent = `Loading ${Math.round((++ready / (5 + KINDS.length)) * 100)} %`; return v; });
-  const [shrine, gate, lantern, body, meadow, ...trees] = await Promise.all([count(get('shrine_01')), count(get('torii_01')), count(get('lantern_01')), count(get('crimson_ronin')), count(loadGrass(loader, '/meadow/meadow')), ...KINDS.map((k) => count(loadTree(loader, `/${k}/${k}`)))]), steps = await (await fetch('/steps/steps.steps.bin')).arrayBuffer();
+  const [shrine, gate, lantern, body, meadow, ...trees] = await Promise.all([count(get('shrine_01')), count(get('torii_01')), count(get('lantern_01')), count(get('crimson_ronin')), count(loadGrass(loader, '/meadow/meadow')), ...KINDS.map((k) => count(loadTree(loader, `/${k}/${k}`)))]), steps = params.has('recorded') ? await (await fetch('/steps/steps.steps.bin')).arrayBuffer() : null;      // ?recorded: walks and runs as recorded people do, to compare
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NeutralToneMapping;
@@ -129,7 +129,7 @@ async function start() {
   function keys() {
     const side = (on('KeyD') ? 1 : 0) - (on('KeyA') ? 1 : 0), ahead = (on('KeyW') ? 1 : 0) - (on('KeyS') ? 1 : 0), l = Math.hypot(side, ahead) || 1, s = Math.sin(view.yaw), c = Math.cos(view.yaw);
     if (side || ahead || hit('KeyJ') || hit('KeyK')) motion.resting = false;
-    return { x: (side * c - ahead * s) / l, z: (-side * s - ahead * c) / l, run: on('ShiftLeft', 'ShiftRight'), walk: on('KeyZ'), guard: on('KeyI'), roll: hit('KeyL'), jump: hit('Space'), press: hit('KeyJ') ? B.square : hit('KeyK') ? B.triangle : 0, held: (ahead > 0 ? B.up : 0) | (ahead < 0 ? B.down : 0) | (side < 0 ? B.left : 0) | (side > 0 ? B.right : 0) };
+    return { x: (side * c - ahead * s) / l, z: (-side * s - ahead * c) / l, run: on('ShiftLeft', 'ShiftRight'), walk: on('KeyZ'), guard: on('KeyI'), roll: hit('KeyL'), jump: hit('Space'), short: !on('Space'), press: hit('KeyJ') ? B.square : hit('KeyK') ? B.triangle : 0, held: (ahead > 0 ? B.up : 0) | (ahead < 0 ? B.down : 0) | (side < 0 ? B.left : 0) | (side > 0 ? B.right : 0) };
   }
 
   // ---------- picture
@@ -138,9 +138,9 @@ async function start() {
   const size = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(ratio); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', size); size();
 
-  const eye = new THREE.Vector3(), look = new THREE.Vector3(), aim = new THREE.Vector3(), spot = new THREE.Vector3(); let near = 1, height = 0, clock = 0, hold = 0, shake = 0;
+  const eye = new THREE.Vector3(), look = new THREE.Vector3(), aim = new THREE.Vector3(), spot = new THREE.Vector3(); let near = 1, clock = 0, hold = 0, shake = 0, knock = 1, punch = 0, wide = 0, duel = 0, turned = 0; const pivot = new THREE.Vector3(START.x, 1.4, START.z), ease = (rate, dt) => 1 - Math.exp(-rate * dt);
   function film(dt) {
-    let lens = 48; shake *= Math.exp(-dt * 9);
+    let lens = 48, tilt = 0; shake *= Math.exp(-dt * 9); punch *= Math.exp(-dt * 11);
     if (playing) lens = show.camera(eye, look).lens;
     else {
       const turning = (on('ArrowRight') ? -1 : 0) + (on('ArrowLeft') ? 1 : 0), tilting = (on('ArrowUp') ? -1 : 0) + (on('ArrowDown') ? 1 : 0);
@@ -148,12 +148,17 @@ async function start() {
       // left alone it comes round behind him by itself, but never when he runs towards it
       const off = Math.atan2(Math.sin(hero.yaw + Math.PI - view.yaw), Math.cos(hero.yaw + Math.PI - view.yaw));
       if (view.idle > 1 && hero.speed > 2 && Math.abs(off) < 2.2) view.yaw += off * Math.min(1, dt * 0.9);
-      height += (hero.p.y - height) * Math.min(1, dt * 9); look.set(hero.p.x, height + 1.35, hero.p.z);
-      const flat = Math.cos(view.pitch) * view.back; aim.set(look.x + Math.sin(view.yaw) * flat, Math.max(0.35, look.y + Math.sin(view.pitch) * view.back), look.z + Math.cos(view.yaw) * flat);
+      // as in KAGE: the camera trails him with weight, goes back and opens up when he runs, steps aside in a fight, and every cut knocks it
+      const fast = Math.min(1, Math.max(0, (hero.speed - 2.6) / 2.9)); wide = THREE.MathUtils.lerp(wide, fast, ease(3.2, dt)); duel = THREE.MathUtils.lerp(duel, motion.attacking ? 1 : 0, ease(motion.attacking ? 5 : 1.6, dt));
+      if (Math.hypot(pivot.x - hero.p.x, pivot.z - hero.p.z) > 4) pivot.set(hero.p.x, hero.p.y + 1.4, hero.p.z);
+      const trail = ease(11 - 3.5 * fast, dt); pivot.x += (hero.p.x - pivot.x) * trail; pivot.z += (hero.p.z - pivot.z) * trail; pivot.y += (hero.p.y + 1.4 + motion.sword.body.hop * 0.62 - pivot.y) * ease(hero.onGround ? 7 : 4.5, dt);
+      const aside = 0.3 + duel * 0.5; look.set(pivot.x + Math.cos(view.yaw) * aside, pivot.y, pivot.z - Math.sin(view.yaw) * aside);
+      lens = 48 + wide * 10 - Math.abs(punch) * 4; tilt = Math.max(-0.03, Math.min(0.03, -(view.yaw - turned) / Math.max(dt, 1e-3) * 0.006 * (1 + fast))) + punch * 0.045; turned = view.yaw;
+      const back = view.back * (1 + wide * 0.16 + duel * 0.12 + motion.sword.body.hop * 0.16), flat = Math.cos(view.pitch) * back; aim.set(look.x + Math.sin(view.yaw) * flat, Math.max(0.35, look.y + Math.sin(view.pitch) * back), look.z + Math.cos(view.yaw) * flat);
       const free = Math.max(0.16, solids.sight(look, aim)); near = free < near ? free : near + (free - near) * Math.min(1, dt * 4); eye.lerpVectors(look, aim, near);
     }
     if (Math.abs(camera.fov - lens) > 0.01) { camera.fov = lens; camera.updateProjectionMatrix(); }
-    camera.position.copy(eye); camera.position.x += Math.sin(clock * 91) * shake * 0.03; camera.position.y += Math.sin(clock * 77 + 1) * shake * 0.03; camera.lookAt(look);
+    camera.position.copy(eye); camera.position.x += Math.sin(clock * 91) * shake * 0.03; camera.position.y += Math.sin(clock * 77 + 1) * shake * 0.03; camera.lookAt(look); if (tilt) camera.rotateZ(tilt);
     model.visible = eye.distanceTo(look) > 0.7; sky.position.copy(eye);
     // the shadow's window moves in whole texels, or its edges would crawl
     const cell = (34 / 2048) * 16; spot.set(Math.round(hero.p.x / cell) * cell, 0, Math.round(hero.p.z / cell) * cell); sun.target.position.copy(spot); sun.position.copy(spot).addScaledVector(SUN, 45);
@@ -163,7 +168,7 @@ async function start() {
     hold = Math.max(0, hold - real); const dt = hold > 0 ? real * 0.06 : real; clock += dt;
     const input = playing ? show.input(dt) : params.has('play') || document.hasFocus() || held.size ? keys() : still; pressed.clear();
     hero.update(dt, clock, input); wind.update(clock); cloth.update(dt);
-    for (const e of hero.events) { if (e === 'cut') { hold = 0.045; shake = Math.max(shake, 0.5); } if (['slam', 'chop', 'ring'].includes(e)) { hold = 0.08; shake = 1.2; } }
+    for (const e of hero.events) { if (e === 'cut') { hold = 0.045; shake = Math.max(shake, 0.35); punch = knock = -knock; } if (e === 'ring' || e === 'chop') { hold = 0.07; shake = 0.7; } if (e === 'slam') { hold = 0.09; shake = 1; } if (e === 'quake') { hold = 0.13; shake = 1.5; } }
     const { guard, tip } = motion.blade(); slash.update(dt, guard, tip, motion.attacking || motion.sword.move === 'flick');
     glow.forEach((l, i) => { l.intensity = (i ? 2.6 : 9) * (0.92 + 0.08 * Math.sin(clock * 7 + i * 2) * Math.sin(clock * 3.1 + i)); });
     sky.material.uniforms.uTime.value = clock; film(real); if (playing && show.over && show.t > 9) reset(true);

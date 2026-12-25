@@ -47,7 +47,7 @@ export async function paint(job, out) {
 
   for (const [name, colour] of Object.entries({ black: c.black, skin: c.skin, main: c.main, deep: c.deep, cream: c.cream, gold: c.gold, sole: c.sole, steel: '#c9ced8' })) field(name, () => fill(colour));
   field('cape', (f) => fill(c.main) + folds(f, c.deep, 9, 34, 0.5) + wash('capeDark', c.deep, 0.72, 1.25)
-    + brush(f.X(0.02), f.Y(0.5), f.X(0.62), f.Y(0.74), 62, c.ink, 0.4) + brush(f.X(0.3), f.Y(0.72), f.X(1.0), f.Y(0.96), 34, c.ink, 0.5) + brush(f.X(-0.04), f.Y(0.62), f.X(0.2), f.Y(0.7), 24, c.ink, 0.6)
+    // no strokes in the colour of the coat: they looked as if the coat came through the cloak
     + `<g transform="translate(${f.X(0.5)} ${f.Y(0.27)}) scale(1.55 0.92)"><circle r="92" fill="none" stroke="${c.cream}" stroke-width="9"/><g transform="scale(0.94)">${CRESTS[job.crest](c.cream)}</g></g>`, true);
   field('torso', (f) => fill(c.black) + folds(f, c.ink, 16, 26, 0.8) + [0.24, 0.76].map((u) => `<path d="M${f.X(u)} 0V${f.H}" stroke="${c.ink}" stroke-width="4"/>`).join(''));
   field('sleeve', (f) => fill(c.black) + folds(f, c.ink, 9, 30, 0.8) + worn(f, c.main, 0.74, 13) + `<rect y="${f.Y(0.94)}" width="${f.W}" height="${f.H}" fill="${c.main}"/>` + brush(f.X(0.55), f.Y(0.5), f.X(0.8), f.Y(0.72), 22, c.main, 0.8));

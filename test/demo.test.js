@@ -15,7 +15,7 @@ const file = fs.readFileSync('3d/out/steps/steps.steps.bin'), steps = file.buffe
 const io = await gltf(), solid = async (id) => (await io.read(`3d/out/${id}/${id}.glb`)).getRoot().getAsset().extras.solid, trees = {};
 for (const k of KINDS) trees[k] = await solid(k);
 const solids = new Solids({ edge: EDGE }), places = fill(solids, { shrine: await solid('shrine_01'), gate: await solid('torii_01'), lantern: await solid('lantern_01'), trees });
-const STAND = { radius: 0.32, height: 1.84, step: 0.46 }, dt = 1 / 60, model = async () => createMotion(await skeleton('3d/out/crimson_ronin/crimson_ronin.glb'), steps);
+const STAND = { radius: 0.32, height: 1.84, step: 0.46 }, dt = 1 / 60, model = async () => createMotion(await skeleton('3d/out/crimson_ronin/crimson_ronin.glb'), process.env.RECORDED ? steps : undefined);
 const walkTo = (h, x, z, seconds = 8) => { for (let t = 0; t < seconds; t += dt) { const dx = x - h.p.x, dz = z - h.p.z, d = Math.hypot(dx, dz); if (d < 0.15) return true; h.update(dt, t, { x: dx / d, z: dz / d, walk: d < 1.5 }); } return false; };
 
 test('he starts free, the way is open, and no tree stands in the court or in the hall', () => {

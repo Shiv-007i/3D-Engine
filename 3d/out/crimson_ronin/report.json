@@ -13,18 +13,28 @@
     "bones": 309,
     "chains": 33,
     "cloth30": {
-      "apart": 11,
-      "inLegsCm": 0.5,
-      "shakeMm": 0.9,
-      "swingCm": 5,
-      "ms": 3.17
+      "apart": 16,
+      "inLegsCm": 0.8,
+      "shakeMm": 1.2,
+      "swingCm": 4.9,
+      "ms": 2.81
     },
     "cloth144": {
-      "apart": 22,
-      "inLegsCm": 0.5,
-      "shakeMm": 1.65,
-      "swingCm": 4.5,
-      "ms": 0.94
+      "apart": 29,
+      "inLegsCm": 1,
+      "shakeMm": 0.59,
+      "swingCm": 4.2,
+      "ms": 0.86
+    },
+    "inBodyPercent": {
+      "coat": 0.75,
+      "front": 0.89,
+      "apron": 0.93,
+      "strip": 3.72,
+      "sash": 4.73,
+      "cape": 0.63,
+      "scarf": 2.17,
+      "tail": 0.27
     }
   },
   "problems": []

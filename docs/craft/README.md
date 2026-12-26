@@ -49,4 +49,4 @@ Learn methods. **Do not copy** another game's characters, moves in order, music,
 
 ## Sources
 
-These pages are the short form of a longer study of public talks, articles and open games. The raw notes, with the address behind every number, are kept in the history of this repo: [docs/craft/notes at 1f6a9fe](https://github.com/Shiv-007i/3D-Engine/tree/1f6a9fe/docs/craft/notes).
+These pages are the short form of a longer study of public talks, articles and open games. The raw notes, with the address behind every number, are kept in the history of this repo: [docs/craft/notes at 3ff2ebe](https://github.com/Shiv-007i/3D-Engine/tree/3ff2ebe/docs/craft/notes).

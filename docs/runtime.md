@@ -23,6 +23,9 @@ Made by `npm run docs`; do not edit by hand.
 | [`agent-3d/warm`](../runtime/warm.js) | No freeze later: everything that will ever be seen is built and sent to the graphics card before the start, hidden things too. | `warm` |
 | [`agent-3d/merge`](../runtime/merge.js) | Hundreds of parts, a few draw calls. Build freely with as many meshes and materials as you like; call this once at the end. | `still` |
 | [`agent-3d/look`](../runtime/look.js) | The last step of every picture: how the whole thing looks. One pass, no library. | `createLook`, `PALETTES` |
+| [`agent-3d/sunbeams`](../runtime/sunbeams.js) | The sun in a room: beams in the air, dust that glitters in them, glow round bright things, and the glare of a lens. One call instead of renderer.render. | `createSunbeams`, `SUNLIT` |
+| [`agent-3d/mirror`](../runtime/mirror.js) | A floor that shines: waxed wood, wet stone, marble. It mirrors the true room, soft where the floor is rough, and more the flatter one looks. | `createMirror` |
+| [`agent-3d/baked`](../runtime/baked.js) | Light that was baked into a picture, and reflections beside it, without counting the soft light twice. | `also`, `baked`, `roomSeen` |
 
 ## Worlds and weather
 
@@ -73,6 +76,7 @@ Made by `npm run docs`; do not edit by hand.
 | Import | What it does | Main exports |
 |---|---|---|
 | [`agent-3d/game`](../runtime/game.js) | The shell of a small game: title over the living world, start, pause, end, again; keys, mouse, touch and gamepad as one; time that never jumps; fewer pixels instead of fewer pictures. | `createGame` |
+| [`agent-3d/walk`](../runtime/walk.js) | Walking through a place with one's own eyes: keys, mouse, two thumbs on a phone, and nothing one can walk through or get stuck in. | `createWalk`, `settle`, `move` |
 | [`agent-3d/sound`](../runtime/sound.js) | Sounds made of numbers: steps, blasters, hits, glass, coins, wind, rain. No files to load, nothing to license. | `createSound`, `kinds`, `sampled` |
 | [`agent-3d/sight`](../runtime/sight.js) | Rooms nobody can see are not drawn: from the room of the camera it looks through every open door, and through the doors behind it. | `createSight`, `seenFrom` |
 | [`agent-3d/drive`](../runtime/drive.js) | A car that is fun to drive, seen from above or behind: it grips, slides when asked to, bumps into things and leaves marks. Metres and seconds; no physics library. | `createDrive`, `createMarks`, `steerTo` |
@@ -92,3 +96,5 @@ Made by `npm run docs`; do not edit by hand.
 | [`agent-3d/anime`](../runtime/anime.js) | Draws a character of the pipeline the way anime is painted: two flat tones with a clean edge, a light rim, a dark line round everything. | `anime` |
 | [`agent-3d/slash`](../runtime/slash.js) | The light a fast blade leaves behind. | `createSlash` |
 | [`agent-3d/swordplay`](../runtime/swordplay.js) | Forty-odd sword moves written by hand, and the state that plays them. | `Sword`, `SAYA`, `GUARD`, `MOVES` |
+| [`agent-3d/hair`](../runtime/hair.js) | Long anime hair for the head of face.js: some two hundred locks grown from the scalp, parted, with a fringe, in the light of portrait.js. | `createHair` |
+| [`agent-3d/portrait`](../runtime/portrait.js) | Light for an anime portrait: one lamp with true shadows (a strand of hair on a cheek), a cold edge from behind, and what it falls on: skin, eyes, cloth, gold, stones. | `createKey`, `EYES`, `LIGHT`, `lightFace`, `drapery`, `goldOf` and 3 more |

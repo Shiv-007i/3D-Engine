@@ -96,7 +96,9 @@ The whole page, about 60 lines, is in [Getting started](docs/getting-started.md#
 | **worlds** | sea and sky, painted 2.5D landscapes, towns with traffic, rooms from floor plans, forests, grass, wind, smoke |
 | **things** | bottles, cans, bowls that break and are mended with gold, flowers, pop-up books, foil letters, gears, cloth, reefs, shoals |
 | **physics** | throw and break (small), Rapier (large), Box3D (thousands of bodies), path finding |
-| **games** | shell with title, pause and end; sounds without files; hiding rooms nobody sees; driving; downhill courses |
+| **light** | sun beams in dusty air, shining floors, baked light |
+| **portraits** | an anime face with long hair, rich eyes, cloth, gold and stones in one light |
+| **games** | walking in the first person; shell with title, pause and end; sounds without files; hiding rooms nobody sees; driving; downhill courses |
 | **characters** | movement, sword fighting, moving cloth, faces |
 
 **[Full reference](docs/runtime.md)**, one line for each part.

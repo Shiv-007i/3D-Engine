@@ -5,12 +5,12 @@ import { pathToFileURL } from 'node:url';
 import { ENGINE } from './steps.mjs';
 
 const GROUPS = {
-  'Websites and the stage': 'stage studio curtain configure timeline warm merge look',
+  'Websites and the stage': 'stage studio curtain configure timeline warm merge look sunbeams mirror baked',
   'Worlds and weather': 'ocean layers town traffic rooms forest grass wind drift petals parts',
   'Things and materials': 'cup can glass flowers paper popup letters cut paint fabric cloud reef life',
   'Physics and breaking': 'play physics solid shatter paths',
-  Games: 'game sound sight drive slope',
-  'Characters and fighting': 'skeleton motion combos moves steps cloth face anime slash swordplay',
+  Games: 'game walk sound sight drive slope',
+  'Characters and fighting': 'skeleton motion combos moves steps cloth face anime slash swordplay hair portrait',
 };
 
 // the comment at the top of a file: its first sentences say what it is for

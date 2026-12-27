@@ -3,6 +3,9 @@
 ## Not released yet
 
 - **`agent-3d haven`:** 522 ready-made models and 1,087 skies of Poly Haven, all CC0, by name, packed for the web.
+- **Light:** `sunbeams.js` (beams, dust, glow, glare), `mirror.js` (shining floors), `baked.js` (baked light with reflections). `viewer/room.html` shows them together.
+- **`walk.js`:** first person, keys, mouse and thumbs; nobody begins inside a chair.
+- **`hair.js`, `portrait.js`:** long anime hair, and one light for skin, eyes, cloth, gold and stones.
 - **`agent-3d watch`:** plays somebody else's browser game and shows how it goes; with a [guide](docs/craft/study-a-game.md).
 - **`agent-3d model`:** the same view in colour, clay and mesh, and the outline as small as a stamp.
 - **`sound.js`:** 15 effects and 4 loops made of numbers, near and far, no files; the template `game` uses it.

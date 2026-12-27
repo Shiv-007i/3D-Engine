@@ -45,6 +45,9 @@ Left: our ronin with Humanoit's face. Right: FashionCraft's body and clothes wit
 
 ## Only in special cases
 
+![Left: our own anime hair. Right: what mesh-2-hair made of it](images/hair-tools.webp)
+
+- **Not for anime hair, tried on 27 December 2026.** Fed with the hair of `runtime/hair.js` it lost the waves, the fringe and the colour (400 cards, 1.4 to 2 minutes). Use `hair.js` for drawn characters.
 - **mesh-2-hair** turns hair that is already sculpted on a head into strands or cards. It doesn't invent hair. Its sample took 24 s; the strands were 1.5 million triangles, and 90 cards (3,552 triangles, 5.1 MB) looked thin. With 180 cards and a head from Tripo, Meshy or ZBrush it is the right tool for a realistic project.
 - **ml-Inbetweener** learned from walking and running, not from swords, and its trained weights are for non-commercial use. A free project may use it; before it earns money every animation made with it has to go.
 - **NeXus** runs inside Blender or Cinema 4D (GBP 140), not in a browser. Water for the web is a shader.

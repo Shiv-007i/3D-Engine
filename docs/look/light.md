@@ -49,6 +49,20 @@ scene.environment = sky; // no ambient light beside it
 
 It throws no shadows: keep one sun. Corners stay too bright without baked light or `n8ao`. Not for our own buildings, their light is baked already.
 
+## Sun in a room
+
+![A classroom, drawn live](../images/classroom.webp)
+
+What made this room look real, in order of worth **(ours)**:
+
+1. **Soft light baked, the sun live** ([`baked.js`](../../runtime/baked.js)). Smooth the baked picture before use (a median of 7 points): what looked like rough plaster was noise of the baking.
+2. **A cool sky against a warm sun.** The first try had both warm and looked like brown soup.
+3. **Beams with edges** ([`sunbeams.js`](../../runtime/sunbeams.js)). Our first beams were only fog: by a fault all the air was lit, and nobody saw it in the picture. Now a test measures how much air the sun reaches.
+4. **A floor that mirrors the room** ([`mirror.js`](../../runtime/mirror.js)), blurred by its roughness.
+5. Cloth that lets a little sun through, dust, glare. Less of each than one first thinks.
+
+1600 x 900: 2.5 ms on an RTX 4050, 20 to 27 ms on Intel UHD. The smallest room with all of it: [`viewer/room.html`](../../viewer/room.html).
+
 ## Shadows, cheapest first
 
 1. **A soft spot** under the thing: free. Fade it when the thing rises.

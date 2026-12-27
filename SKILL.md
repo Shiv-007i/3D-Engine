@@ -49,6 +49,8 @@ Before changing a pipeline read `{ENGINE}/docs/history.md`: what was tried and w
 Read only the guides your task needs:
 
 - **which building block for what:** `{ENGINE}/docs/runtime.md`, one line for each of fifty; then the first lines of that file
+- **a room with sun, beams, shining floor, walking through it:** `{ENGINE}/viewer/room.html`, then the heads of `sunbeams.js`, `mirror.js`, `baked.js`, `walk.js` in `{ENGINE}/runtime/`
+- **an anime portrait, long hair:** the heads of `{ENGINE}/runtime/portrait.js` and `hair.js`
 - **"make something like that game":** `{ENGINE}/docs/craft/study-a-game.md`
 - **a real place as a game or website, everyday things such as desks, light from a real sky:** `{ENGINE}/docs/real-places.md`
 - **not sure which page:** `{ENGINE}/docs/README.md`, one line for each question

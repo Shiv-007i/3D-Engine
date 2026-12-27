@@ -175,5 +175,25 @@
     "use": "a model with textures from one picture, on a strong computer",
     "avoid": "laptops; and games that players in Europe or South Korea can open",
     "warning": "14.9 GB, and 10 GB of graphics memory for the shape, 21 GB for the texture. Its licence forbids to use or show the results in the EU, the United Kingdom and South Korea, and a website is open to everybody. Read, not tried. Ask the owner first."
+  },
+  "craft-anything": {
+    "name": "Craft Anything",
+    "how": "link",
+    "url": "https://github.com/storytold/craft-anything",
+    "megabytes": 74,
+    "licence": "MIT or Apache-2.0",
+    "use": "studying a game, app or site you like, deeper than agent-3d watch can, and a first rebuild of your own (docs/craft/study-a-game.md)",
+    "avoid": "a first look: agent-3d watch needs nothing installed",
+    "warning": "A program of its own, version 0.7, early and changing. Only for what you own or may examine. It lets a coding agent run commands and install packages on your computer: read what it asks. Take rules and feeling from others, never their pictures, names, music or words. Read, not tried. Ask the owner first."
+  },
+  "reverse-api-engineer": {
+    "name": "Reverse API Engineer",
+    "how": "link",
+    "url": "https://github.com/kalil0321/reverse-api-engineer",
+    "megabytes": 52,
+    "licence": "MIT",
+    "use": "the data a website or an online game loads (scores, items, prices) when there is no public interface: uv tool install reverse-api-engineer",
+    "avoid": "understanding how a game plays: it sees only the traffic. For that agent-3d watch, or Craft Anything",
+    "warning": "What it records can hold your cookies and logins: never commit it. By default it works in your own Chrome, signed in as you. Many sites forbid such use: read their terms. Each run costs model tokens. Read, not tried. Ask the owner first."
   }
 }

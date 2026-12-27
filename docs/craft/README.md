@@ -9,6 +9,7 @@ How the best sword games are made, for people and AI agents who build one in a b
 | attacks, parries, guards, groups of enemies | [Sword fights](sword-fights.md) |
 | a boss | [Bosses](bosses.md), with a sheet to fill in and a small working mind |
 | anything, and you want to see one that works | [Browser games to study](games-to-study.md): play Shinobi Duel first |
+| **something like a game you love** | [Learning from a game you like](study-a-game.md): `agent-3d watch` plays it for you |
 | movement that looks hand-drawn | [Anime movement](anime-motion.md) |
 | cuts, sparks, trails, elements | [Effects](effects.md) |
 | a jump, a button, a hit that feels good | [Game feel](game-feel.md) |

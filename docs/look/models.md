@@ -6,8 +6,10 @@ For agents. You cannot see while you write, so work like a craftsman with a draw
 
 1. **Measure first.** Write down true sizes before the first line: "oil lantern: 32 cm high with handle, foot 13 cm, glass 11 cm". Look them up. Wrong proportions are the first thing people feel and the last thing they can name.
 2. **Outline first.** Three to six large parts, no detail. Run `agent-3d model lamp.js`. Is the thing clear from the black outline alone? If not, no detail will save it.
-3. **Then the 70 / 25 / 5 rule.** 70 percent large quiet surfaces, 25 percent middle parts, 5 percent small things (screws, seams, a dent) in two or three places, not everywhere.
-4. **Look again, from all sides,** and change one thing at a time. Three rounds are normal. A model nobody looked at is not finished.
+   The sheet shows it large and as small as a stamp: on a phone, or twenty metres away, only the stamp is left.
+3. **Judge the shape in clay.** The sheet shows the same view in colour, in clay and as a mesh. Dull in clay is dull in gold: repair the shape before touching a material. In a whole scene: `scene.overrideMaterial = new THREE.MeshStandardMaterial({ color: '#b8b3a8' })`.
+4. **Then the 70 / 25 / 5 rule.** 70 percent large quiet surfaces, 25 percent middle parts, 5 percent small things (screws, seams, a dent) in two or three places, not everywhere.
+5. **Look again, from all sides,** and change one thing at a time. Three rounds are normal. A model nobody looked at is not finished.
 
 ## Which tool for which shape
 
@@ -32,6 +34,7 @@ For agents. You cannot see while you write, so work like a craftsman with a draw
 
 ## Numbers
 
+- **Triangles belong where the camera comes near.** Ask how large a thing ever gets on the screen, on its whole way, also at the edge of the picture and in mirrors: that size decides, not how important it is.
 - Thing in the hand 3,000 to 15,000 triangles; hero of a scene 20,000 to 50,000; far away 500. Round things: 24 sides far, 48 near, 96 only for a close-up.
 - Build in metres, standing on y = 0, front to +z (ships and planes: bow to +x).
 - Join at the end: `still(group, { keep: [what moves] })`. The lantern: 13 parts, 4 draw calls.

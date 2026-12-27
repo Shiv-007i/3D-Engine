@@ -33,6 +33,7 @@ node "{ENGINE}/cli.mjs" judge <address>              all moments of a site or ga
 node "{ENGINE}/cli.mjs" monkey <address>             an impatient child plays it: keys, pause, window sizes, swipes
 node "{ENGINE}/cli.mjs" film <address> out.mp4       a real video of any page, game or film scene; blur=8 for the final one
 node "{ENGINE}/cli.mjs" poster my_shop                its still first picture, again after every change of the first scene
+node "{ENGINE}/cli.mjs" watch <address> strip.webp   plays somebody else's browser game: a strip of moments, words, how it is made
 node "{ENGINE}/cli.mjs" visit <address>               tests a website: weight, speed, phone, no motion, no 3D
 node "{ENGINE}/cli.mjs" photo <address> [phone]       a picture of any page, and its errors
 node "{ENGINE}/cli.mjs" sprites my_hero walk,run      sheets of small pictures for a 2D game
@@ -48,6 +49,7 @@ Before changing a pipeline read `{ENGINE}/docs/history.md`: what was tried and w
 Read only the guides your task needs:
 
 - **which building block for what:** `{ENGINE}/docs/runtime.md`, one line for each of fifty; then the first lines of that file
+- **"make something like that game":** `{ENGINE}/docs/craft/study-a-game.md`
 - **a real place as a game or website, everyday things such as desks, light from a real sky:** `{ENGINE}/docs/real-places.md`
 - **not sure which page:** `{ENGINE}/docs/README.md`, one line for each question
 - **a website with 3D:** `{ENGINE}/docs/web/idea.md`, then `{ENGINE}/docs/web/page.md`; before handing over `{ENGINE}/docs/web/numbers.md`; prices and contracts `{ENGINE}/docs/web/selling.md`

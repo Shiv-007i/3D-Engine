@@ -18,7 +18,9 @@ The first version of anything is a sketch. What makes work good is the loop afte
 3. **Write down five to eight observations as a visitor, not as a programmer.** What does one see, and what does it do to one? "The fish look like potatoes, each as large as the boat", not "adjust scale". First what is wonderful (so that it is not lost), then the weakest thing first.
 4. **Give knowledge, not orders.** One exact fact changes more than ten adjectives: "a fish is 4 to 5 times as long as high, thickest at a third behind the nose, dark back, bright belly". After this one line the potatoes were herrings **(ours)**.
 5. **Repair the weakest thing, then add one idea nobody asked for.**
-6. Put the state away (`git commit`) and begin again. Three rounds are normal, five are good. Stop when a round only changes and no longer improves.
+6. **A fresh eye before the end.** Give one other agent only the brief and the sheet: not what you built, not what you repaired, not what you hope for. It names what it sees by place and moment, and three things that must stay. Your own look at your own work is not a review.
+7. **Same view, before and after.** Same camera, same moment, same light, or you compare two pictures and not two versions.
+8. Put the state away (`git commit`) and begin again. Three rounds are normal, five are good. Stop when a round only changes and no longer improves.
 
 ## When other agents build for you
 

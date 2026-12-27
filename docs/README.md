@@ -9,6 +9,7 @@ For AI agents and people. **Find your line, open that one page, close it again.*
 | You want | Read | Start with |
 |---|---|---|
 | **a website with 3D** that a client pays for | [The idea and the taste](web/idea.md), then [the page](web/page.md) | `agent-3d new site my_shop` |
+| **something in the spirit of a game you like** | [Learning from a game you like](craft/study-a-game.md) | `agent-3d watch <address>` |
 | **a real place as a game: a school, an office, a flat** | [Real places](real-places.md) | `agent-3d haven find school` |
 | **a product configurator** (what clients ask for most) | the head of [`configure.js`](../runtime/configure.js) | the example in its first lines |
 | **anything cut from paper: theatre, board games, posters with depth** | the head of [`paper.js`](../runtime/paper.js) | draw on a canvas, it is cut out, gets a white edge, thickness and shadows |

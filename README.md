@@ -106,6 +106,7 @@ The whole page, about 60 lines, is in [Getting started](docs/getting-started.md#
 ```bash
 npx agent-3d judge  http://localhost:5173     # every moment on one sheet, speed, stops, unreadable text
 npx agent-3d monkey http://localhost:5173     # clicks, types, resizes and pauses without mercy
+npx agent-3d watch  https://example.com/game  # plays a game you like, to learn from it
 npx agent-3d visit  http://localhost:4173     # weight, slow phone, no motion, no 3D
 npx agent-3d model  lamp.js                   # a model from all sides; finds holes and floating parts
 npx agent-3d film   http://localhost:5173 trailer.mp4 seconds=15     # a video

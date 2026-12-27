@@ -2,11 +2,63 @@
 import { openEyes } from './photo.mjs';
 
 // two browsers: a tab in the background is put to sleep
-const GO = /^(set sail|play|start|begin|launch|enter|fold|wake|go|dive|fly)/i,
-  wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const LOOK = `(()=>{const seen=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);let o=1;for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);o*=+s.opacity;if(s.visibility==='hidden'||s.display==='none'||p.inert)return false}return r.width>1&&r.height>1&&o>.05&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
+export const GO = /^(set sail|play|start|begin|launch|enter|fold|wake|go|dive|fly)/i;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+export const LOOK = `(()=>{const seen=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);let o=1;for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);o*=+s.opacity;if(s.visibility==='hidden'||s.display==='none'||p.inert)return false}return r.width>1&&r.height>1&&o>.05&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
   const c=[...document.querySelectorAll('canvas')].filter(seen).map(c=>{const r=c.getBoundingClientRect();return[Math.round(r.width),Math.round(r.height)]}).sort((a,b)=>b[0]*b[1]-a[0]*a[1])[0],b=[...document.querySelectorAll('button,a[href],[role=button]')].filter(seen).map(e=>{const r=e.getBoundingClientRect(),t=(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\\s+/g,' ').slice(0,40);const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{t,x:r.x+r.width/2,y:r.y+r.height/2,w:Math.round(r.width),h:Math.round(r.height),free:!!top&&(e===top||e.contains(top)||top.contains(e))}});
   return{canvas:c,buttons:b,words:document.body.innerText.replace(/\\s+/g,' ').slice(0,600),wide:document.documentElement.scrollWidth-innerWidth,size:[innerWidth,innerHeight],memory:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0,scroll:Math.round(document.documentElement.scrollHeight/innerHeight*10)/10}})()`;
+
+// keys, mouse and fingers for a page of openEye
+export function hands(p) {
+  const key = (code, type) =>
+      p.say('Input.dispatchKeyEvent', {
+        type,
+        code,
+        key:
+          code === 'Space'
+            ? ' '
+            : code === 'ShiftLeft'
+              ? 'Shift'
+              : /^Key/.test(code)
+                ? code[3].toLowerCase()
+                : /^Digit/.test(code)
+                  ? code[5]
+                  : code,
+        windowsVirtualKeyCode:
+          {
+            Escape: 27,
+            Enter: 13,
+            Space: 32,
+            ArrowLeft: 37,
+            ArrowUp: 38,
+            ArrowRight: 39,
+            ArrowDown: 40,
+            Tab: 9,
+            ShiftLeft: 16,
+          }[code] ?? code.at(-1).charCodeAt(0),
+        ...(type === 'keyDown' && code === 'Enter' ? { text: '\r' } : {}),
+        ...(type === 'keyDown' && code === 'Space' ? { text: ' ' } : {}),
+      }),
+    mouse = (type, x, y, more = {}) =>
+      p.say('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, ...more });
+  return {
+    key,
+    mouse,
+    press: async (c, ms = 60) => {
+      await key(c, 'keyDown');
+      await wait(ms);
+      await key(c, 'keyUp');
+    },
+    click: async (x, y) => {
+      await mouse('mouseMoved', x, y);
+      await mouse('mousePressed', x, y);
+      await wait(50);
+      await mouse('mouseReleased', x, y);
+    },
+    touch: (type, points) =>
+      p.say('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) }),
+  };
+}
 
 export async function monkey(
   address,
@@ -24,43 +76,7 @@ export async function monkey(
   const run = async (name, options, work) => {
     const p = await eyes[options.phone ? 1 : 0].open(address, { ready, patience: 30, ...options });
     try {
-      const key = (code, type) =>
-          p.say('Input.dispatchKeyEvent', {
-            type,
-            code,
-            key: code === 'Space' ? ' ' : /^Key/.test(code) ? code[3].toLowerCase() : code,
-            windowsVirtualKeyCode:
-              { Escape: 27, Enter: 13, Space: 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Tab: 9 }[
-                code
-              ] ?? code.charCodeAt(3),
-            ...(code === 'Enter' && type === 'keyDown'
-              ? { text: '\r' }
-              : code === 'Space' && type === 'keyDown'
-                ? { text: ' ' }
-                : {}),
-          }),
-        mouse = (type, x, y, more = {}) =>
-          p.say('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, ...more }),
-        touch = (type, points) =>
-          p.say('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
-      await work({
-        ...p,
-        look: () => p.run(LOOK),
-        key,
-        press: async (c, ms = 60) => {
-          await key(c, 'keyDown');
-          await wait(ms);
-          await key(c, 'keyUp');
-        },
-        mouse,
-        click: async (x, y) => {
-          await mouse('mouseMoved', x, y);
-          await mouse('mousePressed', x, y);
-          await wait(50);
-          await mouse('mouseReleased', x, y);
-        },
-        touch,
-      });
+      await work({ ...p, look: () => p.run(LOOK), ...hands(p) });
     } catch (e) {
       bad(`${name}: ${e.message}`);
     }

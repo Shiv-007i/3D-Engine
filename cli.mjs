@@ -36,6 +36,7 @@ MAKE
 LOOK AND TEST
   judge <address> [sheet.webp]     every moment on one sheet, laptop and phone: errors, speed, freezes, unreadable text
   monkey <address>                 plays or uses it like an impatient child and says what broke
+  watch <address> [strip.webp] [seconds=16] [start=Play] [play="W@0-4 Space@5 click@6"]      plays somebody else's browser game: a strip of twelve moments, words, how it is made
   visit <address>                  weight, slow phone, scrolling, no motion, no 3D (give it the finished build)
   photo <address> [phone] [file.png]      one picture and the errors on the page
   model <file.js> [export] [sheet.webp]   a model in code from every side: size, triangles, holes, floating parts
@@ -185,6 +186,28 @@ async function main() {
     const seen = await (await import('./shared/monkey.mjs')).monkey(rest[0]);
     process.exitCode = seen.problems.length ? 1 : 0;
     return console.log(JSON.stringify(seen, null, 1));
+  }
+  if (command === 'watch') {
+    if (!/^https?:/.test(rest[0] ?? ''))
+      throw new Error('watch needs an address. For example: watch https://example.com/game/ strip.webp seconds=20');
+    const strip = rest.slice(1).find((r) => !r.includes('=')) ?? 'watch.webp',
+      told = Object.fromEntries(
+        rest
+          .slice(1)
+          .flatMap((r) => (r.includes('=') ? [[r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)]] : [])),
+      ),
+      { seconds, ...more } = told,
+      wrong = Object.keys(told).find((k) => !['seconds', 'start', 'play'].includes(k));
+    if (wrong) throw new Error(`watch does not know ${wrong}; it knows seconds, start and play`);
+    return console.log(
+      JSON.stringify(
+        await (
+          await import('./shared/watch.mjs')
+        ).watch(rest[0], path.resolve(project, strip), { ...more, ...(seconds && { seconds: +seconds }) }),
+        null,
+        1,
+      ),
+    );
   }
   if (command === 'judge') {
     if (!/^https?:/.test(rest[0] ?? ''))

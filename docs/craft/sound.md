@@ -13,6 +13,9 @@ Makers say a hit is 40 to 50 % sound. Nobody measured that, but switch the sound
 5. **Quiet is part of it.** A master's sword is nearly silent, as Tsushima's team heard in a school for drawing the sword; they left out the film *shing* ([A Sound Effect](https://www.asoundeffect.com/ghost-of-tsushima-sound/)).
 6. The parry has a sound nothing else has. People will play for it.
 
+7. **The event makes the sound, not the clock.** Play it when foot meets floor, as strong as they meet: `sound.play('land', { strong: speed / 8 })`. Test for the crossing, not for the place, or a slow picture swallows the step.
+8. **Watch it without sound first.** Can one say who did what, and what it changed? Cause, contact, release: what flies off afterwards goes its own way and does not stick to the hand.
+
 ## How others made them
 
 - **Tsushima**: real blades beaten, scraped and hung up to ring; for flesh, knives through vegetables, fruit and cloth (same article).

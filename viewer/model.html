@@ -17,11 +17,12 @@
   import * as THREE from 'three';
   import { createStudio } from '../runtime/studio.js';
   const q = new URLSearchParams(location.search),
-    W = 520,
+    ROW = 5,
+    W = 416,
     H = 440,
     r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   r.setPixelRatio(1);
-  r.setSize(W * 4, H * 2);
+  r.setSize(W * ROW, H * 2);
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.shadowMap.enabled = true;
   r.setScissorTest(true);
@@ -62,6 +63,7 @@
     eye = new THREE.PerspectiveCamera(24, W / H, 0.01, 50),
     black = new THREE.MeshBasicMaterial({ color: 0x16181a, side: THREE.DoubleSide }),
     clay = new THREE.MeshStandardMaterial({ color: 0xb8b3a8, roughness: 0.75, side: THREE.DoubleSide }),
+    mesh = new THREE.MeshBasicMaterial({ color: 0x2b3036, wireframe: true }),
     turned = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       vertexShader:
@@ -74,29 +76,37 @@
     ['side', 90, 8],
     ['back', 180, 8],
     ['above', 25, 68],
-    ['three quarters', 35, 20],
     ['near', 35, 12, 0.45],
-    ['outline', 35, 14],
-    ['faces: pink is seen from inside', 215, 14],
+    ['three quarters', 35, 20],
+    ['the same in clay: is the shape good?', 35, 20, 1, clay],
+    ['its mesh: triangles where they are seen?', 35, 20, 1, mesh],
+    ['outline, and as small as a stamp', 35, 14, 1, black],
+    ['faces: pink is seen from inside', 215, 14, 1, turned],
   ];
-  views.forEach(([label, turn, up, near = 1], i) => {
+  views.forEach(([label, turn, up, near = 1, material = null], i) => {
     const a = (turn * Math.PI) / 180,
       b = (up * Math.PI) / 180,
       far = 3.35 * near,
       at = new THREE.Vector3(0, h / 2 + (near < 1 ? h * 0.16 : 0), 0);
     eye.position.set(Math.sin(a) * Math.cos(b) * far, at.y + Math.sin(b) * far, Math.cos(a) * Math.cos(b) * far);
     eye.lookAt(at);
-    const x = (i % 4) * W,
-      y = (1 - Math.floor(i / 4)) * H;
+    const x = (i % ROW) * W,
+      y = (1 - Math.floor(i / ROW)) * H;
     r.setViewport(x, y, W, H);
     r.setScissor(x, y, W, H);
-    r.setClearColor(i === 6 ? 0xe9e7e1 : 0xcfd0cd);
-    scene.overrideMaterial = i === 6 ? black : i === 7 ? turned : i === 3 ? clay : null;
-    for (const o of scene.children) if (o !== holder && !o.isLight) o.visible = i < 6;
+    r.setClearColor(material === black || material === mesh ? 0xe9e7e1 : 0xcfd0cd);
+    scene.overrideMaterial = material;
+    for (const o of scene.children) if (o !== holder && !o.isLight) o.visible = !material;
     r.render(scene, eye);
+    if (material === black) {
+      r.setViewport(x + 12, y + 12, 68, 72);
+      r.setScissor(x + 12, y + 12, 68, 72);
+      r.setClearColor(0xffffff);
+      r.render(scene, eye);
+    }
     const t = document.createElement('div');
     t.textContent = label;
-    t.style.cssText = `position:absolute;left:${x + 12}px;top:${Math.floor(i / 4) * H + 8}px;font:13px system-ui;color:#333`;
+    t.style.cssText = `position:absolute;left:${x + 12}px;top:${Math.floor(i / ROW) * H + 8}px;font:13px system-ui;color:#333`;
     document.body.append(t);
   });
   // what a person cannot see in a picture: numbers

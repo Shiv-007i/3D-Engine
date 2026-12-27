@@ -3,6 +3,8 @@
 ## Not released yet
 
 - **`agent-3d haven`:** 522 ready-made models and 1,087 skies of Poly Haven, all CC0, by name, packed for the web.
+- **`agent-3d watch`:** plays somebody else's browser game and shows how it goes; with a [guide](docs/craft/study-a-game.md).
+- **`agent-3d model`:** the same view in colour, clay and mesh, and the outline as small as a stamp.
 - **`sound.js`:** 15 effects and 4 loops made of numbers, near and far, no files; the template `game` uses it.
 - **`sight.js`:** rooms nobody can see are not drawn.
 - **Docs:** [real places](docs/real-places.md), light from a real place; MapAnything, UniRig, Hunyuan3D and Bloodshot looked at.

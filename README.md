@@ -96,7 +96,7 @@ The whole page, about 60 lines, is in [Getting started](docs/getting-started.md#
 | **worlds** | sea and sky, painted 2.5D landscapes, towns with traffic, rooms from floor plans, forests, grass, wind, smoke |
 | **things** | bottles, cans, bowls that break and are mended with gold, flowers, pop-up books, foil letters, gears, cloth, reefs, shoals |
 | **physics** | throw and break (small), Rapier (large), Box3D (thousands of bodies), path finding |
-| **games** | shell with title, pause and end; driving; downhill courses |
+| **games** | shell with title, pause and end; sounds without files; hiding rooms nobody sees; driving; downhill courses |
 | **characters** | movement, sword fighting, moving cloth, faces |
 
 **[Full reference](docs/runtime.md)**, one line for each part.
@@ -138,7 +138,7 @@ npx agent-3d tree my_tree                     # build it: model, far version, pi
 - It does not turn a sentence or a photo into any model you like. It is a workshop, not an image generator.
 - People and animals close to the camera still look like good toys.
 - Clothes fit bodies near the example only.
-- There is no sound.
+- It has effects and wind (`sound.js`), but no music.
 - It was tested on Windows and Linux with Chrome. Real phones, Safari and Firefox have not been tested yet.
 
 ## Read more

@@ -6,6 +6,7 @@ import { createCurtain } from '../../runtime/curtain.js';
 import { createDrift } from '../../runtime/drift.js';
 import { createGame } from '../../runtime/game.js';
 import { createLayers, firs, ridge } from '../../runtime/layers.js';
+import { createSound } from '../../runtime/sound.js';
 import { warm } from '../../runtime/warm.js';
 
 // ---- 1. SETTINGS: play with these first
@@ -148,6 +149,10 @@ const rocks = Array.from({ length: ROCKS }, (_, i) => {
 const sparks = createDrift({ kind: 'embers', most: 200, colour: '#ffc25a' });
 scene.add(sparks.object);
 
+// made of numbers, no files; the first click on `Set sail` wakes it
+const sound = createSound();
+sound.loop('sea', 0.25);
+
 // ---- 4. the rules
 const speed = new THREE.Vector2();
 let found = 0;
@@ -216,6 +221,7 @@ function update(dt, input, game) {
     if (!s.visible || s.position.distanceTo(boat.position) > 1.7) continue;
     s.visible = false;
     found++;
+    sound.play('coin', { strong: 0.6, pitch: 1 + found * 0.03 });
     game.say(found === LIGHTS ? 'All of them' : found === 1 ? 'A first light' : `${LIGHTS - found} left`, 1.2);
     for (let i = 0; i < 26; i++)
       sparks.blow([s.position.x, 0.6, s.position.z], [between(-2, 2), between(1, 4), between(-2, 2)]);
@@ -230,6 +236,7 @@ function update(dt, input, game) {
     if (bump < 0) {
       bump = 1;
       late += 3;
+      sound.play('wood');
       game.say('A rock. Three seconds lost.', 1.2);
     }
   }
@@ -239,12 +246,14 @@ function update(dt, input, game) {
   game.hud('Night left', Math.ceil(left));
   animate(dt);
   if (found === LIGHTS) {
+    sound.play('win');
     game.end({
       title: 'The lake is bright',
       text: 'Every light is home.',
       numbers: { Lights: found, Time: [game.time, 'time'] },
     });
   } else if (!left) {
+    sound.play('lose');
     game.end({ title: 'Morning came', text: 'The rest will float again tonight.', numbers: { Lights: found } });
   }
 }

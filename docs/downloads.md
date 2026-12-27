@@ -33,6 +33,7 @@ Do not fetch these by hand; the pipelines do it once and keep them.
 | What | From | When | Licence |
 |---|---|---|---|
 | textures | [Poly Haven](https://polyhaven.com/textures), 878 to choose from | `building`, for each name under `materials` | CC0 |
+| ready-made models and skies | [Poly Haven](https://polyhaven.com) | `haven model <name>`, `haven sky <name>` | CC0 |
 | everyday movements | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) | `animation <id>` | CC0 |
 | recorded steps | [100STYLE](https://www.ianxmason.com/100style/) and [Carnegie Mellon](http://mocap.cs.cmu.edu) | only `animation steps` | CC BY 4.0, name them; free |
 

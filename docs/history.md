@@ -108,6 +108,6 @@ Five tools were written up as missing after one quick search. The owner asked: a
 
 - Villagers: the open face is too heavy for a crowd, and there is one face shape.
 - One set of textures for a whole village instead of one for each house.
-- Water, height fog, sound. Music might come from ACE-Step, sounds from [plinkfx](repos.md).
+- Height fog, music. Music might come from ACE-Step. Effects are made by `runtime/sound.js`; [plinkfx](repos.md) has 303 more.
 
 - A weak laptop and a phone were never tried.

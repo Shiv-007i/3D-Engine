@@ -34,6 +34,21 @@ Since version 155 lights use real units: a point light at 3 m needs 15 to 50, no
 
 **Which tone mapping:** Neutral for products and flat anime colours. AgX for landscapes, and to match Blender. ACES only if you want its strong contrast and accept wrong hues. None for pure 2D. In one careful comparison with a Blender picture, AgX left 5 % of the pixels different and ACES 64 %.
 
+## Light from a real place
+
+The largest gain for the least work when things have wood, metal or plastic on them: a photographed sky or room as `scene.environment`. Fetch one with `agent-3d haven sky school_hall` (1.7 MB).
+
+```js
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+const sky = await new HDRLoader().loadAsync('/skies/school_hall.hdr');
+sky.mapping = THREE.EquirectangularReflectionMapping;
+scene.environment = sky; // no ambient light beside it
+```
+
+![The same room twice: ambient light above, a real hall as light below](../images/real-light.webp)
+
+It throws no shadows: keep one sun. Corners stay too bright without baked light or `n8ao`. Not for our own buildings, their light is baked already.
+
 ## Shadows, cheapest first
 
 1. **A soft spot** under the thing: free. Fade it when the thing rises.

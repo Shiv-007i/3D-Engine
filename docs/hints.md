@@ -23,7 +23,7 @@ This is no AI that turns a sentence or a photo into a model. It is a workshop: p
 | hulls, rocks, islands, railings, ropes (`parts.js`) | machines, watches, lamps: `cut.js` | cars, planes, dragons with their movement |
 | breaking, throwing, tying together (`shatter.js`, `play.js`, `solid.js`) | rooms, flats and furniture from a floor plan: `rooms.js`; shops, streets from recipes: `building` | clothes that fit every body: only near the example |
 | studio light, camera by scrolling, film look (`studio.js`, `stage.js`, `look.js`) | your own painted textures: `paint.js`; painted landscapes in 2.5D: `layers.js` | walking and running as good as a big game |
-| shoals of fish, flocks of birds, butterflies (`life.js`); smoke, spray, steam, dust, embers (`drift.js`) | trees, meadows, sword fighters from job files | sound |
+| shoals of fish, flocks of birds, butterflies (`life.js`); smoke, spray, steam, dust, embers (`drift.js`); steps, hits, blasters, wind, rain as sound without files (`sound.js`) | trees, meadows, sword fighters from job files | music |
 
 What is missing you build yourself with plain three.js. That is fine: the engine never stands in the way.
 

@@ -2,6 +2,8 @@
 
 Makers say a hit is 40 to 50 % sound. Nobody measured that, but switch the sound off and try. **(ours)** marks our own judgement.
 
+**Need sounds now?** [`runtime/sound.js`](../../runtime/sound.js) makes steps, blasters, hits, metal, glass, wind and rain from numbers. Good enough for a small game; for swords and close combat take recordings, below.
+
 ## Rules
 
 1. **On the very first picture.** Three pictures late, and it is a second event ([GameDesignerX](https://gamedesignerx.com/blog/hit-feedback-in-frames-designing-impact-with-hit-stop-shake-and-knockback)).

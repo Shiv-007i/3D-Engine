@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { download, filesOf } from './haven.mjs';
 import { SCANS } from './steps.mjs';
 
 const SOURCE = path.join(SCANS, 'source');
@@ -10,15 +11,12 @@ const SIZE = 1024;
 async function scan(name, map) {
   const file = path.join(SOURCE, `${name}_${map}.jpg`);
   if (fs.existsSync(file)) return file;
-  const list = await (await fetch(`https://api.polyhaven.com/files/${name}`)).json();
+  const list = await filesOf(name);
   const entry = list[{ diff: 'Diffuse', nor: 'nor_gl', rough: 'Rough' }[map]]?.['1k']?.jpg;
   if (!entry) throw new Error(`Poly Haven has no ${map} map for ${name}`);
-  const url = new URL(entry.url);
-  if (url.hostname !== 'dl.polyhaven.org') throw new Error(`unexpected host ${url.hostname}`);
-  const reply = await fetch(url);
-  if (!reply.ok) throw new Error(`${name} ${map}: ${reply.status}`);
+  const bytes = await download(entry);
   fs.mkdirSync(SOURCE, { recursive: true });
-  fs.writeFileSync(file, Buffer.from(await reply.arrayBuffer()));
+  fs.writeFileSync(file, bytes);
   return file;
 }
 

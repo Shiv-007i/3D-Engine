@@ -21,6 +21,8 @@ For the AI agent that builds. You can plan and write code already; this page hol
 | enemies and villagers who find their way | `runtime/paths.js` (Recast) | "walk straight at the player" |
 | a person who walks as fast as he moves | `runtime/motion.js`: give it the speed | a walking clip at a fixed rate |
 | a building, a tree, grass, a person | the pipelines: see [README](../README.md) | shapes written by hand in Three.js |
+| steps, hits, shots, wind, rain | `runtime/sound.js`: no files | hunting for free sounds first |
+| a floor with many rooms | `runtime/sight.js`: only rooms in sight are drawn | drawing the whole school |
 | a fight, a boss, an effect, a sound | [the craft book](craft/README.md), one page of it | guessing numbers |
 
 `viewer/crowd.html` is the shortest example of the last three runtime parts together: six samurai walk round a shrine and knock barrels over. Copy its pattern:

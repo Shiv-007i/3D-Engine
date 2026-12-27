@@ -73,6 +73,8 @@ Made by `npm run docs`; do not edit by hand.
 | Import | What it does | Main exports |
 |---|---|---|
 | [`agent-3d/game`](../runtime/game.js) | The shell of a small game: title over the living world, start, pause, end, again; keys, mouse, touch and gamepad as one; time that never jumps; fewer pixels instead of fewer pictures. | `createGame` |
+| [`agent-3d/sound`](../runtime/sound.js) | Sounds made of numbers: steps, blasters, hits, glass, coins, wind, rain. No files to load, nothing to license. | `createSound`, `kinds`, `sampled` |
+| [`agent-3d/sight`](../runtime/sight.js) | Rooms nobody can see are not drawn: from the room of the camera it looks through every open door, and through the doors behind it. | `createSight`, `seenFrom` |
 | [`agent-3d/drive`](../runtime/drive.js) | A car that is fun to drive, seen from above or behind: it grips, slides when asked to, bumps into things and leaves marks. Metres and seconds; no physics library. | `createDrive`, `createMarks`, `steerTo` |
 | [`agent-3d/slope`](../runtime/slope.js) | Downhill from the side: an endless-looking course of snow (or sand, or roofs) with crests, gaps and stones, and somebody who glides over it, jumps, turns over in the air, lands or falls. For 2.5D games in front of painted layers (layers.js). | `createCourse`, `createRider`, `createGround`, `createScarf`, `robot` |
 

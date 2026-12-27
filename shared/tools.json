@@ -145,5 +145,35 @@
     "use": "running picture, sound and 3D models if the project already has a strong graphics card",
     "avoid": "anything the pipelines here can make",
     "warning": "The size is a rough guess: each model is several GB more. Some models may not be used in what you sell. Ask the owner first."
+  },
+  "map-anything": {
+    "name": "MapAnything (Meta)",
+    "how": "link",
+    "url": "https://github.com/facebookresearch/map-anything",
+    "megabytes": 4900,
+    "licence": "code Apache-2.0; model map-anything-apache Apache-2.0, model map-anything CC BY-NC 4.0",
+    "use": "a real room or corridor from photos, in true metres, saved as GLB: a pattern to measure walls and doors from (docs/real-places.md)",
+    "avoid": "using its result as the game level itself: it is a rough shell without separate walls, doors or collision",
+    "warning": "4.9 GB. By its own chart the present model needs about 7 GB of graphics memory for 2 photos; the older map-anything-apache-v1 with memory_efficient_inference about 5 GB for 24. Take only the names with \"apache\" for anything that may earn money. Read, not tried. Ask the owner first."
+  },
+  "unirig": {
+    "name": "UniRig",
+    "how": "link",
+    "url": "https://github.com/VAST-AI-Research/UniRig",
+    "megabytes": 5800,
+    "licence": "MIT",
+    "use": "bones and skin weights for a creature or figure that has none, on a strong computer",
+    "avoid": "people: MPFB in the character pipeline brings its bones along. Laptops with 6 GB of graphics memory",
+    "warning": "5.8 GB of models and at least 8 GB of graphics memory; its set-up is known to fail at flash_attn. Its makers name SkinTokens as the better successor: 1.6 GB, but 14 GB of graphics memory. Read, not tried. Ask the owner first."
+  },
+  "hunyuan3d": {
+    "name": "Hunyuan3D 2.1 (Tencent)",
+    "how": "link",
+    "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+    "megabytes": 14900,
+    "licence": "its own; not valid in the EU, the United Kingdom and South Korea",
+    "use": "a model with textures from one picture, on a strong computer",
+    "avoid": "laptops; and games that players in Europe or South Korea can open",
+    "warning": "14.9 GB, and 10 GB of graphics memory for the shape, 21 GB for the texture. Its licence forbids to use or show the results in the EU, the United Kingdom and South Korea, and a website is open to everybody. Read, not tried. Ask the owner first."
   }
 }

@@ -27,13 +27,15 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 
 | You need | Project | How | MB | Licence | State |
 |---|---|---|---|---|---|
-| grass, maple, bamboo | [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) | `agent-3d tools add procthreetree` | 8 (all of it: 112) | MIT | tried, in use |
+| grass, maple, bamboo | [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree) | `agent-3d tools add procthreetree` | 8 (all of it: 112) | MIT | tried, in use. Looked at again on 27 December: 2.30.0 gives our maple and camellia the same triangles and sizes, so the older pinned version stays. Its [Studio](https://samg-coder.github.io/ProcThreeTree/) shows all 2,277 plants, good for choosing one |
 | a new open anime face | [Humanoit](https://github.com/azakhary/humanoit), head only | `agent-3d tools add humanoit` | 5 (20) | MIT for this part. **Its bodies bring Epic's contract** | tried, in use |
 | hair cards on a sculpted head | [mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) | `agent-3d tools add mesh-2-hair` | 22 | MIT | tried |
 | one simple garment with real folds | [FashionCraft](https://github.com/opopina/fashioncraft) | `agent-3d tools add fashioncraft` | 52, program 65 more | MIT | tried |
 | a building that collapses, for a film or as an animated model | [Physika](https://github.com/voyager-so/physika) 0.3.0 | in a folder of its own: `uv venv phys`, `uv pip install --python phys/Scripts/python.exe --only-binary :all: physika` | 51 with Python parts | MIT or Apache-2.0, its Blender part GPL-3.0 | tried: a concrete wall of 70 pieces struck by a weight, 0.8 s, saved as an animated GLB of 0.34 MB (`physika export wall.vsim --gltf wall.glb`). Worked out beforehand, never live. Young project: pin the version |
 | UV for a model that has none | [foil](https://github.com/codepawl/foil) | `agent-3d tools add foil` | 4 | MIT | tried |
-| darkness in corners, live | [n8ao](https://github.com/N8python/n8ao) | `npm i n8ao --legacy-peer-deps` (it names `postprocessing`, which refuses three 0.188) | 1 | CC0 | read; much used |
+| darkness in corners, live | [n8ao](https://github.com/N8python/n8ao) 2.1.2 | `npm i n8ao --legacy-peer-deps` (it imports `postprocessing`, which refuses three 0.188; the test took the `Pass` of `three/addons` in its place) | 1 | CC0 | tried in a classroom, 1600 x 900: a small gain in the picture. RTX 4050: 0.6 ms more in half size, 1.8 in full. **Intel UHD: 12 and 22 ms more: only for strong cards, bake the light for the others** |
+| a floor plan drawn by hand or scanned with an iPhone | [OpenPlan3D](https://github.com/laanlabs/openPlan3D) | nothing: [app.openplan3d.com](https://app.openplan3d.com/), then Export, JSON | 0 (34) | MIT | read. Its walls, doors and windows are given in centimetres along the wall, nearly what `createRooms` wants; it reads Apple RoomPlan scans |
+| several players over the internet | [Colyseus](https://github.com/colyseus/colyseus) 0.18 | `npm i colyseus`, in the game's own server | 0.3, its parts more | MIT | read; much used. Needs a server that is always on. Only when the game is fun alone |
 | many screen effects at once | [postprocessing](https://github.com/pmndrs/postprocessing) | `npm i postprocessing` | 2.8 | Zlib | **does not go with three 0.188:** 6.39.6 wants less than 0.188. Use `runtime/look.js`, or the passes in `three/addons` |
 | a smoother wheel | [Lenis](https://github.com/darkroomengineering/lenis) | `npm i lenis` | 0.6 | MIT | read; much used. `stage.js` works without it |
 | timelines for text and pages | [GSAP](https://github.com/greensock/GSAP) | `npm i gsap` | 6 | its own, free also for paid work. **Not for tools that let people build animations by clicking**; Webflow may end or change it | read |
@@ -58,6 +60,7 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [scroll-3d-cinematic-stack](https://github.com/omarkhandji-commits/scroll-3d-cinematic-stack), [brief2motion](https://github.com/qualixar/brief2motion) | a brief turned into scenes | 0.1 and 15 | MIT |
 | [liquid-cursor-reveal](https://github.com/philipnisevich/liquid-cursor-reveal), [webgl-fluid-cursor](https://github.com/qureshi-shahroz/webgl-fluid-cursor) | fluid round the pointer | 0.2 and 2.7 | MIT |
 | [avoid-ai-design](https://github.com/funboy322/avoid-ai-design) | signs of machine-made design, with a checking script | 4 | MIT |
+| [MotionSites skills](https://github.com/Motionsites-AI/claude-skill), only `walk-in` | a website one walks into: seven finished ones with their whole recipe. Copy `skills/walk-in` into `~/.claude/skills`. The other two overlap with `new site`, and one adds an advertisement to its answer | 27 | MIT, but the designs and films of its Web Builder are not |
 | [ux-motion-teardown](https://github.com/JuHaoLi/ux-motion-teardown) | how to describe another site's movement | 0.1 | MIT |
 
 ### Looks: anime, pixels, light, water
@@ -102,6 +105,9 @@ Every outside project we looked at: **install it, only sometimes, or not, and ho
 | [playable-game-skills](https://github.com/22nsuk/playable-game-skills), [gltf-gamedev-kit](https://github.com/pierrejochem/gltf-gamedev-kit) | how an agent tests its own game | 0.6 and 1.7 | MIT |
 | [zero-asset-3d-game](https://github.com/qianyiai/zero-asset-3d-game), [ashmaw-realm](https://github.com/shxwat/ashmaw-realm) | games under 1 MB with nothing loaded | 0 and 0.7 | MIT |
 | [net-forge](https://github.com/netnetdev/net-forge) | games for several players, made to be used by agents; bots test them | 20 | MIT |
+| [fpp-tpp-shooter-starter](https://github.com/mshaheerz/fpp-tpp-shooter-starter) | **a whole shooter with bots that take cover,** peek and warn each other, recoil, rooms for ten players. Read `src/ai/`. Three 0.169 | 89 | code MIT; **not its models:** Mixamo, others, one map of unknown origin |
+| [operation-ironhold](https://github.com/StarKnightt/operation-ironhold) | a shooter in one file, all of it made in code. Its best idea: never more than two enemies shoot at once | 1 | MIT |
+| [Yuka](https://github.com/Mugen87/yuka) | sight, memory and states for enemies. npm version from 2022 | npm 1 | MIT |
 | [spider-simulator](https://github.com/marginsystems/spider-simulator) | a whole good-looking browser game made with agents, less for phones | 63 | MIT |
 | [godogen](https://github.com/htdt/godogen) | give an agent tools and traps, not orders | 0.1 | MIT |
 | [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | one page of plan; far too large for a small game | 2.3 | MIT |
@@ -146,6 +152,9 @@ One run each: good for choosing, not for a ranking.
 | [RGBMocap](https://github.com/toyxyz/toyxyz_RGBMocap) | code 106 MB, **with models about 20 GB** | some models not for sale |
 | [Kimodo](https://github.com/nv-tlabs/kimodo) | code 48 MB, **with models about 20 GB** | wants over 16 GB of graphics memory |
 | [TRELLIS](https://github.com/microsoft/TRELLIS) | code 36 MB, models many GB | 16 GB of graphics memory, Linux |
+| [MapAnything](https://github.com/facebookresearch/map-anything) | code 7 MB, model 4.9 GB | a real room from photos, in metres. About 7 GB of graphics memory; the older V1 about 5. Only its "apache" models may earn money. How to use it: [real places](real-places.md) |
+| [UniRig](https://github.com/VAST-AI-Research/UniRig) | code 22 MB, models 5.8 GB | gives bones to any figure. 8 GB of graphics memory; its successor [SkinTokens](https://github.com/VAST-AI-Research/SkinTokens) wants 14 |
+| [Hunyuan3D 2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) | code 152 MB, models 14.9 GB | a model from a picture. 10 to 29 GB of graphics memory; **its results may not be used or shown in the EU, the United Kingdom and South Korea** |
 | [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | code 13 MB, **each model 2 GB and more** | every model has its own licence |
 | [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | code 8 MB, models about 5 GB | the best hope for free music |
 | [scroll-world](https://github.com/oso95/scroll-world) | 0 | 12,000 stars, but its pictures and films come from **paid** services |
@@ -161,9 +170,16 @@ One run each: good for choosing, not for a ranking.
 | [mint-threejs-skills](https://github.com/mintdotgg/mint-threejs-skills) | leads to paid credits |
 | [eidoverse-video](https://github.com/SkyeShark/eidoverse-video) (over 150 MB) | AGPL: a website that uses it must be opened; made for films |
 | [agent-mesh-preflight](https://github.com/calverk/agent-mesh-preflight) | tried: found 3 of 10 faults, ours finds 10: `cli.mjs faults` |
+| [shooter-asset-library](https://github.com/Touhid-HZ/shooter-asset-library) (268 MB) | tried: the blaster came grey, its colour picture is not in the repo. Take the same models from [Kenney](https://kenney.nl/assets/blaster-kit) himself |
+| [speedball](https://github.com/cl0nazepamm/speedball), [three-lightmap-baker](https://github.com/Ibrahim-3d/three-lightmap-baker) as a part | light that bounces, live or baked in the browser: neither goes with three 0.188 yet, and speedball does not work with our `WebGLRenderer`. Bake in Blender |
+| [astra-3d-studio](https://github.com/0xCodez/astra-3d-studio) (49 MB) | **no licence named: look only.** A good idea in it: judge a shape in plain clay, and as small as a stamp, before giving it colour |
+| [craft-anything](https://github.com/storytold/craft-anything) (37 MB), [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) (52 MB) | they study and rebuild other people's sites, games and private interfaces. Not what this engine is for |
+| [uberdesigner](https://uberdesigner.ai/library) | templates to look at. Free ones want an account, the others a plan |
+| [Pascal Editor](https://github.com/pascalorg/editor) (218 MB) | a large building program for architects with React and WebGPU, for three 0.187. OpenPlan3D is enough for a level |
 | [Material Maker](https://github.com/RodZill4/material-maker) (80 MB) | tried: fine for people, crashed as a command |
 | [Blockbench](https://github.com/JannisX11/blockbench) | drawn by hand, no command line |
 | [AtomicsPhysicsEngine](https://github.com/ncmmusicproductionz-del/AtomicsPhysicsEngine) (86 MB) | a finished Windows game in C++, not a part for others. New account; asks you to click past the warning of Windows. Its source looked clean, its program was not started |
+| [Bloodshot](https://github.com/anomalyco/bloodshot) (36 MB) | films written in a language of its own, never live in a browser. Ready programs only for Mac and Linux, Windows is experimental; days old, version 0.1. `agent-3d film` makes our films |
 | [Granularity](https://github.com/msa206/Granularity) (28 MB) | sand for films; needs an NVIDIA card and Windows. Its source looked clean, its program was not started |
 | [cannon-es](https://github.com/pmndrs/cannon-es) | tried: slowest of five, a tower of 14 boxes fell over by itself; no change since January 2024 |
 | [DigiHuman](https://github.com/Danial-Kord/DigiHuman) (125 MB) | a webcam on a Unity figure |
@@ -175,7 +191,9 @@ One run each: good for choosing, not for a ranking.
 
 | What | From | Licence |
 |---|---|---|
-| textures and skies | [Poly Haven](https://polyhaven.com), fetched by the building pipeline by name | CC0 |
+| toy blasters, foam darts, targets | [Kenney, Blaster Kit](https://kenney.nl/assets/blaster-kit) | CC0 |
+| textures | [Poly Haven](https://polyhaven.com), fetched by the building pipeline by name | CC0 |
+| 522 models, 1,087 skies | the same: `agent-3d haven find desk`, then `haven model` or `haven sky` | CC0 |
 | 300 walls, roofs, doors | [Quaternius, Medieval Village](https://quaternius.com/packs/medievalvillagemegakit.html), 153 MB | CC0 |
 | everyday movement | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (47 MB; the pipeline takes only what it needs) | its clips CC0 |
 | letters | [Fontsource](https://fontsource.org): one file for each weight, only the letters you use | mostly SIL OFL |

@@ -9,7 +9,7 @@ const GROUPS = {
   'Worlds and weather': 'ocean layers town traffic rooms forest grass wind drift petals parts',
   'Things and materials': 'cup can glass flowers paper popup letters cut paint fabric cloud reef life',
   'Physics and breaking': 'play physics solid shatter paths',
-  Games: 'game drive slope',
+  Games: 'game sound sight drive slope',
   'Characters and fighting': 'skeleton motion combos moves steps cloth face anime slash swordplay',
 };
 

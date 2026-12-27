@@ -21,6 +21,7 @@ node "{ENGINE}/cli.mjs" character my_hero             make it
 node "{ENGINE}/cli.mjs" grass my_field                make it
 node "{ENGINE}/cli.mjs" animation my_moves            make it
 node "{ENGINE}/cli.mjs" faults my_model.glb           what floats, stops short, flickers or has holes, in a few words
+node "{ENGINE}/cli.mjs" haven find school desk        ready-made CC0 models and skies; then haven model <name>, haven sky <name>
 node "{ENGINE}/cli.mjs" check                         what works on this computer
 node "{ENGINE}/cli.mjs" tools                         outside tools, with sizes and warnings
 node "{ENGINE}/cli.mjs" new site my_shop              a whole 3D website for one thing, in its own folder; put any .glb in its place
@@ -47,6 +48,7 @@ Before changing a pipeline read `{ENGINE}/docs/history.md`: what was tried and w
 Read only the guides your task needs:
 
 - **which building block for what:** `{ENGINE}/docs/runtime.md`, one line for each of fifty; then the first lines of that file
+- **a real place as a game or website, everyday things such as desks, light from a real sky:** `{ENGINE}/docs/real-places.md`
 - **not sure which page:** `{ENGINE}/docs/README.md`, one line for each question
 - **a website with 3D:** `{ENGINE}/docs/web/idea.md`, then `{ENGINE}/docs/web/page.md`; before handing over `{ENGINE}/docs/web/numbers.md`; prices and contracts `{ENGINE}/docs/web/selling.md`
 - **pixel art, brush strokes, an ink drawing, sprites, a game that looks 2D:** `{ENGINE}/docs/look/pixel-and-2d.md`

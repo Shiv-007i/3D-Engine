@@ -76,6 +76,23 @@ This engine's demo: 158 draw calls, 980,000 triangles, 4.2 ms on the machine it 
 
 Worth testing here one day, since this repo already uses a recent Three.js: its built-in upscaling (draw smaller, sharpen after) and hiding what stands behind houses ([what is new](https://www.utsubo.com/blog/threejs-2026-what-changed)).
 
+## The usual words, and where they are here
+
+| Word | Meaning | Here |
+|---|---|---|
+| frustum culling | what lies beside the picture is not drawn | three.js does it by itself. Do not join a whole world into one mesh, or nothing can be left out |
+| occlusion culling | what stands behind a wall is not drawn | rooms: `runtime/sight.js` |
+| batching, instancing | many things in one call to the graphics card | `runtime/merge.js`, `InstancedMesh` in many parts |
+| level of detail | far things get simpler | trees, grass, buildings (`.far.glb`) |
+| billboard, imposter | a far thing is a picture of itself | trees, from 16 sides |
+| light baking | light worked out once and kept in a picture | the building pipeline, in Blender |
+| object pooling | bullets and sparks are used again, never made anew while playing | `drift.js`, `templates/playground/fx.js` |
+| mesh quantization | corners stored with fewer digits | every model of the pipelines and of `haven` |
+| tree shaking | unused code stays out of the page | works: `still` alone is 3.1 kB |
+| audio synthesis | sound from numbers | `runtime/sound.js` |
+| procedural generation | worlds from rules and a seed | nearly everything here |
+| trim sheet | one picture with strips of edges and mouldings, shared by many models | **not here:** it wants a person who lays out the UVs. Our buildings share materials instead |
+
 ## Plan speed into the place
 
 Sky's artists use the place itself: bent streets, walls, hills and big houses hide what lies behind, so it need not be drawn ([80.lv](https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/)). Spend detail where people stand, not where they look past. Decide this in the first sketch.

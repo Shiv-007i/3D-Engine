@@ -5,6 +5,7 @@ The tools are under the GNU GPL, version 3 or later: see [LICENSE](../LICENSE). 
 | What | Used for | Licence |
 |---|---|---|
 | Poly Haven: dark_wood, patterned_clay_plaster, japanese_stone_wall, clay_plaster, japanese_zelkova_bark, japanese_camphor_bark, japanese_cedar_bark | textures, repainted | CC0 |
+| Poly Haven models and skies, fetched with `haven` into your project | only what you fetch; none is in this repo | CC0 |
 | roof tile texture, leaf pictures, house_01, all trees, clothes and their textures | made here | own work |
 | sculta-3d 0.5.0 | modelling, not shipped with the game | GPL-3.0-or-later |
 | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) human clips, commit 342da14 | walk, run, roll and other copied movements; made by Quaternius and others | CC0 |

@@ -25,6 +25,7 @@ START
 
 MAKE
   tree | building | grass | character | animation <id>      make 3d/<kind>s/<id>.json
+  haven find <words>           ready-made models and skies of Poly Haven, all CC0; then haven model <name> [2k], haven sky <name> [2k]
   view [id]                    walk round the finished models in the browser
   sprites <character> [moves] [high=64 ways=8 frames=8 tilt=28 palette=dusk]      sheets for 2D games: walk,run,stand or a sword move
   page <folder>                index.html and style.css of a scroll website from <folder>/page.json
@@ -236,6 +237,12 @@ async function main() {
     const found = await (await import('./shared/faults.mjs')).faults(rest[0]);
     process.exitCode = found.faults.length ? 1 : 0;
     return console.log(JSON.stringify(found));
+  }
+  if (command === 'haven') {
+    const got = await (await import('./shared/haven.mjs')).haven(project, rest);
+    if (Array.isArray(got)) return console.log(got.join('\n') || 'nothing found; try one simpler word');
+    process.exitCode = got.problems.length ? 1 : 0;
+    return console.log(JSON.stringify(got));
   }
   if (command === 'check') return (await import('./shared/check.mjs')).check();
   if (command === 'tools') return (await import('./shared/tools.mjs')).tools(rest);

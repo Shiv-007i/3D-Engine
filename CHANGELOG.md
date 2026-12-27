@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+- **`agent-3d haven`:** 522 ready-made models and 1,087 skies of Poly Haven, all CC0, by name, packed for the web.
+- **`sound.js`:** 15 effects and 4 loops made of numbers, near and far, no files; the template `game` uses it.
+- **`sight.js`:** rooms nobody can see are not drawn.
+- **Docs:** [real places](docs/real-places.md), light from a real place; MapAnything, UniRig, Hunyuan3D and Bloodshot looked at.
+- **Repaired:** every request to Poly Haven now says who asks, as their terms want, and a damaged file is noticed.
+
 ## 0.9.0 (26 December 2026)
 
 The first version one can install.
